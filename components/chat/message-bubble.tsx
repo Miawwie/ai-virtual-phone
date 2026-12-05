@@ -1865,7 +1865,10 @@ export function MediaImageWithPreview({
                 </div>
             </div>
             {preview && (
-                <MediaPreviewOverlay "image")} ? imageUrl="{url}" onRegenerate="{onRegenerate" saveFilename="{ensureExtension(saveName,"> { setPreview(false); onRegenerate(); } : undefined}
+                <MediaPreviewOverlay
+                    imageUrl={url}
+                    saveFilename={ensureExtension(saveName, "image")}
+                    onRegenerate={onRegenerate ? () => { setPreview(false); onRegenerate(); } : undefined}
                     regenerating={regenerating}
                     onClose={() => setPreview(false)}
                 />
