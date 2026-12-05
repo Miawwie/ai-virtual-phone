@@ -89,17 +89,17 @@ import { emitChatPluginEvent, getChatPluginHookBus, runChatPluginTransform } fro
 import { CHAT_PLUGIN_TOAST_EVENT, getChatPluginRuntime } from "@/lib/chat-plugin-runtime";
 import { ChatPluginSlot } from "@/components/chat/chat-plugin-slot";
 
-// ── Call system message detection ──────────────────────────
-// Call messages are stored with user/assistant role for correct prompt alternation,
-// but should render as centered system notifications in the UI.
-const CALL_SYS_RE = /\[(?:我|I)(?:向.+)?(?:发起了|挂断了|拒绝了|取消了)(?:群?(?:语音|视频)通话)|\[(?:I|You)\s+(?:started|ended|declined|canceled)\s+(?:a\s+)?(?:group\s+)?(?:voice|video)\s+call/i;
+// ── Deteksi pesan sistem panggilan ──────────────────────────
+// Pesan panggilan disimpan dengan peran user/assistant agar pergantian peran prompt tepat,
+// tetapi harus dirender sebagai notifikasi sistem di tengah pada UI.
+const CALL_SYS_RE = /\[我(?:向.+)?(?:发起了|挂断了|拒绝了|取消了)(?:群?(?:语音|视频)通话)/;
 function isCallSysMsg(msg: ChatMessage): boolean {
     return CALL_SYS_RE.test(msg.content);
 }
-/** Returns the effective UI role: call messages render as "system" regardless of stored role */
+/** Mengembalikan peran UI efektif: pesan panggilan dirender sebagai "system" terlepas dari peran yang tersimpan */
 const ACTION_MEDIA_TYPES = new Set(["poke", "accept_red_packet", "decline_red_packet", "accept_transfer", "decline_transfer", "accept_payment_request", "decline_payment_request", "group_admin_notice"]);
-// Poke/group admin notices/call logs render as gray system text without a folded panel entry —
-// attaching status panels/inner monologues/state values to them would be hidden by the display layer, so skip them when mounting.
+// Colek / notifikasi admin grup / jejak panggilan dirender sebagai teks sistem kecil abu-abu, tanpa pintu masuk panel 💭—
+// bilah status / monolog batin / nilai status akan tertelan oleh lapisan tampilan jika ditempelkan, jadi harus dilewati saat pemasangan
 function canCarryFoldedPanel(part: { content?: string; mediaType?: ChatMessage["mediaType"] }): boolean {
     if (part.mediaType === "poke" || part.mediaType === "group_admin_notice") return false;
     return !CALL_SYS_RE.test(part.content || "");
@@ -252,7 +252,7 @@ function getChatFlowVisibleContent(msg: ChatMessage, displayContent?: string): s
 function isChatVisualMedia(msg: ChatMessage): boolean {
     return !!msg.mediaType && CHAT_VISUAL_MEDIA_TYPES.has(msg.mediaType);
 }
-/** Single-line summary for the reasoning trigger bar: takes the first non-empty line and strips markdown markers */
+/** Ringkasan satu baris untuk bilah pemicu rantai penalaran: ambil baris pertama yang tidak kosong dan hapus penanda markdown (**、`、# dll.) agar tanda bintang tidak tampil mentah */
 function reasoningPreviewLine(text: string): string {
     for (const rawLine of text.split("\n")) {
         const line = rawLine
@@ -269,7 +269,7 @@ function reasoningPreviewLine(text: string): string {
             .trim();
         if (line) return line;
     }
-    return "Thinking Process";
+    return "Proses berpikir";
 }
 
 function isHiddenChatFlowMessage(msg: ChatMessage, displayContent?: string): boolean {
@@ -282,7 +282,7 @@ function isHiddenChatFlowMessage(msg: ChatMessage, displayContent?: string): boo
         && !msg.reasoningText;
 }
 
-// ── Background generation tracking ──────────────────────────
+// ── Pelacakan pembuatan di latar belakang ──────────────────────────
 const GENERATING_PREFIX = "chat-generating:";
 const CHAT_BG_COMPLETE = "chat-bg-complete";
 const CHAT_OFFLINE_MODE_PREFIX = "chat-offline-mode:";
@@ -445,19 +445,19 @@ function cancelOfflineGenerationRun(sessionId: string): boolean {
     return true;
 }
 
-// ── Rich media reprocessing on mount ──────────────────────────
+// ── Pemrosesan ulang media kaya saat mount ──────────────────────────
 
 const TIME_GAP = 1 * 60 * 1000;
 
 function shouldShowTimestamp(currentMsg: string, prevMsg: string | null): boolean {
-    if (!prevMsg) return true; // First message always shows time
+    if (!prevMsg) return true; // Pesan pertama selalu menampilkan waktu
     return new Date(currentMsg).getTime() - new Date(prevMsg).getTime() > TIME_GAP;
 }
 
 type ChatRoomProps = {
     session: ChatSession;
     onBack: () => void;
-    /** Callback when session is deleted in settings: parent unmounts this chat room and returns to list */
+    /** Callback setelah sesi dihapus di halaman pengaturan: ruang obrolan di-unmount oleh lapisan luar dan kembali ke daftar */
     onDeleted?: () => void;
 };
 
@@ -533,12 +533,12 @@ function MemoryWriteRequestCard({
     const content = msg.mediaData?.memoryContent || msg.content;
     const reason = msg.mediaData?.memoryReason;
     const importance = msg.mediaData?.memoryImportance;
-    const statusText = status === "approved" ? "Saved to long-term memory" : status === "ignored" ? "Ignored" : "Waiting for your confirmation";
+    const statusText = status === "approved" ? "已写入长期记忆" : status === "ignored" ? "已忽略本次写入" : "等待你确认";
 
     return (
         <div className="w-[280px] rounded-2xl border border-[var(--c-border)] bg-[var(--c-card)]/95 backdrop-blur px-4 py-3 flex flex-col gap-3 ui-bubble-shadow">
             <div className="flex items-center justify-between gap-3">
-                <span className="menu-label">Wants to remember this</span>
+                <span className="menu-label">对方想记住这件事</span>
                 <span className="menu-desc !mt-0 shrink-0">{statusText}</span>
             </div>
             <div className="rounded-xl bg-[var(--c-input)]/70 px-3 py-2">
@@ -546,14 +546,14 @@ function MemoryWriteRequestCard({
             </div>
             {(reason || typeof importance === "number") && (
                 <div className="flex flex-col gap-1">
-                    {reason && <span className="menu-desc !mt-0">Reason: {reason}</span>}
-                    {typeof importance === "number" && <span className="menu-desc !mt-0">Importance: {importance.toFixed(2)}</span>}
+                    {reason && <span className="menu-desc !mt-0">原因：{reason}</span>}
+                    {typeof importance === "number" && <span className="menu-desc !mt-0">重要性：{importance.toFixed(2)}</span>}
                 </div>
             )}
             {status === "pending" ? (
                 <div className="flex gap-2">
-                    <button onClick={() => void onApprove(msg)} className="ui-btn ui-btn-primary flex-1">Confirm</button>
-                    <button onClick={() => onIgnore(msg)} className="ui-btn ui-btn-outline flex-1">Ignore</button>
+                    <button onClick={() => void onApprove(msg)} className="ui-btn ui-btn-primary flex-1">确认写入</button>
+                    <button onClick={() => onIgnore(msg)} className="ui-btn ui-btn-outline flex-1">忽略</button>
                 </div>
             ) : null}
         </div>
@@ -564,7 +564,7 @@ function SystemInstructionCard({ content }: { content: string }) {
     return (
         <>
             <div className="chat-system-instruction-head">
-                <span className="chat-system-instruction-title">System Instruction</span>
+                <span className="chat-system-instruction-title">系统指令</span>
             </div>
             <div className="chat-system-instruction-body">{content}</div>
         </>
@@ -627,7 +627,7 @@ const ChatTextInputBar = memo(forwardRef<ChatTextInputHandle, {
     onSendText: (text: string, options?: { autoReply?: boolean }) => boolean;
     onStopGeneration: () => void;
     onTriggerAIResponse: () => void;
-    onSendSticker: (name: string, url?: string) => void;
+	onSendSticker: (name: string, url?: string) => void;
 }>(function ChatTextInputBar({
     characterName,
     characterId,
@@ -662,9 +662,9 @@ const ChatTextInputBar = memo(forwardRef<ChatTextInputHandle, {
 }, ref) {
     const [inputText, setInputText] = useState("");
     const textareaRef = useRef<HTMLTextAreaElement | null>(null);
-    // Sticker search suggestions: set to true on ESC/blur to hide, re-enabled on input change
+    // Saran pencarian stiker: ESC/kehilangan fokus set ke true untuk menyembunyikan, perubahan input mengaktifkan kembali
     const [suggestClosed, setSuggestClosed] = useState(false);
-    // Spectator group / muted: lock input and rich media triggers, leaving only offline toggle and generate button
+    // Grup tontonan/dibisukan: input dan pintu masuk media kaya dikunci total, hanya menyisakan tombol alih offline dan tombol hasilkan
     const [muteNowTick, setMuteNowTick] = useState(() => Date.now());
     useEffect(() => {
         if (!muteUntilMs || muteUntilMs <= Date.now()) return;
@@ -718,17 +718,17 @@ const ChatTextInputBar = memo(forwardRef<ChatTextInputHandle, {
     );
     const suggestEnabled = !inputLocked && !panelOpen && !suggestClosed && inputText.trim().length > 0;
     const plusMenuItems = [
-        { icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--c-text)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2" /><circle cx="8.5" cy="8.5" r="1.5" /><polyline points="21 15 16 10 5 21" /></svg>, label: "Photo", onClick: () => onOpenRichModal("photo") },
-        { icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--c-text)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2" /><line x1="7" y1="8" x2="17" y2="8" /><line x1="7" y1="12" x2="14" y2="12" /><line x1="7" y1="16" x2="11" y2="16" /></svg>, label: "Text Image", onClick: () => onOpenRichModal("text_photo") },
-        { icon: <AlertCircle size={22} strokeWidth={1.5} color="var(--c-text)" />, label: "System Prompt", onClick: () => onOpenRichModal("system_instruction") },
-        { icon: <Clapperboard size={22} strokeWidth={1.5} color={theaterMode ? "var(--c-icon-active)" : "var(--c-text)"} />, label: "Side Story Mode", active: theaterMode, onClick: onToggleTheaterMode },
-        { icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--c-text)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M23 7l-7 5 7 5V7z" /><rect x="1" y="5" width="15" height="14" rx="2" ry="2" /></svg>, label: "Video Call", onClick: onStartVideoCall },
-        { icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--c-text)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><line x1="12" y1="19" x2="12" y2="22" /></svg>, label: "Voice Call", onClick: onStartVoiceCall },
-        { icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--c-text)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="5" width="20" height="14" rx="2" /><line x1="2" y1="10" x2="22" y2="10" /></svg>, label: "Red Packet", onClick: () => onOpenRichModal("red_packet") },
-        { icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--c-text)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><text x="12" y="16" textAnchor="middle" fontSize="12" fill="var(--c-text)" stroke="none">¥</text></svg>, label: "Transfer", onClick: () => onOpenRichModal(isGroup ? "transfer_target" : "transfer") },
-        { icon: <Gift size={22} strokeWidth={1.5} color="var(--c-text)" />, label: "Gift", onClick: () => onOpenRichModal("gift") },
-        { icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--c-text)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></svg>, label: "Location", onClick: () => onOpenRichModal("location") },
-        { icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--c-text)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><line x1="12" y1="19" x2="12" y2="22" /><line x1="8" y1="22" x2="16" y2="22" /></svg>, label: "Voice Msg", onClick: () => onOpenRichModal("voice_msg") },
+        { icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--c-text)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2" /><circle cx="8.5" cy="8.5" r="1.5" /><polyline points="21 15 16 10 5 21" /></svg>, label: "照片墙", onClick: () => onOpenRichModal("photo") },
+        { icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--c-text)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2" /><line x1="7" y1="8" x2="17" y2="8" /><line x1="7" y1="12" x2="14" y2="12" /><line x1="7" y1="16" x2="11" y2="16" /></svg>, label: "文字图片", onClick: () => onOpenRichModal("text_photo") },
+        { icon: <AlertCircle size={22} strokeWidth={1.5} color="var(--c-text)" />, label: "系统指令", onClick: () => onOpenRichModal("system_instruction") },
+        { icon: <Clapperboard size={22} strokeWidth={1.5} color={theaterMode ? "var(--c-icon-active)" : "var(--c-text)"} />, label: "番外指令模式", active: theaterMode, onClick: onToggleTheaterMode },
+        { icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--c-text)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M23 7l-7 5 7 5V7z" /><rect x="1" y="5" width="15" height="14" rx="2" ry="2" /></svg>, label: "视频通话", onClick: onStartVideoCall },
+        { icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--c-text)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><line x1="12" y1="19" x2="12" y2="22" /></svg>, label: "语音通话", onClick: onStartVoiceCall },
+        { icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--c-text)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="5" width="20" height="14" rx="2" /><line x1="2" y1="10" x2="22" y2="10" /></svg>, label: "红包", onClick: () => onOpenRichModal("red_packet") },
+        { icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--c-text)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><text x="12" y="16" textAnchor="middle" fontSize="12" fill="var(--c-text)" stroke="none">¥</text></svg>, label: "转账", onClick: () => onOpenRichModal(isGroup ? "transfer_target" : "transfer") },
+        { icon: <Gift size={22} strokeWidth={1.5} color="var(--c-text)" />, label: "礼物", onClick: () => onOpenRichModal("gift") },
+        { icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--c-text)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></svg>, label: "位置", onClick: () => onOpenRichModal("location") },
+        { icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--c-text)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><line x1="12" y1="19" x2="12" y2="22" /><line x1="8" y1="22" x2="16" y2="22" /></svg>, label: "语音条", onClick: () => onOpenRichModal("voice_msg") },
         ...customPlusActions.map(action => ({
             icon: action.appIconDataUrl
                 ? <span className="chat-plus-custom-app-icon" style={{ backgroundImage: `url(${action.appIconDataUrl})` }} aria-hidden="true" />
@@ -745,13 +745,13 @@ const ChatTextInputBar = memo(forwardRef<ChatTextInputHandle, {
                     <span className="chat-theater-mode-icon" aria-hidden="true">
                         <Clapperboard size={16} strokeWidth={1.8} />
                     </span>
-                    <span className="chat-theater-mode-title">Side Story Mode</span>
+                    <span className="chat-theater-mode-title">番外指令模式</span>
                     <button
                         type="button"
                         className="chat-theater-mode-close"
                         onClick={onCloseTheaterMode}
-                        aria-label="Close Side Story Mode"
-                        title="Close Side Story Mode"
+                        aria-label="关闭番外指令模式"
+                        title="关闭番外指令模式"
                     >
                         <X size={14} strokeWidth={2} />
                     </button>
@@ -760,7 +760,7 @@ const ChatTextInputBar = memo(forwardRef<ChatTextInputHandle, {
             {quotingMessage && (
                 <div className="chat-quote-bar">
                     <div className="flex-1 ts-12 text-[var(--c-icon)] overflow-hidden text-ellipsis whitespace-nowrap">
-                        Quoting {quotingMessage.role === "user" ? "You" : characterName}: {quotingMessage.content.slice(0, 40)}
+                        引用 {quotingMessage.role === "user" ? "你" : characterName}: {quotingMessage.content.slice(0, 40)}
                     </div>
                     <button onClick={onClearQuote} className="ui-bare-btn text-[var(--c-icon)] ts-16 leading-none p-[2px]">✕</button>
                 </div>
@@ -812,16 +812,16 @@ const ChatTextInputBar = memo(forwardRef<ChatTextInputHandle, {
                 className="chat-input-textarea"
                 disabled={inputLocked}
                 placeholder={inputLocked
-                    ? (isSpectator ? "Spectating — you are not in this group" : `Muted, ${Math.ceil(muteRemainingMs / 60000)}m remaining`)
-                    : (theaterMode ? "Write side story prompt..." : undefined)}
+                    ? (isSpectator ? "围观中，你不在这个群里" : `禁言中，剩余${Math.ceil(muteRemainingMs / 60000)}分钟`)
+                    : (theaterMode ? "写下番外指令..." : undefined)}
             />
 
             <div className="chat-input-actions">
                 <button
                     onClick={onToggleOfflineMode}
                     className="ui-bare-btn text-[var(--c-text)] chat-offline-toggle"
-                    aria-label="Offline Mode"
-                    title="Offline Mode"
+                    aria-label="线下模式"
+                    title="线下模式"
                 >
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0Z" />
@@ -842,8 +842,8 @@ const ChatTextInputBar = memo(forwardRef<ChatTextInputHandle, {
                     disabled={!isGenerating && (inputLocked || !inputText.trim())}
                     style={inputLocked && !isGenerating ? { opacity: 0.35 } : undefined}
                     className="ui-bare-btn text-[var(--c-text)]"
-                    aria-label={isGenerating ? "Stop generation" : "Send"}
-                    title={isGenerating ? "Stop generation" : "Send"}
+                    aria-label={isGenerating ? "停止本轮生成" : "发送"}
+                    title={isGenerating ? "停止本轮生成" : "发送"}
                 >
                     {isGenerating ? (
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -857,11 +857,11 @@ const ChatTextInputBar = memo(forwardRef<ChatTextInputHandle, {
                 {!isGenerating && (
                     <button
                         className="ui-bare-btn text-[var(--c-text)]"
-                        title={!inputLocked && inputText.trim() ? "Send input and trigger reply" : "Trigger AI reply"}
+                        title={!inputLocked && inputText.trim() ? "发送输入框内容并触发回复" : "触发 AI 主动回复"}
                         onClick={() => {
                             const trimmed = inputText.trim();
-                            // If input has text: send it and immediately trigger model reply in one tap;
-                            // if empty, just trigger AI proactive reply
+                            // Di kotak input sudah ada teks: kirim isi kotak input dan segera picu balasan model (selesai dalam satu kali tekan),
+                            // untuk menghindari "sudah mengetik tetapi lupa mengirim"; saat tidak ada teks barulah sekadar memicu balasan proaktif AI
                             if (!inputLocked && trimmed) {
                                 if (!onSendText(trimmed, { autoReply: true })) return;
                                 setInputText("");
@@ -1025,7 +1025,7 @@ const OfflineTextInputBar = memo(forwardRef<OfflineTextInputHandle, {
                 enterKeyHint={enterToSendEnabled ? "send" : "enter"}
                 className="chat-input-textarea"
                 disabled={isSpectator}
-                placeholder={isSpectator ? "Spectating — tap the right button to advance their offline interaction" : undefined}
+                placeholder={isSpectator ? "围观中，点右侧按钮推进他们的线下互动" : undefined}
             />
             <div className="chat-input-actions">
                 <button
@@ -1033,8 +1033,8 @@ const OfflineTextInputBar = memo(forwardRef<OfflineTextInputHandle, {
                     onClick={onToggleOfflineMode}
                     disabled={isOfflineGenerating}
                     className="ui-bare-btn text-[var(--c-text)]"
-                    aria-label="Back to Online Mode"
-                    title="Back to Online Mode"
+                    aria-label="返回线上模式"
+                    title="返回线上模式"
                 >
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Z" />
@@ -1047,8 +1047,8 @@ const OfflineTextInputBar = memo(forwardRef<OfflineTextInputHandle, {
                     disabled={isSpectator}
                     className="ui-bare-btn text-[var(--c-text)]"
                     style={isSpectator ? { opacity: 0.35 } : undefined}
-                    aria-label="Emoji"
-                    title="Emoji"
+                    aria-label="表情"
+                    title="表情"
                 >
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="M8 14s1.5 2 4 2 4-2 4-2" /><line x1="9" y1="9" x2="9.01" y2="9" /><line x1="15" y1="9" x2="15.01" y2="9" /></svg>
                 </button>
@@ -1057,8 +1057,8 @@ const OfflineTextInputBar = memo(forwardRef<OfflineTextInputHandle, {
                     onClick={() => { if (isOfflineGenerating) onStopGeneration(); else handleSubmit(); }}
                     disabled={!isOfflineGenerating && !isSpectator && !inputText.trim()}
                     className="ui-bare-btn text-[var(--c-text)]"
-                    aria-label={isOfflineGenerating ? "Stop offline generation" : "Send"}
-                    title={isOfflineGenerating ? "Stop offline generation" : "Send"}
+                    aria-label={isOfflineGenerating ? "停止线下生成" : "发送"}
+                    title={isOfflineGenerating ? "停止线下生成" : "发送"}
                 >
                     {isOfflineGenerating ? (
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -1093,28 +1093,28 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
     const [offlineVisibleCount, setOfflineVisibleCount] = useState(OFFLINE_INITIAL_LOAD);
     const [pendingOfflineUserText, setPendingOfflineUserText] = useState("");
     const [isOfflineGenerating, setIsOfflineGenerating] = useState(false);
-    // Streaming generation preview: one for online (1-on-1/group) and one for offline, updated live and cleared on completion
+    // Pratinjau pembuatan streaming: masing-masing satu untuk online (chat pribadi/grup) dan offline, diperbarui secara real-time saat membuat dan dikosongkan setelah selesai
     const [streamPreview, setStreamPreview] = useState<null | {
-        /** 1-on-1: finalized bubble segments split by blank lines, last segment is actively typing */
+        /** Chat pribadi: daftar gelembung segmen yang sudah tetap berdasarkan baris kosong, segmen terakhir sedang mengetik */
         texts?: string[];
         parts?: { characterId: string; characterName: string; texts: string[] }[];
     }>(null);
     const [offlineStreamPreview, setOfflineStreamPreview] = useState<null | { content: string; summary: string }>(null);
     const streamAccumRef = useRef("");
     const offlineStreamAccumRef = useRef("");
-    // rAF coalescing frame for online streaming preview parsing (rate-limited: parse full text at most once per frame)
+    // Frame rAF gabungan untuk parsing pratinjau streaming grup/pribadi (pembatasan laju: maksimal satu kali parsing teks penuh per frame)
     const streamParseFrameRef = useRef(0);
-    // rAF coalescing frame for offline streaming preview parsing
+    // Frame rAF gabungan untuk parsing pratinjau streaming mode offline (terpisah dari online agar tidak saling mengganggu)
     const offlineStreamFrameRef = useRef(0);
     const [activeOfflineTarget, setActiveOfflineTarget] = useState<OfflineActionTarget | null>(null);
     const [editingOfflineTarget, setEditingOfflineTarget] = useState<OfflineActionTarget | null>(null);
     const [editingOfflineContent, setEditingOfflineContent] = useState("");
     const [regexRevision, setRegexRevision] = useState(0);
-    // Whether there are unsent user messages waiting for AI generation
+    // Apakah ada pesan pengguna yang belum terkirim dan menunggu pembuatan AI
     const [pendingGenerate, setPendingGenerate] = useState(false);
     const [chatToast, setChatToast] = useState<string | null>(null);
     const chatToastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-    // Auto image generation failure: show modal alert once and dismiss on close
+    // Pembuatan gambar otomatis gagal: munculkan dialog sekali, hilang saat ditutup (jika beberapa gagal dalam satu putaran, hanya tampilkan yang pertama)
     const [imageGenerationFailure, setImageGenerationFailure] = useState<string | null>(null);
     const [cloudDeletePending, setCloudDeletePending] = useState<{ count: number } | null>(null);
     const [showPlusMenu, setShowPlusMenu] = useState(false);
@@ -1129,3683 +1129,5645 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
     const [userIdentity, setUserIdentity] = useState<UserIdentity | null>(null);
     const [enterToSendEnabled, setEnterToSendEnabled] = useState(() => loadChatAppSettings().enterToSendEnabled === true);
 
-    // Rich media input modals
+    // Modal input media kaya
     const [richModal, setRichModal] = useState<RichModalKind | null>(null);
     const [transferTarget, setTransferTarget] = useState<Character | null>(null);
-    // Media detail modal (red packet / transfer detail view)
+    // Modal detail media (tampilan detail amplop merah / transfer)
     const [mediaDetailMsg, setMediaDetailMsg] = useState<ChatMessage | null>(null);
-    // Quote reply
+    // Balasan kutipan
     const [quotingMessage, setQuotingMessage] = useState<ChatMessage | null>(null);
-    // Emoji panel
+    // Panel emoji
     const [showEmojiPanel, setShowEmojiPanel] = useState(false);
     const [showStickerPanel, setShowStickerPanel] = useState(false);
     const chatTextInputRef = useRef<ChatTextInputHandle | null>(null);
-    const offlineTextInputRef = useRef<OfflineTextInputHandle | null>(null);// Long-press / context menu for messages
-    const [activeMsg, setActiveMsg] = useState<ChatMessage | null>(null);
-    const [contextMenuAnchor, setContextMenuAnchor] = useState<ContextMenuAnchor | null>(null);
-    const [editingMsg, setEditingMsg] = useState<ChatMessage | null>(null);
-    const [editContent, setEditContent] = useState("");
-    // Batch delete mode
-    const [batchSelectMode, setBatchSelectMode] = useState(false);
-    const [selectedMsgIds, setSelectedMsgIds] = useState<Set<string>>(new Set());
-    const [confirmDeleteMode, setConfirmDeleteMode] = useState<"none" | "batch" | "clear">("none");
-    // Auto-reply timers (for AI poke / red packet / transfer reactions)
-    const pokeAutoReplyTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-    const redPacketAutoReplyTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-    const transferAutoReplyTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-
-    // Track whether the user has manually scrolled away from the bottom
-    const userScrolledUpRef = useRef(false);
-    const lastScrollTopRef = useRef(0);
-    // Pagination: number of messages currently visible (from the end of messages)
-    const [visibleCount, setVisibleCount] = useState(CHAT_INITIAL_VISIBLE_MESSAGE_COUNT);
-    const isLoadingMoreRef = useRef(false);
-    const isLoadingMoreOfflineRef = useRef(false);
-    const prevMessagesLenRef = useRef(0);
-    const prevOfflineLenRef = useRef(0);
-    const [activeScreenEffect, setActiveScreenEffect] = useState<ActiveScreenEffect | null>(null);
-    const playedScreenEffectKeysRef = useRef<Set<string>>(new Set());
-    const lastScreenEffectAtRef = useRef<number>(0);
-    const [showStateValuesPanel, setShowStateValuesPanel] = useState(false);
-    const scrollContainerRef = useRef<HTMLDivElement>(null);
-    const pendingScrollAnchorRef = useRef<ScrollAnchorSnapshot | null>(null);
-    const pendingMessageJumpRef = useRef<PendingMessageJump | null>(null);
-    const [highlightedJumpMessageId, setHighlightedJumpMessageId] = useState<string | null>(null);
-    const jumpHighlightTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
-    const listEndRef = useRef<HTMLDivElement>(null);
-    const pageRootRef = useRef<HTMLDivElement>(null);
-    const chatRoomActiveRef = useRef(true);
-    const sessionRef = useRef(session);
-    sessionRef.current = session;
-    const isGroup = session.type === "group";
-    const [currentSession, setCurrentSession] = useState<ChatSession>(session);
-    const currentSessionRef = useRef(currentSession);
-    currentSessionRef.current = currentSession;
+    const offlineTextInputRef = useRef<OfflineTextInputHandle | null>(null);
 
     useEffect(() => {
-        setCurrentSession(session);
-        setLiveCSS(session.customCSS || "");
-    }, [session]);
-
-    // Spectator group: user is not in memberIds or mutedMembers (not applicable to self)
-    const isSpectator = isGroup && Array.isArray(currentSession.memberIds) && !currentSession.memberIds.includes(GROUP_SELF_KEY);
-    const selfMuteUntilMs = isGroup ? getGroupMuteRemainingMs(currentSession.mutedMembers, GROUP_SELF_KEY) : 0;
-
-    // Keep character and user identity updated in real time (so name/avatar/bio edits apply immediately)
-    useEffect(() => {
-        const updateCharacter = () => {
-            const chars = loadCharacters();
-            const c = chars.find(ch => ch.id === session.contactId) || null;
-            setCharacter(c);
-            setUserIdentity(resolveUserIdentity(c));
-        };
-        updateCharacter();
-        window.addEventListener("character-updated", updateCharacter);
-        window.addEventListener("user-identity-updated", updateCharacter);
-        return () => {
-            window.removeEventListener("character-updated", updateCharacter);
-            window.removeEventListener("user-identity-updated", updateCharacter);
-        };
-    }, [session.contactId]);
-
-    useEffect(() => {
-        const syncChatSettings = () => {
+        const syncEnterToSend = () => {
             setEnterToSendEnabled(loadChatAppSettings().enterToSendEnabled === true);
         };
-        syncChatSettings();
-        window.addEventListener(CHAT_APP_SETTINGS_UPDATED_EVENT, syncChatSettings);
-        return () => window.removeEventListener(CHAT_APP_SETTINGS_UPDATED_EVENT, syncChatSettings);
+        window.addEventListener(CHAT_APP_SETTINGS_UPDATED_EVENT, syncEnterToSend);
+        return () => window.removeEventListener(CHAT_APP_SETTINGS_UPDATED_EVENT, syncEnterToSend);
     }, []);
 
     useEffect(() => {
-        setCustomPlusActions(loadCustomAppChatPlusActions());
-    }, [session.id, session.contactId]);
-
-    const handleOpenCustomPlusAction = useCallback((action: RegisteredCustomAppChatPlusAction) => {
-        const app = getInstalledCustomApp(action.appId);
-        if (!app) {
-            setChatToast(`App "${action.appTitle || action.appId}" is not installed`);
-            return;
-        }
-        const presentation = getCustomChatPlusPresentation(action);
-        if (presentation === "none") {
-            setChatToast(`Triggered ${action.label}`);
-            return;
-        }
-        setShowPlusMenu(false);
-        setActiveCustomChatPlus({
-            app,
-            action,
-            presentation,
-            launchContext: {
-                source: "chat-room-plus-menu",
-                sessionId: currentSessionRef.current.id,
-                sessionType: currentSessionRef.current.type,
-                contactId: currentSessionRef.current.contactId,
-                characterId: character?.id ?? currentSessionRef.current.contactId,
-                characterName: character?.name ?? currentSessionRef.current.name,
-                actionId: action.id,
-                actionLabel: action.label,
-            },
-        });
-    }, [character?.id, character?.name]);
-
-    // Group member name & avatar lookup
-    const [groupMembersMap, setGroupMembersMap] = useState>(new Map());
-    const [allCharactersMap, setAllCharactersMap] = useState>(new Map());
-    const loadGroupMembers = useCallback(() => {
-        const chars = loadCharacters();
-        const charMap = new Map<string, Character>();
-        for (const c of chars) charMap.set(c.id, c);
-        setAllCharactersMap(charMap);
-        if (currentSession.memberIds) {
-            const m = new Map<string, Character>();
-            for (const id of currentSession.memberIds) {
-                const c = charMap.get(id);
-                if (c) m.set(id, c);
-            }
-            setGroupMembersMap(m);
-        }
-    }, [currentSession.memberIds]);
-
-    useEffect(() => {
-        loadGroupMembers();
-        window.addEventListener("character-updated", loadGroupMembers);
-        return () => window.removeEventListener("character-updated", loadGroupMembers);
-    }, [loadGroupMembers]);
-
-    // Resolve member info by senderId
-    const getSenderInfo = useCallback((senderId?: string, senderName?: string) => {
-        if (!senderId) return { name: senderName || currentSession.name, avatar: character?.avatar || "", role: undefined };
-        if (senderId === GROUP_SELF_KEY) {
-            return {
-                name: userIdentity?.name || "You",
-                avatar: userIdentity?.avatar || "",
-                role: isGroup ? getGroupRole(currentSession.groupRoles, GROUP_SELF_KEY, currentSession.ownerId) : undefined,
-            };
-        }
-        const c = allCharactersMap.get(senderId) || groupMembersMap.get(senderId);
-        return {
-            name: c?.name || senderName || "Member",
-            avatar: c?.avatar || "",
-            role: isGroup ? getGroupRole(currentSession.groupRoles, senderId, currentSession.ownerId) : undefined,
-        };
-    }, [allCharactersMap, groupMembersMap, character?.avatar, currentSession.name, currentSession.groupRoles, currentSession.ownerId, userIdentity?.name, userIdentity?.avatar, isGroup]);
-
-    const getSenderLabel = useCallback((senderId?: string, senderName?: string) => {
-        if (!isGroup) return character?.name || currentSession.name;
-        if (!senderId || senderId === GROUP_SELF_KEY) return userIdentity?.name || "You";
-        return getGroupMemberDisplayName(currentSession, senderId, allCharactersMap) || senderName || "Member";
-    }, [isGroup, character?.name, currentSession, allCharactersMap, userIdentity?.name]);
-
-    const stickerCharacterIds = useMemo(() => {
-        if (!isGroup) return character?.id ? [character.id] : [];
-        const ids = new Set<string>(currentSession.memberIds || []);
-        if (character?.id) ids.add(character.id);
-        return Array.from(ids);
-    }, [isGroup, currentSession.memberIds, character?.id]);
-
-    // Session-scoped background generation lock + live runtime run tracking
-    const isSessionGenerating = useCallback((targetSessionId: string): boolean => {
-        return Boolean(activeGenerationRuns.get(targetSessionId)) || hasActiveGenerationLock(targetSessionId);
-    }, []);
-
-    const isCurrentSessionGenerating = useCallback((): boolean => {
-        return isSessionGenerating(currentSessionRef.current.id);
-    }, [isSessionGenerating]);
-
-    // Sync generating state with lock and live run (including across page navigation)
-    useEffect(() => {
-        const sid = currentSession.id;
-        const syncGeneratingState = () => {
-            const active = isSessionGenerating(sid);
-            setIsGenerating(active);
-            if (!active) {
-                setStreamPreview(null);
-                streamAccumRef.current = "";
-            }
-        };
-        syncGeneratingState();
-        const handleStorage = (e: StorageEvent) => {
-            if (e.key === generationLockKey(sid)) syncGeneratingState();
-        };
-        const handleBgComplete = (e: Event) => {
-            const detail = (e as CustomEvent<{ sessionId?: string }>).detail;
-            if (!detail?.sessionId || detail.sessionId === sid) syncGeneratingState();
-        };
-        const timer = window.setInterval(syncGeneratingState, 1200);
-        window.addEventListener("storage", handleStorage);
-        window.addEventListener(CHAT_BG_COMPLETE, handleBgComplete);
-        return () => {
-            window.clearInterval(timer);
-            window.removeEventListener("storage", handleStorage);
-            window.removeEventListener(CHAT_BG_COMPLETE, handleBgComplete);
-        };
-    }, [currentSession.id, isSessionGenerating]);
-
-    // Helper: show transient toast inside chat
-    const showChatToast = useCallback((text: string) => {
-        setChatToast(text);
-        clearTimeout(chatToastTimer.current);
-        chatToastTimer.current = setTimeout(() => setChatToast(null), 2200);
+        const syncCustomPlusActions = () => setCustomPlusActions(loadCustomAppChatPlusActions());
+        window.addEventListener(CUSTOM_APPS_UPDATED_EVENT, syncCustomPlusActions);
+        return () => window.removeEventListener(CUSTOM_APPS_UPDATED_EVENT, syncCustomPlusActions);
     }, []);
 
     useEffect(() => {
-        const handlePluginToast = (event: Event) => {
-            const detail = (event as CustomEvent<{ text?: string }>).detail;
-            if (detail?.text) showChatToast(detail.text);
-        };
-        window.addEventListener(CHAT_PLUGIN_TOAST_EVENT, handlePluginToast);
-        return () => window.removeEventListener(CHAT_PLUGIN_TOAST_EVENT, handlePluginToast);
-    }, [showChatToast]);
-
-    // Helper: notify parent app that session list (last message / unread) updated
-    const notifySessionsChanged = useCallback(() => {
-        window.dispatchEvent(new Event("chat-sessions-updated"));
-    }, []);
-
-    // Helper: cancel pending auto-reply timers on unmount or session switch
-    const clearAutoReplyTimers = useCallback(() => {
-        clearTimeout(pokeAutoReplyTimer.current);
-        clearTimeout(redPacketAutoReplyTimer.current);
-        clearTimeout(transferAutoReplyTimer.current);
-    }, []);
-
-    const showMessageActionToast = useCallback((text: string) => {
-        showChatToast(text);
-        const targetSessionId = currentSessionRef.current.id;
-        return () => {
-            if (!chatRoomActiveRef.current) return;
-            if (currentSessionRef.current.id !== targetSessionId) return;
-            showChatToast(text);
-        };
-    }, [showChatToast]);
-
-    // Helper: trigger a proactive AI reply when user pokes / sends red packet / sends transfer
-    const triggerAutoReplyForAction = useCallback((actionPrompt: string) => {
-        if (isSpectator || selfMuteUntilMs > 0) return;
-        const targetSession = currentSessionRef.current;
-        const sid = targetSession.id;
-        // Skip if background generation is already active
-        if (isSessionGenerating(sid) || isBackgroundReplyGenerating(sid)) return;
-        // Build recent context with action system hint
-        const currentMsgs = loadChatMessages(sid);
-        const tempHint: ChatMessage = {
-            id: `_action_${Date.now()}`,
-            sessionId: sid,
-            role: "system",
-            content: actionPrompt,
-            createdAt: new Date().toISOString(),
-        };
-        const historyWithHint = [...currentMsgs, tempHint];
-        // Delay slightly so user sees the action message first
-        clearTimeout(pokeAutoReplyTimer.current);
-        pokeAutoReplyTimer.current = setTimeout(async () => {
-            const activeTarget = currentSessionRef.current.id === sid ? currentSessionRef.current : targetSession;
-            if (isSessionGenerating(sid) || isBackgroundReplyGenerating(sid)) return;
-            const run = createGenerationRun(sid);
-            setGenerationLock(sid);
-            if (currentSessionRef.current.id === sid) setIsGenerating(true);
-            try {
-                const chars = loadCharacters();
-                const currentChar = chars.find(c => c.id === activeTarget.contactId) || character;
-                const activeIdentity = resolveUserIdentity(currentChar);
-                const latestMsgs = loadChatMessages(sid);
-                const latestHistory = [...latestMsgs, tempHint];
-                const guard = { signal: run.controller.signal, isActive: () => isGenerationRunActive(sid, run.runId) };
-                if (activeTarget.type === "group") {
-                    const memberIds = activeTarget.memberIds || [];
-                    const members = memberIds.map(id => chars.find(c => c.id === id)).filter((c): c is Character => Boolean(c));
-                    const reply = await generateGroupChatCompletion(activeTarget, members, latestHistory, {
-                        signal: guard.signal,
-                        isActive: guard.isActive,
-                        onNativeToolCallsTracked: calls => trackNativeToolCalls(sid, run.runId, calls),
-                        onNativeToolCallResolved: id => resolveNativeToolCall(sid, run.runId, id),
-                    });
-                    throwIfGenerationStopped(guard);
-                    if (reply) {
-                        const groupRes = parseGroupChatResponse(reply, members);
-                        const batchId = createResponseBatchId();
-                        const roundId = createResponseRoundId();
-                        for (let pIdx = 0; pIdx < groupRes.parts.length; pIdx++) {
-                            const part = groupRes.parts[pIdx];
-                            const memberChar = chars.find(c => c.id === part.characterId);
-                            const newMsgs = await applyParsedPartsToSession(sid, activeTarget, memberChar || currentChar, part.parsed, {
-                                senderId: part.characterId,
-                                senderName: part.characterName,
-                                responseBatchId: batchId,
-                                responseRoundId: roundId,
-                                attachMetaToFirstOnly: pIdx === 0,
-                                guard,
-                            });
-                            throwIfGenerationStopped(guard);
-                            for (const m of newMsgs) {
-                                pushChatMessage(sid, m);
-                                if (currentSessionRef.current.id === sid) setMessages(loadChatMessages(sid));
-                                emitChatPluginEvent("message.afterReceive", { sessionId: sid, message: m });
-                            }
-                        }
-                        updateSessionLastMsg(sid, groupRes.parts[groupRes.parts.length - 1]?.parsed.textSegments[0] || "Replied");
-                    }
-                } else {
-                    const reply = await generateChatCompletion(activeTarget, currentChar, latestHistory, {
-                        signal: guard.signal,
-                        isActive: guard.isActive,
-                        onNativeToolCallsTracked: calls => trackNativeToolCalls(sid, run.runId, calls),
-                        onNativeToolCallResolved: id => resolveNativeToolCall(sid, run.runId, id),
-                    });
-                    throwIfGenerationStopped(guard);
-                    if (reply) {
-                        const parsed = parseAIResponse(reply, currentChar?.id);
-                        const batchId = createResponseBatchId();
-                        const newMsgs = await applyParsedPartsToSession(sid, activeTarget, currentChar, parsed, {
-                            senderId: currentChar?.id,
-                            senderName: currentChar?.name,
-                            responseBatchId: batchId,
-                            guard,
-                        });
-                        throwIfGenerationStopped(guard);
-                        for (const m of newMsgs) {
-                            pushChatMessage(sid, m);
-                            if (currentSessionRef.current.id === sid) setMessages(loadChatMessages(sid));
-                            emitChatPluginEvent("message.afterReceive", { sessionId: sid, message: m });
-                        }
-                        if (parsed.textSegments.length > 0) {
-                            updateSessionLastMsg(sid, parsed.textSegments[parsed.textSegments.length - 1]);
-                        } else if (parsed.stickers.length > 0) {
-                            updateSessionLastMsg(sid, `[Sticker: ${parsed.stickers[0].name}]`);
-                        } else if (parsed.photos.length > 0) {
-                            updateSessionLastMsg(sid, `[Photo: ${parsed.photos[0]}]`);
-                        } else if (parsed.voiceMsg) {
-                            updateSessionLastMsg(sid, `[Voice ${parsed.voiceMsg.duration}"]: ${parsed.voiceMsg.text}`);
-                        } else if (parsed.redPacket) {
-                            updateSessionLastMsg(sid, `[Red Packet: ¥${parsed.redPacket.amount}]`);
-                        } else if (parsed.transfer) {
-                            updateSessionLastMsg(sid, `[Transfer: ¥${parsed.transfer.amount}]`);
-                        } else if (parsed.gift) {
-                            updateSessionLastMsg(sid, `[Gift: ${parsed.gift.name}]`);
-                        } else if (parsed.location) {
-                            updateSessionLastMsg(sid, `[Location: ${parsed.location}]`);
-                        } else if (parsed.videoCall) {
-                            updateSessionLastMsg(sid, `[Video Call: ${parsed.videoCall}]`);
-                        } else if (parsed.poke) {
-                            updateSessionLastMsg(sid, `${currentChar?.name || "Character"} poked ${activeIdentity.name}`);
-                        }
-                    }
-                }
-                if (currentSessionRef.current.id === sid) {
-                    setMessages(loadChatMessages(sid));
-                    notifySessionsChanged();
-                }
-                emitChatPluginEvent("chat.afterReply", { sessionId: sid, session: activeTarget });
-            } catch (err) {
-                if (isAbortLikeError(err)) return;
-                console.warn("Action auto-reply failed:", err);
-            } finally {
-                if (finishGenerationRun(sid, run.runId)) {
-                    clearGenerationLock(sid);
-                    if (currentSessionRef.current.id === sid) setIsGenerating(false);
-                }
-            }
-        }, 700);
-        void historyWithHint;
-    }, [character, isSessionGenerating, isSpectator, selfMuteUntilMs, notifySessionsChanged]);
-
-    // Resolve an assistant message's display text & display-only media parts through the active regex scripts.
-    // The stored `msg.content` and `msg.mediaType` stay untouched so regeneration, editing, and history replay
-    // always see the original raw output.
-    const resolveDisplayContent = useCallback((msg: ChatMessage, regexList: RegexConfig[]): {
-        text: string;
-        mediaType?: ChatMessage["mediaType"];
-        mediaData?: ChatMessage["mediaData"];
-        projected?: boolean;
-    } => {
-        if (msg.role !== "assistant" || isReadingDiscussMessage(msg) || isSystemInstructionMessage(msg)) {
-            return { text: msg.content, mediaType: msg.mediaType, mediaData: msg.mediaData };
-        }
-        const transformedText = applyDisplayRegex(msg.content, regexList);
-        if (transformedText === msg.content) {
-            return { text: msg.content, mediaType: msg.mediaType, mediaData: msg.mediaData };
-        }
-        // If a display regex rewrote an unparsed/plain assistant message into a sticker/photo/voice/dice/etc. directive,
-        // project it as that rich media type for rendering without mutating stored history.
-        if (!msg.mediaType || msg.mediaType === "text") {
-            const parsed = parseAIResponse(transformedText, msg.senderId || character?.id);
-            if (parsed.stickers.length > 0 && !parsed.textSegments.length) {
-                const st = parsed.stickers[0];
-                return {
-                    text: "",
-                    mediaType: "sticker",
-                    mediaData: { ...msg.mediaData, stickerName: st.name, stickerUrl: st.url },
-                    projected: true,
-                };
-            }
-            if (parsed.photos.length > 0 && !parsed.textSegments.length) {
-                return {
-                    text: "",
-                    mediaType: "image",
-                    mediaData: { ...msg.mediaData, photoDesc: parsed.photos[0] },
-                    projected: true,
-                };
-            }
-            if (parsed.voiceMsg && !parsed.textSegments.length) {
-                return {
-                    text: parsed.voiceMsg.text,
-                    mediaType: "audio",
-                    mediaData: { ...msg.mediaData, audioDuration: parsed.voiceMsg.duration, audioText: parsed.voiceMsg.text },
-                    projected: true,
-                };
-            }
-            if (parsed.dice && !parsed.textSegments.length) {
-                return {
-                    text: "",
-                    mediaType: "dice",
-                    mediaData: { ...msg.mediaData, diceValue: parsed.dice.value },
-                    projected: true,
-                };
-            }
-        }
-        return { text: transformedText, mediaType: msg.mediaType, mediaData: msg.mediaData };
-    }, [character?.id]);
-
-    // Prewarm sticker cache on mount
-    useEffect(() => {
-        prewarmStickerCache().then(() => setStickerReady(true)).catch(() => setStickerReady(true));
-    }, []);
-
-    // Load messages & cancel background push when entering this chat room
-    const loadAndCancel = useCallback(() => {
-        const sid = session.id;
-        setMessages(loadChatMessages(sid));
-        setTransientMessages([]);
-        setOfflineTurns(loadChatOfflineTurns(sid));
-        setVisibleCount(CHAT_INITIAL_VISIBLE_MESSAGE_COUNT);
-        setOfflineVisibleCount(OFFLINE_INITIAL_LOAD);
-        setPendingOfflineUserText("");
-        setOfflineMode(kvGet(CHAT_OFFLINE_MODE_PREFIX + sid) === "1");
-        setTheaterMode(kvGet(CHAT_THEATER_MODE_PREFIX + sid) === "1");
-        userScrolledUpRef.current = false;
-        // Cancel scheduled background push when user opens the chat
-        cancelFollowUp(sid);
-        cancelBailoutKey(`chat-bailout:${sid}`);
+        setTheaterMode(kvGet(CHAT_THEATER_MODE_PREFIX + session.id) === "1");
     }, [session.id]);
 
-    const scrollToBottom = useCallback((instant = false) => {
-        const container = scrollContainerRef.current;
-        if (container) {
-            container.scrollTo({
-                top: container.scrollHeight,
-                behavior: instant ? "auto" : "smooth",
-            });
+    // Plugin obrolan: menyiarkan session.opened saat masuk ke obrolan
+    useEffect(() => {
+        emitChatPluginEvent("session.opened", { sessionId: session.id, isGroup: !!session.isGroup });
+    }, [session.id, session.isGroup]);
+
+    // Plugin obrolan: mendengarkan toast plugin (mendukung status memuat persisten + penutupan manual)
+    const chatToastIdRef = useRef<string | null>(null);
+    useEffect(() => {
+        const handler = (e: Event) => {
+            const detail = (e as CustomEvent<{ id?: string; text: string; durationMs?: number; close?: boolean }>).detail || { text: "" };
+            // Permintaan tutup: hanya bersihkan jika yang ditutup adalah yang sedang ditampilkan
+            if (detail.close) {
+                if (chatToastIdRef.current === detail.id) {
+                    clearTimeout(chatToastTimer.current);
+                    setChatToast(null);
+                    chatToastIdRef.current = null;
+                }
+                return;
+            }
+            if (!detail.text) return;
+            clearTimeout(chatToastTimer.current);
+            chatToastIdRef.current = detail.id ?? null;
+            setChatToast(detail.text);
+            // durationMs <= 0 berarti persisten (status memuat), tidak hilang otomatis; default menggunakan 2400ms
+            if (detail.durationMs === undefined || detail.durationMs > 0) {
+                chatToastTimer.current = setTimeout(() => {
+                    setChatToast(null);
+                    chatToastIdRef.current = null;
+                }, detail.durationMs ?? 2400);
+            }
+        };
+        window.addEventListener(CHAT_PLUGIN_TOAST_EVENT, handler);
+        return () => window.removeEventListener(CHAT_PLUGIN_TOAST_EVENT, handler);
+    }, []);
+
+    const [bgImageResolved, setBgImageResolved] = useState<string | null>(null);
+    const [bgLoading, setBgLoading] = useState(!!session.backgroundImage);
+
+    const wrapperRef = useRef<HTMLDivElement>(null);
+
+    // Efek layar penuh: pesan baru yang cocok dengan kata pemicu memutar hujan emoji/kembang api (gaya WeChat)
+    const [activeScreenEffect, setActiveScreenEffect] = useState<ActiveScreenEffect | null>(null);
+    const screenFxSeenRef = useRef<Set<string>>(new Set());
+    const screenFxMountedAtRef = useRef(Date.now());
+
+    useEffect(() => {
+        const seen = screenFxSeenRef.current;
+        let fired = activeScreenEffect !== null;
+        for (const msg of messages) {
+            if (seen.has(msg.id)) continue;
+            seen.add(msg.id);
+            if (msg.role !== "user" && msg.role !== "assistant") continue;
+            // Hanya berlaku untuk pesan yang muncul setelah ruang obrolan dibuka kali ini; pemuatan riwayat/ganti halaman tidak memicunya
+            if (new Date(msg.createdAt).getTime() < screenFxMountedAtRef.current) continue;
+            // Gelembung dadu: gelembung berputar dan berhenti di tempat, di sini memutar dadu layar penuh secara sinkron (angka sama)
+            if (msg.mediaType === "dice") {
+                if (fired) continue;
+                const face = Math.min(6, Math.max(1, Number(msg.mediaData?.diceFace) || 1));
+                setActiveScreenEffect({ runId: msg.id, effect: "dice", emojis: "", diceFace: face });
+                fired = true;
+                continue;
+            }
+            if (msg.mediaType || !msg.content) continue;
+            const hit = matchChatScreenEffectRule(msg.content);
+            if (!hit) continue;
+            if (hit.effect === "dice") {
+                // Satu ikon dadu saja (dikirim karakter): ubah di tempat menjadi gelembung dadu (isi tetap ikon),
+                // angka diumumkan oleh narasi sistem agar tidak menempel pada pesan karakter dan ditiru
+                const face = rollChatDiceFace();
+                const patch = {
+                    mediaType: "dice" as const,
+                    mediaData: { ...msg.mediaData, diceFace: face },
+                };
+                updateChatMessage(msg.id, patch);
+                setMessages(prev => prev.map(m => (m.id === msg.id ? { ...m, ...patch } : m)));
+                const diceAside = pushChatMessage({
+                    sessionId: session.id,
+                    role: "system",
+                    content: formatChatDiceResultMessage(face),
+                });
+                setMessages(prev => [...prev, diceAside]);
+                if (!fired) {
+                    setActiveScreenEffect({ runId: msg.id, effect: "dice", emojis: "", diceFace: face });
+                    fired = true;
+                }
+                continue;
+            }
+            if (fired) continue;
+            setActiveScreenEffect({ runId: msg.id, ...hit });
+            fired = true;
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [messages]);
+
+    useEffect(() => {
+        if (!session.backgroundImage) {
+            setBgImageResolved(null);
+            setBgLoading(false);
             return;
         }
-        listEndRef.current?.scrollIntoView({ behavior: instant ? "auto" : "smooth" });
+        if (session.backgroundImage.startsWith("data:") || session.backgroundImage.startsWith("http")) {
+            setBgImageResolved(session.backgroundImage);
+            setBgLoading(false);
+            return;
+        }
+        // Ini adalah ID — muat dari IndexedDB
+        setBgLoading(true);
+        import("@/lib/chat-asset-storage").then(({ getChatImageFromIndexedDB }) => {
+            getChatImageFromIndexedDB(session.backgroundImage!).then(dataUrl => {
+                if (dataUrl) {
+                    setBgImageResolved(dataUrl);
+                }
+                setBgLoading(false);
+            });
+        });
+    }, [session.backgroundImage]);
+
+    // Status tindakan pesan
+    const [activeMessageId, setActiveMessageId] = useState<string | null>(null);
+    const [contextMenuAnchor, setContextMenuAnchor] = useState<ContextMenuAnchor | null>(null);
+    const [isMultiSelectMode, setIsMultiSelectMode] = useState(false);
+    const [selectedMessageIds, setSelectedMessageIds] = useState<Set<string>>(new Set());
+    const [showConfirmMultiDelete, setShowConfirmMultiDelete] = useState(false);
+    const [expandedMonologueId, setExpandedThinkingId] = useState<string | null>(null);
+    // Lembar bawah rantai penalaran: menyimpan teks reasoning yang sedang dilihat, null = tertutup
+    const [reasoningSheetText, setReasoningSheetText] = useState<string | null>(null);
+    // Terjemahan rantai penalaran (dibuat saat tombol terjemahkan di dalam lembar diklik, direset saat isi lembar berganti)
+    const [reasoningTranslation, setReasoningTranslation] = useState<string | null>(null);
+    const [reasoningTranslating, setReasoningTranslating] = useState(false);
+    const [reasoningTranslateError, setReasoningTranslateError] = useState<string | null>(null);
+    // Mode tampilan terjemahan: berdampingan (Mandarin di atas) / Mandarin saja / Teks asli saja
+    const [reasoningViewMode, setReasoningViewMode] = useState<"both" | "zh" | "orig">("both");
+    useEffect(() => {
+        setReasoningTranslation(null);
+        setReasoningTranslating(false);
+        setReasoningTranslateError(null);
+        setReasoningViewMode("both");
+    }, [reasoningSheetText]);
+    const handleTranslateReasoning = async () => {
+        if (!reasoningSheetText || reasoningTranslating) return;
+        if (reasoningTranslation) { setReasoningTranslation(null); setReasoningViewMode("both"); return; }
+        setReasoningTranslating(true);
+        setReasoningTranslateError(null);
+        try {
+            const result = await translateReasoningText(reasoningSheetText);
+            if (result.content) { setReasoningTranslation(result.content); setReasoningViewMode("both"); }
+            else setReasoningTranslateError(result.error || "翻译失败，请重试");
+        } catch {
+            setReasoningTranslateError("翻译失败，请重试");
+        } finally {
+            setReasoningTranslating(false);
+        }
+    };
+    const [voiceTextIds, setVoiceTextIds] = useState<Set<string>>(new Set());
+    const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
+    const [editingContent, setEditingContent] = useState("");
+    const [editingResponseBatchId, setEditingResponseBatchId] = useState<string | null>(null);
+    const [editingResponseRoundId, setEditingResponseRoundId] = useState<string | null>(null);
+    const [editingResponseContent, setEditingResponseContent] = useState("");
+    const [expandedVoiceCallIds, setExpandedVoiceCallIds] = useState<Set<string>>(new Set());
+    const [highlightMessageId, setHighlightMessageId] = useState<string | null>(null);
+    const [hasMore, setHasMore] = useState(false);
+    const INITIAL_LOAD = CHAT_INITIAL_VISIBLE_MESSAGE_COUNT;
+    const LOAD_MORE_COUNT = CHAT_LOAD_MORE_MESSAGE_COUNT;
+
+
+    const longPressTimerRef = useRef<NodeJS.Timeout | null>(null);
+    const startPosRef = useRef<{ x: number, y: number } | null>(null);
+    const longPressTriggeredRef = useRef(false);
+
+    const scrollRef = useRef<HTMLDivElement>(null);
+    const mountedRef = useRef(true);
+    const isGeneratingRef = useRef(false);
+    const visibleMessagesRef = useRef<ChatMessage[]>([]);
+    const hasMoreRef = useRef(false);
+    const offlineGenerationInputRef = useRef("");
+    useEffect(() => () => { mountedRef.current = false; }, []);
+    useEffect(() => { visibleMessagesRef.current = messages; }, [messages]);
+    useEffect(() => { hasMoreRef.current = hasMore; }, [hasMore]);
+    useChatBottomReserve(
+        wrapperRef,
+        scrollRef,
+        `${session.id}:${offlineMode}:${isMultiSelectMode}:${showEmojiPanel}:${showStickerPanel}:${showPlusMenu}:${theaterMode}:${!!quotingMessage}`,
+    );
+
+    const selectStoredMessageWindow = useCallback((allMsgs: ChatMessage[]) => {
+        if (allMsgs.length <= INITIAL_LOAD) {
+            return { nextMessages: allMsgs, nextHasMore: false };
+        }
+
+        const visibleStoredMessages = visibleMessagesRef.current.filter(msg => !isTransientMessage(msg));
+        const currentVisibleCount = Math.max(visibleStoredMessages.length, INITIAL_LOAD);
+
+        if (!hasMoreRef.current && visibleStoredMessages.length >= allMsgs.length) {
+            return { nextMessages: allMsgs, nextHasMore: false };
+        }
+
+        const firstVisibleId = visibleStoredMessages[0]?.id;
+        const firstVisibleIndex = firstVisibleId
+            ? allMsgs.findIndex(msg => msg.id === firstVisibleId)
+            : -1;
+        const startIndex = firstVisibleIndex >= 0
+            ? firstVisibleIndex
+            : Math.max(0, allMsgs.length - currentVisibleCount);
+
+        return {
+            nextMessages: allMsgs.slice(startIndex),
+            nextHasMore: startIndex > 0,
+        };
+    }, []);
+
+    const applyStoredMessageWindow = useCallback((allMsgs: ChatMessage[]) => {
+        const { nextMessages, nextHasMore } = selectStoredMessageWindow(allMsgs);
+        visibleMessagesRef.current = nextMessages;
+        hasMoreRef.current = nextHasMore;
+        setHasMore(nextHasMore);
+        setMessages(nextMessages);
+    }, [selectStoredMessageWindow]);
+
+    const syncMessagesFromStorage = useCallback(() => {
+        applyStoredMessageWindow(loadChatMessages(session.id));
+    }, [applyStoredMessageWindow, session.id]);
+
+    const closeContextMenu = () => {
+        setActiveMessageId(null);
+        setActiveOfflineTarget(null);
+        setContextMenuAnchor(null);
+    };
+
+    const openMessageContextMenu = (msgId: string, anchor: ContextMenuAnchor) => {
+        setActiveOfflineTarget(null);
+        setContextMenuAnchor(anchor);
+        setActiveMessageId(msgId);
+    };
+
+    const openOfflineContextMenu = (target: OfflineActionTarget, anchor: ContextMenuAnchor) => {
+        setActiveMessageId(null);
+        setContextMenuAnchor(anchor);
+        setActiveOfflineTarget(target);
+    };
+
+    const getContextMenuInitialStyle = () => {
+        const anchor = contextMenuAnchor;
+        if (!anchor) return { left: 0, top: 0 };
+        return { left: anchor.x, top: Math.max(8, anchor.y - 90) };
+    };
+
+    const positionFloatingContextMenu = (el: HTMLDivElement | null) => {
+        if (!el || !contextMenuAnchor) return;
+        const margin = 8;
+        const gap = 12;
+        const anchor = contextMenuAnchor;
+        const menuW = el.offsetWidth;
+        const menuH = el.offsetHeight;
+        const viewportW = window.innerWidth;
+        const viewportH = window.innerHeight;
+        let left = anchor.x - menuW / 2;
+        left = Math.max(margin, Math.min(left, viewportW - menuW - margin));
+        const placeBelow = anchor.y - menuH - gap < margin;
+        let top = placeBelow ? anchor.y + gap : anchor.y - menuH - gap;
+        top = Math.max(margin, Math.min(top, viewportH - menuH - margin));
+        el.style.left = `${left}px`;
+        el.style.top = `${top}px`;
+        el.style.right = "auto";
+        el.style.bottom = "auto";
+        const tri = el.querySelector("[data-menu-triangle]") as HTMLElement | null;
+        if (tri) {
+            const triLeft = Math.max(14, Math.min(anchor.x - left, menuW - 14));
+            tri.style.left = `${triLeft}px`;
+            tri.style.right = "auto";
+            tri.style.transform = "translateX(-50%)";
+            if (placeBelow) {
+                tri.style.top = "-6px";
+                tri.style.bottom = "auto";
+                tri.style.borderTop = "none";
+                tri.style.borderBottom = "6px solid var(--ctx-menu-bg, #2c2c2c)";
+            } else {
+                tri.style.top = "auto";
+                tri.style.bottom = "-6px";
+                tri.style.borderBottom = "none";
+                tri.style.borderTop = "6px solid var(--ctx-menu-bg, #2c2c2c)";
+            }
+        }
+    };
+
+    // --- Antrean aksi musik: kirim operasi musik sebagai pesan sistem ---
+    useEffect(() => {
+        const flushCallback = (text: string) => {
+            const sysMsg = pushChatMessage({ sessionId: session.id, role: "system", content: text });
+            setMessages(prev => [...prev, sysMsg]);
+        };
+        setChatActive(true, flushCallback);
+        return () => { setChatActive(false); };
+    }, [session.id]);
+
+    // --- Tindak lanjut: mendengarkan peristiwa layanan latar belakang ---
+    useEffect(() => {
+        const onStarted = (e: Event) => {
+            const detail = (e as CustomEvent).detail;
+            if (detail?.sessionId === session.id) {
+                console.log("[ChatRoom] followup-started received, setting isGenerating=true");
+                setIsGenerating(true);
+            }
+        };
+        const onMessageSaved = (e: Event) => {
+            const detail = (e as CustomEvent<{ sessionId?: string; message?: ChatMessage }>).detail;
+            if (detail?.sessionId !== session.id || !detail.message) return;
+            setMessages(prev => (
+                prev.some(item => item.id === detail.message!.id)
+                    ? prev
+                    : [...prev, detail.message!]
+            ));
+        };
+        const onFired = (e: Event) => {
+            const detail = (e as CustomEvent).detail;
+            if (detail?.sessionId === session.id) {
+                console.log("[ChatRoom] followup-fired received, reloading messages, setting isGenerating=false");
+                // Muat ulang pesan dari penyimpanan (layanan sudah menyimpannya)
+                syncMessagesFromStorage();
+                setIsGenerating(false);
+            }
+        };
+        window.addEventListener("followup-started", onStarted);
+        window.addEventListener("followup-message-saved", onMessageSaved);
+        window.addEventListener("followup-fired", onFired);
+        // Masuk ke ruang obrolan saat pembuatan sedang berlangsung akan melewatkan peristiwa followup-started,
+        // sehingga saat mount perlu memeriksa status pembuatan latar belakang secara aktif untuk memulihkan indikator "sedang mengetik"
+        if (isBackgroundReplyGenerating(session.id)) {
+            setIsGenerating(true);
+        }
+        return () => {
+            window.removeEventListener("followup-started", onStarted);
+            window.removeEventListener("followup-message-saved", onMessageSaved);
+            window.removeEventListener("followup-fired", onFired);
+        };
+    }, [session.id, syncMessagesFromStorage]);
+
+    // Mendengarkan pembaruan CSS langsung dari 小卷
+    useEffect(() => {
+        const onCSSUpdate = (e: Event) => {
+            const detail = (e as CustomEvent).detail;
+            if (detail?.sessionId === session.id) {
+                setLiveCSS(detail.css || "");
+            }
+        };
+        window.addEventListener("chat-session-css-updated", onCSSUpdate);
+        return () => window.removeEventListener("chat-session-css-updated", onCSSUpdate);
+    }, [session.id]);
+
+    // Mendengarkan jembatan WeChat: muat ulang dari penyimpanan (mempertahankan format kaya)
+    useEffect(() => {
+        const onWeixinUpdate = (e: Event) => {
+            const detail = (e as CustomEvent).detail;
+            if (detail?.sessionId === session.id) {
+                syncMessagesFromStorage();
+            }
+        };
+        const onWeixinGenerating = (e: Event) => {
+            const detail = (e as CustomEvent).detail;
+            if (detail?.sessionId === session.id) {
+                setIsGenerating(Boolean(detail.generating));
+                isGeneratingRef.current = Boolean(detail.generating);
+            }
+        };
+        window.addEventListener("weixin-messages-updated", onWeixinUpdate);
+        window.addEventListener("weixin-generating", onWeixinGenerating);
+        return () => {
+            window.removeEventListener("weixin-messages-updated", onWeixinUpdate);
+            window.removeEventListener("weixin-generating", onWeixinGenerating);
+        };
+    }, [session.id, syncMessagesFromStorage]);
+
+    // Mendengarkan pesan yang disisipkan oleh aplikasi lain, seperti kartu bagikan-ke-obrolan.
+    useEffect(() => {
+        const onExternalMessageUpdate = (e: Event) => {
+            const detail = (e as CustomEvent).detail;
+            if (detail?.sessionId === session.id) {
+                syncMessagesFromStorage();
+            }
+        };
+        window.addEventListener("chat-messages-updated", onExternalMessageUpdate);
+        return () => window.removeEventListener("chat-messages-updated", onExternalMessageUpdate);
+    }, [session.id, syncMessagesFromStorage]);
+
+    // --- Pembuatan latar belakang: muat ulang pesan saat panggilan API latar belakang selesai ---
+    useEffect(() => {
+        const handler = (e: Event) => {
+            const detail = (e as CustomEvent).detail;
+            if (detail?.sessionId === session.id) {
+                syncMessagesFromStorage();
+                isGeneratingRef.current = false;
+                setIsGenerating(false);
+                clearGenerationLock(session.id);
+            }
+        };
+        window.addEventListener(CHAT_BG_COMPLETE, handler);
+        return () => window.removeEventListener(CHAT_BG_COMPLETE, handler);
+    }, [session.id, syncMessagesFromStorage]);
+
+
+    // Obrolan grup: peta characterId → Character untuk pencarian cepat
+    const groupCharMap = useMemo(() => {
+        if (!session.isGroup) return new Map<string, Character>();
+        const chars = loadCharacters();
+        const map = new Map<string, Character>();
+        for (const id of session.participantIds || []) {
+            const c = chars.find(ch => ch.id === id);
+            if (c) map.set(id, c);
+        }
+        return map;
+    }, [session.isGroup, session.participantIds]);
+
+    // Array datar karakter grup untuk komponen yang membutuhkannya
+    const groupCharacters = useMemo(() => [...groupCharMap.values()], [groupCharMap]);
+    const groupCharacterNames = useMemo(() => groupCharacters.map(item => item.name).filter(Boolean).join("、"), [groupCharacters]);
+
+    const activeRegexes = useMemo<RegexConfig[]>(() => {
+        const bindings = loadBindingConfig();
+        const activeSlot = resolveBinding(bindings, session.isGroup ? undefined : session.contactId, session.isGroup ? "group_chat" : "chat");
+        const allRegexes = loadRegexes();
+        return (activeSlot.regexIds || [])
+            .map(id => allRegexes.find(regex => regex.id === id))
+            .filter((regex): regex is RegexConfig => Boolean(regex));
+    }, [regexRevision, session.contactId, session.isGroup]);
+
+    // Konfigurasi pembersihan tag pratinjau streaming: satu sumber dengan mesin (preset yang terikat pada sesi saat ini). Saat preset mengaktifkan rantai penalaran berbasis tag,
+    // pratinjau saat pembuatan juga harus mengupas proses berpikir/ringkasan menurut rangkaian tag yang sama; jika tidak, konten yang dikupas mesin pada pesan akhir
+    // akan berkedip muncul terlebih dahulu di gelembung pratinjau (cleanStreamText sendiri tidak menebak nama tag konfigurasi, melainkan diteruskan secara terpadu dari sini).
+    const streamPreviewTagConfig = useMemo(() => {
+        const bindings = loadBindingConfig();
+        const slot = resolveBinding(bindings, session.isGroup ? undefined : session.contactId, session.isGroup ? "group_chat" : "chat");
+        const preset = loadPresets().find(item => item.id === slot.presetId) || null;
+        const withThoughtCompat = (tag: string): string[] => (tag === "thinking" ? ["thinking", "thought", "think"] : [tag]);
+        return {
+            online: preset?.online_thinking_enabled === true
+                ? withThoughtCompat(preset.online_thinking_tag?.trim() || "thinking")
+                : [],
+            offlineThinking: preset?.offline_thinking_enabled === true
+                ? withThoughtCompat(preset.thinking_tag?.trim() || "thinking")
+                : [],
+            summaryTag: preset?.story_summary_tag?.trim() || "summary",
+            // "Teks yang dibuang" pada preset: dihapus di akhir oleh mesin, dihapus bersamaan pada tahap pratinjau agar tidak berkedip (penghapusan literal, biaya sangat rendah)
+            stripTexts: (preset?.strip_texts || []).filter(Boolean),
+        };
+    }, [regexRevision, session.contactId, session.isGroup]);
+
+    const displayRegexMacroEngine = useMemo(() => {
+        const charName = session.isGroup
+            ? (session.groupName || groupCharacterNames || "群聊")
+            : (character?.name || "对方");
+        const engine = new MacroEngine(charName, userIdentity?.name || "你");
+        engine.group = groupCharacterNames || (session.isGroup ? (session.groupName || "群聊") : "");
+        return engine;
+    }, [character?.name, groupCharacterNames, session.groupName, session.isGroup, userIdentity?.name]);
+
+    const getRegexActiveTags = useCallback((isOffline: boolean) => (
+        session.isGroup
+            ? ["group_chat", isOffline ? "offline" : "text"]
+            : ["chat", isOffline ? "offline" : "text"]
+    ), [session.isGroup]);
+
+    const renderDisplayText = useCallback((
+        text: string,
+        placement: 1 | 2 | 5 | 6,
+        isOffline = false,
+    ) => {
+        if (!text || activeRegexes.length === 0) return text;
+        return applyDisplayRegex(text, activeRegexes, placement, {
+            macroEngine: displayRegexMacroEngine,
+            activeTags: getRegexActiveTags(isOffline),
+        });
+    }, [activeRegexes, displayRegexMacroEngine, getRegexActiveTags]);
+
+    const getMessageDisplayContent = useCallback((message: RenderChatMessage): string => (
+        message.displayProjected
+            ? message.content
+            : renderDisplayText(message.content, message.role === "user" ? 1 : 2, false)
+    ), [renderDisplayText]);
+
+    const applyEditTextRegex = useCallback((
+        text: string,
+        placement: 1 | 2 | 5 | 6,
+        isOffline = false,
+    ) => {
+        if (!text || activeRegexes.length === 0) return text;
+        return applyEditRegex(text, activeRegexes, placement, {
+            macroEngine: displayRegexMacroEngine,
+            activeTags: getRegexActiveTags(isOffline),
+        });
+    }, [activeRegexes, displayRegexMacroEngine, getRegexActiveTags]);
+
+    // Sakelar "Buang stiker tidak valid yang dihasilkan karakter": menyaring bagian sticker yang namanya tidak ada di stiker karakter/stiker bawaan
+    const stripInvalidStickerParts = useCallback((parts: ParsedMessagePart[], senderCharacterId?: string): ParsedMessagePart[] => {
+        if (session.discardInvalidStickers !== true) return parts;
+        const characterIds = senderCharacterId
+            ? [senderCharacterId]
+            : (session.isGroup ? (session.participantIds ?? []) : [session.contactId]);
+        return parts.filter(part => part.mediaType !== "sticker"
+            || isKnownStickerLabel(part.mediaData?.label || "", characterIds));
+    }, [session.discardInvalidStickers, session.isGroup, session.participantIds, session.contactId]);
+
+    const normalizeDisplayParts = useCallback((parts: ReturnType<typeof parseAIResponse>["parts"]) => {
+        const charN = character?.name || "对方";
+        const userN = userIdentity?.name || "你";
+        return parts.flatMap(part => {
+            if (
+                part.mediaType === "voice_call" ||
+                part.mediaType === "video_call" ||
+                part.mediaType === "accept_red_packet" ||
+                part.mediaType === "decline_red_packet" ||
+                part.mediaType === "accept_transfer" ||
+                part.mediaType === "decline_transfer" ||
+                part.mediaType === "accept_payment_request" ||
+                part.mediaType === "decline_payment_request"
+            ) {
+                return [];
+            }
+            if (part.mediaType === "music") {
+                const title = part.mediaData?.musicTitle || part.mediaData?.label;
+                return title ? [{ content: `[音乐:${title}]` }] : [];
+            }
+            if (part.mediaType === "group_admin_notice") {
+                const d = part.mediaData;
+                if (!d?.adminAction || !d.adminActorName) return [];
+                return [{
+                    content: buildGroupAdminNoticeText(d.adminAction, d.adminActorName, d.adminTargetName || "", d.adminMuteMinutes),
+                    mediaType: "group_admin_notice" as const,
+                    mediaData: d,
+                }];
+            }
+            if (part.mediaType === "poke") {
+                const pokeSender = (part.mediaData?.pokeSender === "我" ? charN : part.mediaData?.pokeSender) || charN;
+                const pokeTarget = part.mediaData?.pokeTarget || userN;
+                return [{
+                    content: `${pokeSender} 拍了拍 ${pokeTarget}`,
+                    mediaType: "poke" as const,
+                    mediaData: { pokeSender, pokeTarget },
+                }];
+            }
+            return [part];
+        }).filter(part => part.mediaType || part.content.trim());
+    }, [character?.name, userIdentity?.name]);
+
+    useEffect(() => {
+        const refreshRegexes = () => setRegexRevision(value => value + 1);
+        window.addEventListener("settings-regexes-updated", refreshRegexes);
+        window.addEventListener("settings-bindings-updated", refreshRegexes);
+        window.addEventListener("settings-presets-updated", refreshRegexes);
+        return () => {
+            window.removeEventListener("settings-regexes-updated", refreshRegexes);
+            window.removeEventListener("settings-bindings-updated", refreshRegexes);
+            window.removeEventListener("settings-presets-updated", refreshRegexes);
+        };
+    }, []);
+
+    const availableShoppingGifts = useMemo(
+        () => loadDeliveredShoppingGifts(),
+        [messages],
+    );
+
+    useEffect(() => {
+        setUserIdentity(resolveUserIdentity(session.contactId, "chat"));
+        setTransientMessages([]);
+        setOfflineMode(kvGet(CHAT_OFFLINE_MODE_PREFIX + session.id) === "1");
+        setOfflineVisibleCount(OFFLINE_INITIAL_LOAD);
+        offlineTextInputRef.current?.clear();
+        setPendingOfflineUserText("");
+        setIsOfflineGenerating(false);
+        setActiveOfflineTarget(null);
+        setContextMenuAnchor(null);
+        setIsMultiSelectMode(false);
+        setSelectedMessageIds(new Set());
+        setShowConfirmMultiDelete(false);
+        setEditingOfflineTarget(null);
+        setEditingOfflineContent("");
+        setOfflineTurns(loadChatOfflineTurns(session.id));
+
+        // Memanaskan cache stiker untuk semua karakter terkait, lalu memuat pesan
+        const allMsgs = loadChatMessages(session.id);
+        const msgs = allMsgs.length > INITIAL_LOAD ? allMsgs.slice(-INITIAL_LOAD) : allMsgs;
+        const nextHasMore = allMsgs.length > INITIAL_LOAD;
+        hasMoreRef.current = nextHasMore;
+        setHasMore(nextHasMore);
+        const charIds = session.isGroup && session.participantIds
+            ? session.participantIds
+            : [session.contactId];
+        Promise.all(charIds.map(id => prewarmStickerCache(id))).then(() => {
+            setStickerReady(true);
+            needsInitialScrollRef.current = true;
+            prevMsgCountRef.current = 0;
+            visibleMessagesRef.current = msgs;
+            setMessages(msgs);
+        });
+
+        // Jika pembuatan latar belakang masih berlangsung, tampilkan indikator memuat.
+        // Kunci lama atau kedaluwarsa dibersihkan agar ruang obrolan tidak membeku selamanya.
+        if (hasActiveGenerationLock(session.id)) {
+            isGeneratingRef.current = true;
+            setIsGenerating(true);
+        } else {
+            isGeneratingRef.current = false;
+            setIsGenerating(false);
+        }
+
+        // Logika balasan otomatis untuk teman yang baru ditambahkan dengan salam
+        const freshSession = loadChatSessions().find(s => s.id === session.id);
+        const alreadyReplied = freshSession?.autoReplied;
+
+        if (session.isGroup && !alreadyReplied && msgs.length === 1 && msgs[0].role === "system") {
+            // Salam awal obrolan grup: satu panggilan API untuk semua anggota
+            const sessions2 = loadChatSessions();
+            const sessIdx2 = sessions2.findIndex(s => s.id === session.id);
+            if (sessIdx2 !== -1) {
+                sessions2[sessIdx2].autoReplied = true;
+                saveChatSessions(sessions2);
+            }
+
+            void runManagedGeneration({ history: msgs });
+        } else if (!session.isGroup && !alreadyReplied &&
+            msgs.length === 2 &&
+            msgs[0].role === "system" && msgs[0].content.includes("已添加了") &&
+            msgs[1].role === "user") {
+
+            const sessions = loadChatSessions();
+            const sessIdx = sessions.findIndex(s => s.id === session.id);
+            if (sessIdx !== -1) {
+                sessions[sessIdx].autoReplied = true;
+                saveChatSessions(sessions);
+            }
+
+            void runManagedGeneration({ history: msgs, onDecline: triggerReply });
+        }
+
+        // Permintaan pertemanan diterima: memicu balasan AI (flag localStorage diatur oleh handleAcceptFriendRequest)
+        const pendingKey = PENDING_REPLY_PREFIX + session.id;
+        if (kvGet(pendingKey)) {
+            kvRemove(pendingKey);
+            void runManagedGeneration({ history: msgs, onDecline: triggerReply });
+        }
+    }, [session.id]);
+
+    const needsInitialScrollRef = useRef(true);
+    const prevMsgCountRef = useRef(0);
+    const loadingMoreRef = useRef(false);
+    const loadMoreScrollRestoreRef = useRef<{ scrollHeight: number; scrollTop: number } | null>(null);
+    const offlineLoadMoreRestoreRef = useRef<{ scrollHeight: number; scrollTop: number } | null>(null);
+    const loadMoreAnchorRef = useRef<ScrollAnchorSnapshot | null>(null);
+    const loadMoreResizeObserverRef = useRef<ResizeObserver | null>(null);
+    const loadMoreAnchorTimerRef = useRef<number | null>(null);
+    const initialScrollVersionRef = useRef(0);
+    const pendingSearchJumpRef = useRef<PendingMessageJump | null>(null);
+    const searchJumpHighlightTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    const stopLoadMoreAnchorTracking = useCallback(() => {
+        loadMoreResizeObserverRef.current?.disconnect();
+        loadMoreResizeObserverRef.current = null;
+        if (loadMoreAnchorTimerRef.current !== null) {
+            window.clearTimeout(loadMoreAnchorTimerRef.current);
+            loadMoreAnchorTimerRef.current = null;
+        }
+        loadMoreAnchorRef.current = null;
+    }, []);
+
+    useEffect(() => stopLoadMoreAnchorTracking, [stopLoadMoreAnchorTracking]);
+    useEffect(() => () => {
+        if (searchJumpHighlightTimerRef.current) clearTimeout(searchJumpHighlightTimerRef.current);
+    }, []);
+
+    const flashMessageHighlight = useCallback((messageId: string) => {
+        setHighlightMessageId(messageId);
+        if (searchJumpHighlightTimerRef.current) {
+            clearTimeout(searchJumpHighlightTimerRef.current);
+        }
+        searchJumpHighlightTimerRef.current = setTimeout(() => {
+            setHighlightMessageId(current => current === messageId ? null : current);
+            searchJumpHighlightTimerRef.current = null;
+        }, 2000);
     }, []);
 
     const captureScrollAnchor = useCallback((): ScrollAnchorSnapshot | null => {
-        const container = scrollContainerRef.current;
-        if (!container) return null;
-        const containerRect = container.getBoundingClientRect();
-        const items = container.querySelectorAll<HTMLElement>("[data-chat-msg-id]");
-        for (const item of items) {
-            const rect = item.getBoundingClientRect();
-            const isPartiallyVisible = rect.bottom > containerRect.top + 4 && rect.top < containerRect.bottom;
-            if (!isPartiallyVisible) continue;
-            const messageId = item.dataset.chatMsgId;
-            if (!messageId) continue;
+        const el = scrollRef.current;
+        if (!el) return null;
+        const containerRect = el.getBoundingClientRect();
+        const candidates = Array.from(el.querySelectorAll<HTMLElement>('[id^="message-"]'));
+        for (const candidate of candidates) {
+            const rect = candidate.getBoundingClientRect();
+            if (rect.bottom <= containerRect.top) continue;
+            if (rect.top >= containerRect.bottom) continue;
             return {
-                messageId,
-                offsetDelta: rect.top - containerRect.top,
+                messageId: candidate.id.replace(/^message-/, ""),
+                offsetDelta: candidate.offsetTop - el.scrollTop,
             };
         }
         return null;
     }, []);
 
-    const highlightMessageById = useCallback((messageId: string) => {
-        clearTimeout(jumpHighlightTimerRef.current);
-        setHighlightedJumpMessageId(messageId);
-        jumpHighlightTimerRef.current = setTimeout(() => {
-            setHighlightedJumpMessageId(prev => (prev === messageId ? null : prev));
-        }, 1800);
-    }, []);
-
-    const scrollToMessageById = useCallback((messageId: string, options?: { instant?: boolean; highlight?: boolean }) => {
-        const container = scrollContainerRef.current;
-        if (!container) return false;
-        const escapedId = typeof CSS !== "undefined" && typeof CSS.escape === "function"
-            ? CSS.escape(messageId)
-            : messageId.replace(/["\\]/g, "\\$&");
-        const target = container.querySelector<HTMLElement>(`[data-chat-msg-id="${escapedId}"]`);
+    const restoreScrollAnchor = useCallback((anchor: ScrollAnchorSnapshot | null): boolean => {
+        const el = scrollRef.current;
+        if (!el || !anchor) return false;
+        const target = document.getElementById(`message-${anchor.messageId}`);
         if (!target) return false;
-        scrollElementWithinContainer(container, target, {
-            behavior: options?.instant ? "auto" : "smooth",
-            block: "center",
-        });
-        if (options?.highlight !== false) {
-            highlightMessageById(messageId);
-        }
+        el.scrollTop = target.offsetTop - anchor.offsetDelta;
         return true;
-    }, [highlightMessageById]);
-
-    const applyOfflineMode = useCallback((nextOffline: boolean) => {
-        const sid = currentSessionRef.current.id;
-        kvSet(CHAT_OFFLINE_MODE_PREFIX + sid, nextOffline ? "1" : "0");
-        setOfflineMode(nextOffline);
-        setShowEmojiPanel(false);
-        setShowStickerPanel(false);
-        setShowPlusMenu(false);
-        setActiveMsg(null);
-        setContextMenuAnchor(null);
-        setActiveOfflineTarget(null);
-        setEditingOfflineTarget(null);
-        setEditingOfflineContent("");
-        userScrolledUpRef.current = false;
-        requestAnimationFrame(() => scrollToBottom(true));
-    }, [scrollToBottom]);
-
-    const applyTheaterMode = useCallback((nextTheater: boolean) => {
-        const sid = currentSessionRef.current.id;
-        kvSet(CHAT_THEATER_MODE_PREFIX + sid, nextTheater ? "1" : "0");
-        setTheaterMode(nextTheater);
-        if (nextTheater) {
-            setShowEmojiPanel(false);
-            setShowStickerPanel(false);
-            setShowPlusMenu(false);
-        }
     }, []);
 
-    useEffect(() => {
-        if (!offlineMode) return;
-        const handleStorage = (e: StorageEvent) => {
-            if (e.key === CHAT_OFFLINE_MODE_PREFIX + currentSessionRef.current.id && e.newValue === "0") {
-                setOfflineMode(false);
-            }
-        };
-        window.addEventListener("storage", handleStorage);
-        return () => window.removeEventListener("storage", handleStorage);
-    }, [offlineMode]);
-
-    // When session is switched or updated, reload messages; when entering, jump straight to bottom
-    useEffect(() => {
-        chatRoomActiveRef.current = true;
-        loadAndCancel();
-        setChatActive(true);
-        const targetSessionId = session.id;
-        // Mark session unread count as 0 when opened
-        const sessions = loadChatSessions();
-        const idx = sessions.findIndex(s => s.id === targetSessionId);
-        if (idx !== -1 && (sessions[idx].unreadCount || 0) > 0) {
-            sessions[idx] = { ...sessions[idx], unreadCount: 0 };
-            saveChatSessions(sessions);
-            notifySessionsChanged();
+    const watchLoadMoreAnchorImages = useCallback((anchor: ScrollAnchorSnapshot | null) => {
+        const el = scrollRef.current;
+        if (!el || !anchor) {
+            stopLoadMoreAnchorTracking();
+            return;
         }
-        // Scroll to latest message immediately after initial render (double rAF ensures layout is ready)
-        let innerRaf = 0;
-        const outerRaf = requestAnimationFrame(() => {
-            innerRaf = requestAnimationFrame(() => {
-                scrollToBottom(true);
-                prevMessagesLenRef.current = loadChatMessages(targetSessionId).length;
-                prevOfflineLenRef.current = loadChatOfflineTurns(targetSessionId).length;
-            });
-        });
-        return () => {
-            chatRoomActiveRef.current = false;
-            cancelAnimationFrame(outerRaf);
-            cancelAnimationFrame(innerRaf);
-            clearAutoReplyTimers();
-            clearTimeout(chatToastTimer.current);
-            clearTimeout(jumpHighlightTimerRef.current);
-            setChatActive(false);
-        };
-    }, [session.id, loadAndCancel, notifySessionsChanged, scrollToBottom, clearAutoReplyTimers]);
+        const target = document.getElementById(`message-${anchor.messageId}`);
+        if (!target) {
+            stopLoadMoreAnchorTracking();
+            return;
+        }
 
-    useEffect(() => {
-        const handleRequestReply = (e: Event) => {
-            const detail = (e as CustomEvent<{ sessionId?: string }>).detail;
-            if (!detail?.sessionId || detail.sessionId !== currentSessionRef.current.id) return;
-            if (!isChatRoomElementVisible(pageRootRef.current)) return;
-            if (offlineMode) {
-                void triggerOfflineGeneration("");
-                return;
-            }
-            if (isCurrentSessionGenerating()) return;
-            const currentMsgs = loadChatMessages(currentSessionRef.current.id);
-            void runManagedGeneration(currentSessionRef.current.id, currentSessionRef.current, {
-                history: currentMsgs,
-            });
+        loadMoreResizeObserverRef.current?.disconnect();
+        loadMoreResizeObserverRef.current = null;
+        if (loadMoreAnchorTimerRef.current !== null) {
+            window.clearTimeout(loadMoreAnchorTimerRef.current);
+            loadMoreAnchorTimerRef.current = null;
+        }
+
+        const targetTop = target.getBoundingClientRect().top;
+        const imagesAboveAnchor = Array.from(el.querySelectorAll("img"))
+            .filter(img => img.getBoundingClientRect().top < targetTop);
+
+        if (imagesAboveAnchor.length === 0) {
+            stopLoadMoreAnchorTracking();
+            return;
+        }
+
+        const restoreAfterImageResize = () => {
+            if (loadMoreAnchorRef.current !== anchor) return;
+            restoreScrollAnchor(anchor);
+            requestAnimationFrame(() => restoreScrollAnchor(anchor));
         };
-        window.addEventListener(CHAT_REQUEST_REPLY_EVENT, handleRequestReply);
-        return () => window.removeEventListener(CHAT_REQUEST_REPLY_EVENT, handleRequestReply);
+
+        if (typeof ResizeObserver !== "undefined") {
+            const observer = new ResizeObserver(restoreAfterImageResize);
+            imagesAboveAnchor.forEach(img => observer.observe(img));
+            loadMoreResizeObserverRef.current = observer;
+        }
+
+        imagesAboveAnchor.forEach(img => {
+            img.addEventListener("load", restoreAfterImageResize, { once: true });
+            img.addEventListener("error", restoreAfterImageResize, { once: true });
+            img.decode?.().then(restoreAfterImageResize).catch(() => {});
+        });
+
+        loadMoreAnchorTimerRef.current = window.setTimeout(() => {
+            if (loadMoreAnchorRef.current === anchor) {
+                stopLoadMoreAnchorTracking();
+            }
+        }, 3000);
+    }, [restoreScrollAnchor, stopLoadMoreAnchorTracking]);
+
+    const loadMore = useCallback(() => {
+        if (!hasMore || loadingMoreRef.current) return;
+        stopLoadMoreAnchorTracking();
+        loadingMoreRef.current = true;
+        initialScrollVersionRef.current += 1;
+        const el = scrollRef.current;
+        if (el) {
+            loadMoreAnchorRef.current = captureScrollAnchor();
+            loadMoreScrollRestoreRef.current = {
+                scrollHeight: el.scrollHeight,
+                scrollTop: el.scrollTop,
+            };
+        }
+        const allMsgs = loadChatMessages(session.id);
+        const currentCount = messages.length;
+        const nextCount = Math.min(currentCount + LOAD_MORE_COUNT, allMsgs.length);
+        if (nextCount <= currentCount) {
+            hasMoreRef.current = false;
+            setHasMore(false);
+            stopLoadMoreAnchorTracking();
+            loadMoreScrollRestoreRef.current = null;
+            loadingMoreRef.current = false;
+            return;
+        }
+        const nextMessages = allMsgs.slice(-nextCount);
+        const nextHasMore = nextCount < allMsgs.length;
+        visibleMessagesRef.current = nextMessages;
+        hasMoreRef.current = nextHasMore;
+        setHasMore(nextHasMore);
+        setMessages(nextMessages);
+    }, [captureScrollAnchor, hasMore, messages.length, session.id, stopLoadMoreAnchorTracking]);
+    // useLayoutEffect: berjalan secara sinkron setelah mutasi DOM, sebelum browser melukis ulang
+    // Mencegah kilatan posisi gulir yang salah, bekerja dengan andal di bawah transform: scale()
+    const displayMessages = useMemo(() => {
+        return [...messages, ...transientMessages]
+            .map((msg, index) => ({ msg, index }))
+            .sort((a, b) => {
+                const orderDiff = compareChatMessages(a.msg, b.msg);
+                return orderDiff !== 0 ? orderDiff : a.index - b.index;
+            })
+            .map(item => item.msg);
+    }, [messages, transientMessages]);
+
+    useLayoutEffect(() => {
+        const el = scrollRef.current;
+        const anchor = loadMoreAnchorRef.current;
+        const loadMoreRestore = loadMoreScrollRestoreRef.current;
+        if (loadMoreRestore) {
+            if (el && !restoreScrollAnchor(anchor)) {
+                el.scrollTop = loadMoreRestore.scrollTop + (el.scrollHeight - loadMoreRestore.scrollHeight);
+            }
+            loadMoreScrollRestoreRef.current = null;
+            loadingMoreRef.current = false;
+            prevMsgCountRef.current = displayMessages.length;
+            watchLoadMoreAnchorImages(anchor);
+            return;
+        }
+
+        const pendingJump = pendingSearchJumpRef.current;
+        if (pendingJump && el) {
+            const jumpIds = pendingJump.fallbackMessageId && pendingJump.fallbackMessageId !== pendingJump.messageId
+                ? [pendingJump.messageId, pendingJump.fallbackMessageId]
+                : [pendingJump.messageId];
+            const targetId = jumpIds.find(id => document.getElementById(`message-${id}`));
+            const target = targetId ? document.getElementById(`message-${targetId}`) as HTMLElement | null : null;
+            if (targetId && target) {
+                pendingSearchJumpRef.current = null;
+                scrollElementWithinContainer(el, target, { behavior: "smooth", block: "center" });
+                flashMessageHighlight(targetId);
+            } else {
+                pendingSearchJumpRef.current = null;
+            }
+            prevMsgCountRef.current = displayMessages.length;
+            return;
+        }
+
+        if (needsInitialScrollRef.current && displayMessages.length > 0 && el) {
+            needsInitialScrollRef.current = false;
+            prevMsgCountRef.current = displayMessages.length;
+            const scrollVersion = ++initialScrollVersionRef.current;
+
+            // Menunggu semua gambar di dalam wadah gulir selesai dimuat, lalu menggulir satu kali
+            const imgs = Array.from(el.querySelectorAll("img"));
+            const pending = imgs.filter(img => !img.complete);
+            console.log(`[SCROLL] imgs total=${imgs.length}, pending=${pending.length}`);
+
+            if (pending.length === 0) {
+                el.scrollTop = el.scrollHeight;
+                console.log(`[SCROLL] done (no pending), sH=${el.scrollHeight}`);
+            } else {
+                let loaded = 0;
+                const onDone = () => {
+                    loaded++;
+                    if (loaded >= pending.length) {
+                        if (initialScrollVersionRef.current !== scrollVersion || loadingMoreRef.current) return;
+                        el.scrollTop = el.scrollHeight;
+                        console.log(`[SCROLL] done (all loaded), sH=${el.scrollHeight}`);
+                    }
+                };
+                for (const img of pending) {
+                    img.addEventListener("load", onDone, { once: true });
+                    img.addEventListener("error", onDone, { once: true });
+                }
+            }
+        } else if (displayMessages.length > prevMsgCountRef.current && el) {
+            el.scrollTop = el.scrollHeight;
+        }
+        prevMsgCountRef.current = displayMessages.length;
+    }, [displayMessages, flashMessageHighlight, restoreScrollAnchor, watchLoadMoreAnchorImages]);
+
+    useLayoutEffect(() => {
+        if (!offlineMode) return;
+        const el = scrollRef.current;
+        if (el) el.scrollTop = el.scrollHeight;
+    }, [offlineMode, offlineTurns.length, isOfflineGenerating, pendingOfflineUserText]);
+
+    // Mengikuti gulir ke bawah saat pratinjau streaming bertambah: hanya mengikuti jika pengguna memang berada di dekat bagian bawah,
+    // tidak pernah menarik paksa ke bawah saat pengguna menggulir ke atas untuk melihat riwayat/pesan lama (jika tidak, balasan panjang yang sedang dibuat tidak akan bisa dibaca).
+    const isNearBottomRef = useRef(true);
+    useEffect(() => {
+        const el = scrollRef.current;
+        if (!el) return;
+        const onScroll = () => {
+            // Jarak dari bawah < 120px dianggap "di dekat bagian bawah"; menggulir ke atas akan menonaktifkan pelacakan otomatis
+            isNearBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 120;
+        };
+        el.addEventListener("scroll", onScroll, { passive: true });
+        return () => el.removeEventListener("scroll", onScroll);
+    }, []);
+    // Hanya mengikuti saat mendekati bagian bawah, dan digabungkan ke frame berikutnya lewat rAF agar layout tidak bergetar akibat setState setiap frame
+    const streamFollowRef = useRef(0);
+    const followStreamScroll = useCallback(() => {
+        if (streamFollowRef.current) return;
+        streamFollowRef.current = window.requestAnimationFrame(() => {
+            streamFollowRef.current = 0;
+            if (!isNearBottomRef.current) return;
+            const el = scrollRef.current;
+            if (el) el.scrollTop = el.scrollHeight;
+        });
+    }, []);
+    useLayoutEffect(() => {
+        if (!streamPreview && !offlineStreamPreview) return;
+        followStreamScroll();
+    }, [streamPreview, offlineStreamPreview, offlineMode, followStreamScroll]);
+
+    // Membersihkan frame rAF pratinjau streaming yang tertunda saat unmount agar callback sisa tidak memicu setState setelah berpindah sesi
+    useEffect(() => {
+        return () => {
+            if (streamParseFrameRef.current) cancelAnimationFrame(streamParseFrameRef.current);
+            if (offlineStreamFrameRef.current) cancelAnimationFrame(offlineStreamFrameRef.current);
+            if (streamFollowRef.current) cancelAnimationFrame(streamFollowRef.current);
+            streamParseFrameRef.current = 0;
+            offlineStreamFrameRef.current = 0;
+            streamFollowRef.current = 0;
+        };
+    }, []);
+
+    // Menyinkronkan sesi+pesan saat ini ke debug store untuk DebugPromptPanel
+    useEffect(() => {
+        setDebugChatState({ session, messages });
+        return () => { setDebugChatState(null); };
+    }, [session, messages]);
+
+    // Mendengarkan pemicu panggilan yang dimulai AI dari layanan tindak lanjut
+    useEffect(() => {
+        const handler = (e: Event) => {
+            const detail = (e as CustomEvent).detail;
+            if (detail?.sessionId === session.id) {
+                // Hanya tangani panggilan jika ChatRoom ini sedang terlihat
+                if (!isChatRoomElementVisible(wrapperRef.current)) return;
+                setCallInitiator("character");
+                if (detail.type === "voice") setShowVoiceCall(true);
+                else if (detail.type === "video") setShowVideoCall(true);
+                // Tutup bilah panggilan masuk global (jika sedang tampil)
+                window.dispatchEvent(new CustomEvent("incoming-call-dismiss"));
+            }
+        };
+        window.addEventListener("ai-call-trigger", handler);
+        return () => window.removeEventListener("ai-call-trigger", handler);
+    }, [session.id]);
+
+    // Fungsi bantu: menangani AI menerima/menolak amplop merah atau transfer dari pengguna
+    const buildAssistantActionEditMeta = (rawResponseText: string) => ({
+        responseBatchId: createResponseBatchId(),
+        rawResponseText,
     });
 
-    // Helper: update last message preview & timestamp on current session
-    const updateSessionLastMsg = useCallback((sid: string, text: string, options?: { incrementUnread?: boolean }) => {
-        const sessions = loadChatSessions();
-        const idx = sessions.findIndex(s => s.id === sid);
-        if (idx !== -1) {
-            const isViewingThisSession = chatRoomActiveRef.current && currentSessionRef.current.id === sid && isChatRoomElementVisible(pageRootRef.current);
-            const nextUnread = options?.incrementUnread && !isViewingThisSession
-                ? (sessions[idx].unreadCount || 0) + 1
-                : isViewingThisSession ? 0 : sessions[idx].unreadCount;
-            sessions[idx] = {
-                ...sessions[idx],
-                lastMessage: text,
-                lastMessageTime: new Date().toISOString(),
-                unreadCount: nextUnread,
-            };
-            saveChatSessions(sessions);
-            if (sid === currentSessionRef.current.id) {
-                setCurrentSession(sessions[idx]);
-            }
-            notifySessionsChanged();
+    const handleAIMediaAction = (actionType: string, charN: string, userN: string) => {
+        // Mencari pesan target di pesan saat ini (pesan pengguna terbaru yang cocok dengan tipe media dan status pending)
+        const targetMediaType = actionType.includes("payment_request")
+            ? "payment_request"
+            : actionType.includes("red_packet") ? "red_packet" : "transfer";
+        const targetMsg = [...messages].reverse().find(
+            m => m.role === "user" && m.mediaType === targetMediaType && m.mediaData?.status === "pending"
+        );
+        if (!targetMsg) return;
+
+        let newStatus: "opened" | "received" | "declined" | "paid";
+        let sysText: string;
+        let rawResponseText: string;
+        if (actionType === "accept_red_packet") {
+            newStatus = "opened";
+            const amt = targetMsg.mediaData?.amount;
+            const amtStr = amt != null ? `，金额:${amt}元` : "";
+            sysText = `${charN}领取了${userN}的红包${amtStr}`;
+            rawResponseText = `[${charN}领取了${userN}的红包]`;
+        } else if (actionType === "decline_red_packet") {
+            newStatus = "declined";
+            sysText = `${charN}退回了${userN}的红包`;
+            rawResponseText = `[${charN}退回了${userN}的红包]`;
+        } else if (actionType === "accept_transfer") {
+            newStatus = "received";
+            sysText = `${charN}领取了${userN}的转账`;
+            rawResponseText = `[${charN}领取了${userN}的转账]`;
+        } else if (actionType === "accept_payment_request") {
+            newStatus = "paid";
+            sysText = `${charN}接受了${userN}的代付请求`;
+            rawResponseText = `[${charN}接受了${userN}的代付]`;
+            settleShoppingPaymentRequest({
+                orderId: targetMsg.mediaData?.shoppingOrderId,
+                requestId: targetMsg.mediaData?.paymentRequestId,
+                accepted: true,
+                payerCharacterId: session.contactId,
+                payerCharacterName: charN,
+            });
+        } else if (actionType === "decline_payment_request") {
+            newStatus = "declined";
+            sysText = `${charN}拒绝了${userN}的代付请求`;
+            rawResponseText = `[${charN}拒绝了${userN}的代付]`;
+            settleShoppingPaymentRequest({
+                orderId: targetMsg.mediaData?.shoppingOrderId,
+                requestId: targetMsg.mediaData?.paymentRequestId,
+                accepted: false,
+                payerCharacterId: session.contactId,
+                payerCharacterName: charN,
+            });
+        } else {
+            newStatus = "declined";
+            sysText = `${charN}拒收了${userN}的转账`;
+            rawResponseText = `[${charN}拒收了${userN}的转账]`;
         }
-    }, [notifySessionsChanged]);
 
-    const removeTransientMessage = useCallback((msgId: string) => {
-        setTransientMessages(prev => prev.filter(m => m.id !== msgId));
-    }, []);
-
-    const pushTransientMessage = useCallback((msg: Omit<ChatMessage, "id" | "createdAt">): ChatMessage => {
-        const full: ChatMessage = {
-            ...msg,
-            id: `${TRANSIENT_MESSAGE_PREFIX}${Date.now()}-${Math.random().toString(36).slice(2)}`,
-            createdAt: new Date().toISOString(),
+        const refundReason = actionType === "decline_red_packet" ? "红包退回" : actionType === "decline_transfer" ? "转账退回" : null;
+        const updatedMediaData = {
+            ...(refundReason ? refundOutgoingMoneyMessage(targetMsg, refundReason) : targetMsg.mediaData),
+            status: newStatus,
+            ...(targetMediaType === "payment_request" ? {
+                paymentResolvedAt: new Date().toISOString(),
+                paymentPayerId: session.contactId,
+                paymentPayerName: charN,
+            } : {}),
         };
-        setTransientMessages(prev => [...prev, full]);
-        return full;
-    }, []);
-
-    const scheduleAutoReplyIfAllowed = useCallback((sid: string, targetSession: ChatSession, historyForReply: ChatMessage[]) => {
-        if (!targetSession.autoReply) return;
-        const binding = resolveBinding(targetSession.bindingId);
-        const presets = loadPresets();
-        const activePreset = presets.find(p => p.id === binding.presetId) || presets[0];
-        if (!activePreset?.autoReplyEnabled) return;
-        const activeUser = resolveUserIdentity(character);
-        const delayMs = activePreset.autoReplyDelayMs ?? 15000;
-        const lastMsg = historyForReply[historyForReply.length - 1];
-        const lastIsSystem = lastMsg?.role === "system";
-        scheduleFollowUp(sid, targetSession, character, activeUser, {
-            delayMs,
-            isSystemTrigger: lastIsSystem,
+        updateMessageMediaData(targetMsg.id, updatedMediaData);
+        setMessages(prev => prev.map(m =>
+            m.id === targetMsg.id ? { ...m, mediaData: updatedMediaData } : m
+        ));
+        // Menyisipkan notifikasi tindakan (peran + mediaType yang sesuai untuk pemformatan prompt)
+        const sysMsg = pushChatMessage({
+            sessionId: session.id,
+            role: "assistant",
+            content: sysText,
+            mediaType: actionType as ChatMessage["mediaType"],
+            ...buildAssistantActionEditMeta(rawResponseText),
         });
-    }, [character]);
-
-    // Helper: write a group or private call log message into history (does NOT trigger auto-reply)
-    const appendCallLogMessage = useCallback((text: string, options?: { senderId?: string; senderName?: string }) => {
-        const sid = currentSessionRef.current.id;
-        const msg: ChatMessage = {
-            id: `msg_${Date.now()}_${Math.random().toString(36).slice(2)}`,
-            sessionId: sid,
-            role: "user",
-            content: text,
-            senderId: options?.senderId || GROUP_SELF_KEY,
-            senderName: options?.senderName,
-            createdAt: new Date().toISOString(),
-            status: "sent",
-        };
-        pushChatMessage(sid, msg);
-        if (currentSessionRef.current.id === sid) {
-            setMessages(loadChatMessages(sid));
-        }
-        updateSessionLastMsg(sid, text);
-    }, [updateSessionLastMsg]);
-
-    // Convert parsed rich AI response into ChatMessage objects (shared by main generation & auto-reply)
-    const applyParsedPartsToSession = async (
-        sid: string,
-        targetSession: ChatSession,
-        targetChar: Character | null | undefined,
-        parsed: ReturnType<typeof parseAIResponse>,
-        options?: {
-            senderId?: string;
-            senderName?: string;
-            responseBatchId?: string;
-            responseRoundId?: string;
-            attachMetaToFirstOnly?: boolean;
-            theaterMode?: boolean;
-            guard?: GenerationRunGuard;
-        },
-    ): Promise<ChatMessage[]> => {
-        throwIfGenerationStopped(options?.guard);
-        const created: ChatMessage[] = [];
-        const activeUser = resolveUserIdentity(targetChar);
-        const senderId = options?.senderId || targetChar?.id;
-        const senderName = options?.senderName || targetChar?.name;
-        const batchId = options?.responseBatchId || createResponseBatchId();
-        const roundId = options?.responseRoundId;
-        const attachMetaToFirstOnly = options?.attachMetaToFirstOnly ?? false;
-        const theaterMode = options?.theaterMode ?? false;
-        const totalParts =
-            parsed.textSegments.length +
-            parsed.stickers.length +
-            parsed.photos.length +
-            parsed.voiceMsgs.length +
-            parsed.redPackets.length +
-            parsed.transfers.length +
-            parsed.gifts.length +
-            parsed.locations.length +
-            parsed.videoCalls.length +
-            parsed.pokes.length +
-            parsed.dices.length +
-            parsed.adminActions.length +
-            parsed.memoryWriteRequests.length;
-        const baseOrderMs = Date.now();
-        let nextSeq = 0;
-
-        const addMsg = (partial: Omit<ChatMessage, "id" | "sessionId" | "createdAt" | "status">) => {
-            const seq = nextSeq++;
-            const createdAt = new Date(baseOrderMs + seq).toISOString();
-            const isFirstPart = seq === 0;
-            const isLastPart = totalParts > 0 && seq === totalParts - 1;
-            const msg: ChatMessage = {
-                id: `msg_${baseOrderMs}_${seq}_${Math.random().toString(36).slice(2)}`,
-                sessionId: sid,
-                createdAt,
-                status: "sent",
-                senderId,
-                senderName,
-                responseBatchId: batchId,
-                ...(roundId ? { responseRoundId: roundId } : {}),
-                ...(theaterMode ? { theaterMode: true } : {}),
-                // Persist reasoning / inner monologue / status panel on the first or last part as appropriate so UI can render them cleanly
-                ...(isFirstPart && parsed.reasoningText ? { reasoningText: parsed.reasoningText } : {}),
-                ...((attachMetaToFirstOnly ? isFirstPart : isLastPart) && canCarryFoldedPanel(partial)
-                    ? {
-                        ...(parsed.innerMonologue ? { innerMonologue: parsed.innerMonologue } : {}),
-                        ...(parsed.statusPanel ? { statusPanel: parsed.statusPanel } : {}),
-                    }
-                    : {}),
-                ...partial,
-            };
-            created.push(msg);
-        };
-
-        // 1. Text segments
-        for (const seg of parsed.textSegments) {
-            addMsg({ role: "assistant", content: seg });
-        }
-
-        // 2. Stickers
-        for (const st of parsed.stickers) {
-            addMsg({
-                role: "assistant",
-                content: st.name,
-                mediaType: "sticker",
-                mediaData: { stickerName: st.name, stickerUrl: st.url },
-            });
-        }
-
-        // 3. Photos (generate image automatically when configured)
-        const genImgConfig = targetChar?.imageGenConfig || loadChatAppSettings().imageGenConfig;
-        const isAutoImageGenEnabled = Boolean(genImgConfig?.enabled);
-        for (const photoDesc of parsed.photos) {
-            if (isAutoImageGenEnabled) {
-                addMsg({
-                    role: "assistant",
-                    content: photoDesc,
-                    mediaType: "image",
-                    mediaData: createPendingChatGeneratedImageData(photoDesc),
-                });
-            } else {
-                addMsg({
-                    role: "assistant",
-                    content: photoDesc,
-                    mediaType: "image",
-                    mediaData: { photoDesc },
-                });
-            }
-        }
-
-        // 4. Voice messages
-        for (const v of parsed.voiceMsgs) {
-            addMsg({
-                role: "assistant",
-                content: v.text,
-                mediaType: "audio",
-                mediaData: { audioDuration: v.duration, audioText: v.text },
-            });
-        }
-
-        // 5. Red packets
-        for (const rp of parsed.redPackets) {
-            addMsg({
-                role: "assistant",
-                content: rp.greeting,
-                mediaType: "red_packet",
-                mediaData: { amount: rp.amount, greeting: rp.greeting },
-            });
-        }
-
-        // 6. Transfers
-        for (const tr of parsed.transfers) {
-            addMsg({
-                role: "assistant",
-                content: tr.note,
-                mediaType: "transfer",
-                mediaData: { amount: tr.amount, note: tr.note, transferStatus: "pending" },
-            });
-        }
-
-        // 7. Gifts
-        for (const gf of parsed.gifts) {
-            addMsg({
-                role: "assistant",
-                content: gf.note || gf.name,
-                mediaType: "gift",
-                mediaData: { giftName: gf.name, giftNote: gf.note },
-            });
-        }
-
-        // 8. Locations
-        for (const loc of parsed.locations) {
-            addMsg({
-                role: "assistant",
-                content: loc,
-                mediaType: "location",
-                mediaData: { locationName: loc },
-            });
-        }
-
-        // 9. Video call requests
-        for (const vc of parsed.videoCalls) {
-            const label = targetChar?.name || senderName || "Character";
-            addMsg({
-                role: "assistant",
-                content: `[${label} requested a video call${vc ? `: ${vc}` : ""}]`,
-                mediaType: "video_call",
-                mediaData: { videoCallPrompt: vc, videoCallStatus: "pending" },
-            });
-        }
-
-        // 10. Poke
-        for (const pokeTarget of parsed.pokes) {
-            const actor = targetChar?.name || senderName || "Character";
-            const target = pokeTarget === activeUser.name || pokeTarget === "我" || pokeTarget === "你" ? activeUser.name : pokeTarget;
-            addMsg({
-                role: "system",
-                content: `${actor} poked ${target}`,
-                mediaType: "poke",
-            });
-        }
-
-        // 11. Dice
-        for (const d of parsed.dices) {
-            addMsg({
-                role: "assistant",
-                content: formatChatDiceResultMessage(d.value),
-                mediaType: "dice",
-                mediaData: { diceValue: d.value },
-            });
-        }
-
-        // 12. Group admin actions
-        for (const adm of parsed.adminActions) {
-            const memberKey = resolveGroupMemberKeyByName(targetSession, adm.targetName, allCharactersMap);
-            const actorKey = senderId || targetChar?.id || "";
-            if (!memberKey || memberKey === GROUP_SELF_KEY || !canGroupAdminAct(targetSession, actorKey, adm.action as GroupAdminAction)) {
-                continue;
-            }
-            const actorLabel = getGroupMemberDisplayName(targetSession, actorKey, allCharactersMap);
-            const targetLabel = getGroupMemberDisplayName(targetSession, memberKey, allCharactersMap);
-            const updatedSession = applyGroupAdminAction(targetSession, memberKey, adm.action as GroupAdminAction, adm.durationSec, adm.title);
-            const sessions = loadChatSessions();
-            const sIdx = sessions.findIndex(s => s.id === sid);
-            if (sIdx !== -1) {
-                sessions[sIdx] = {
-                    ...sessions[sIdx],
-                    groupRoles: updatedSession.groupRoles,
-                    mutedMembers: updatedSession.mutedMembers,
-                    memberTitles: updatedSession.memberTitles,
-                };
-                saveChatSessions(sessions);
-                if (currentSessionRef.current.id === sid) {
-                    setCurrentSession(sessions[sIdx]);
-                }
-                notifySessionsChanged();
-            }
-            addMsg({
-                role: "system",
-                content: buildGroupAdminNoticeText(adm.action as GroupAdminAction, actorLabel, targetLabel, adm.durationSec, adm.title),
-                mediaType: "group_admin_notice",
-            });
-        }
-
-        // 13. Long-term memory write requests
-        for (const req of parsed.memoryWriteRequests) {
-            addMsg({
-                role: "system",
-                content: req.content,
-                mediaType: "memory_write_request",
-                mediaData: {
-                    memoryContent: req.content,
-                    memoryReason: req.reason,
-                    memoryImportance: req.importance,
-                    memoryRequestStatus: "pending",
-                },
-            });
-        }
-
-        // 14. Save parsed state values
-        if (parsed.stateValues && Object.keys(parsed.stateValues).length > 0) {
-            const prevState = getLatestStateValues(sid);
-            const merged = mergeStateValues(prevState, parsed.stateValues);
-            if (Object.keys(merged).length > 0 && canCarryFoldedPanel(created[created.length - 1] || {})) {
-                const last = created[created.length - 1];
-                if (last) {
-                    last.stateValues = merged;
-                }
-            }
-        }
-
-        throwIfGenerationStopped(options?.guard);
-
-        // 15. Generate images asynchronously for any pending image messages
-        const pendingImageMsgs = created.filter(m => m.mediaType === "image" && isPendingChatGeneratedImageMessage(m));
-        if (pendingImageMsgs.length > 0) {
-            const imageGenGuard: GenerationRunGuard = {
-                signal: options?.guard?.signal,
-                isActive: () => Boolean(options?.guard?.isActive?.() ?? true) && !pendingImageMsgs.every(m => isPendingChatGeneratedImageMessage(m) === false),
-            };
-            const firstFailure = await new Promise<string | null>(resolve => {
-                let resolved = false;
-                let remaining = pendingImageMsgs.length;
-                for (const imgMsg of pendingImageMsgs) {
-                    const photoDesc = imgMsg.mediaData?.photoDesc || imgMsg.content;
-                    void generateAndApplyChatGeneratedImage(photoDesc, targetChar).then(result => {
-                        if (options?.guard?.signal?.aborted || (options?.guard?.isActive && !options.guard.isActive())) {
-                            if (!resolved) {
-                                resolved = true;
-                                resolve(null);
-                            }
-                            return;
-                        }
-                        if (result.ok) {
-                            imgMsg.mediaData = {
-                                ...imgMsg.mediaData,
-                                photoDataUrl: result.dataUrl,
-                                photoDesc,
-                                imageGenStatus: "ready",
-                                imageGenError: undefined,
-                            };
-                            if (currentSessionRef.current.id === sid) {
-                                updateMessageMediaData(sid, imgMsg.id, imgMsg.mediaData);
-                                setMessages(loadChatMessages(sid));
-                            }
-                        } else {
-                            imgMsg.mediaData = {
-                                ...imgMsg.mediaData,
-                                photoDesc,
-                                photoDataUrl: undefined,
-                                imageGenStatus: "error",
-                                imageGenError: result.error,
-                            };
-                            if (currentSessionRef.current.id === sid) {
-                                updateMessageMediaData(sid, imgMsg.id, imgMsg.mediaData);
-                                setMessages(loadChatMessages(sid));
-                            }
-                            if (!resolved) {
-                                resolved = true;
-                                resolve(result.error);
-                                return;
-                            }
-                        }
-                        remaining -= 1;
-                        if (remaining === 0 && !resolved) {
-                            resolved = true;
-                            resolve(null);
-                        }
-                    });
-                }
-                void imageGenGuard;
-            });
-            throwIfGenerationStopped(options?.guard);
-            if (firstFailure && chatRoomActiveRef.current && currentSessionRef.current.id === sid) {
-                setImageGenerationFailure(firstFailure);
-            }
-        }
-
-        throwIfGenerationStopped(options?.guard);
-        return created;
+        setMessages(prev => [...prev, sysMsg]);
     };
 
-    const appendAssistantMessagesToSession = useCallback((
-        sid: string,
-        msgsToAppend: AssistantMessageDraft[],
-        options?: {
-            notifyLastMessage?: string;
-            scheduleReply?: boolean;
-            targetSession?: ChatSession;
-            extraHistoryForSchedule?: ChatMessage[];
-        },
-    ): ChatMessage[] => {
-        const baseNow = Date.now();
-        const created = msgsToAppend.map((draft, idx) => {
-            const { status, ...rest } = draft;
-            return {
-                ...rest,
-                id: `msg_${baseNow}_${idx}_${Math.random().toString(36).slice(2)}`,
-                sessionId: sid,
-                createdAt: new Date(baseNow + idx).toISOString(),
-                status: status || ("sent" as const),
-            };
-        });
-        for (const m of created) {
-            pushChatMessage(sid, m);
-            if (currentSessionRef.current.id === sid) {
-                setMessages(loadChatMessages(sid));
+    // ── Penanganan aksi amplop merah/transfer di obrolan grup ──
+    // Mengambil nama tampilan pengirim pesan (user → nama pengguna, assistant → nama karakter)
+    const getMsgSender = (m: ChatMessage) =>
+        m.role === "user" ? (userIdentity?.name || "你") : (m.senderName || "未知");
+
+    // Amplop merah: mencocokkan pengirim berdasarkan ownerName, mengambil/mengembalikan
+    // Amplop merah acak (lucky draw): membagi nominal secara acak (metode rata-rata ganda)
+    const calcRedPacketShare = (totalAmount: number, claimedAmounts: Record<string, number>, totalRecipients: number): number => {
+        const claimedTotal = Object.values(claimedAmounts).reduce((s, v) => s + v, 0);
+        const remaining = totalAmount - claimedTotal;
+        const claimedCount = Object.keys(claimedAmounts).length;
+        const leftCount = totalRecipients - claimedCount;
+        if (leftCount <= 1) return Math.round(remaining * 100) / 100; // Orang terakhir mengambil sisanya
+        const avg = remaining / leftCount;
+        const max = avg * 2;
+        const share = Math.max(0.01, Math.random() * max);
+        return Math.round(Math.min(share, remaining - 0.01 * (leftCount - 1)) * 100) / 100;
+    };
+
+    const handleGroupRedPacketAction = (action: "accept" | "decline", claimerName: string, ownerName?: string) => {
+        // Membaca data terbaru dari localStorage untuk menghindari closure basi saat banyak orang mengambil dalam loop processGroupParts
+        const freshMessages = loadChatMessages(session.id);
+        const targetMsg = [...freshMessages].reverse().find(m => {
+            if (m.mediaType !== "red_packet") return false;
+            if (m.mediaData?.status !== "pending" && m.mediaData?.status !== "opened") return false;
+            // Melewati yang sudah habis diambil
+            if (m.mediaData?.status === "opened") {
+                const cnt = m.mediaData?.count || 1;
+                if ((m.mediaData?.claimedBy?.length || 0) >= cnt) return false;
             }
-            emitChatPluginEvent("message.afterReceive", { sessionId: sid, message: m });
+            if (!ownerName) return true;
+            return getMsgSender(m) === ownerName;
+        });
+        if (!targetMsg) return;
+        // Yang sudah mengambil tidak bisa mengambil lagi
+        if (targetMsg.mediaData?.claimedBy?.includes(claimerName)) return;
+        const owner = ownerName || getMsgSender(targetMsg);
+        const ownerDisplay = owner === (userIdentity?.name) ? "你" : owner;
+        // Pengirim amplop merah tidak bisa mengambil amplopnya sendiri
+        if (claimerName === owner) return;
+        const totalRecipients = targetMsg.mediaData?.count || 1;
+        // Menolak jika sudah penuh diambil
+        if ((targetMsg.mediaData?.claimedBy?.length || 0) >= totalRecipients) return;
+        if (action === "accept") {
+            const prevAmounts = targetMsg.mediaData?.claimedAmounts || {};
+            const share = calcRedPacketShare(targetMsg.mediaData?.amount || 0, prevAmounts, totalRecipients);
+            const claimedBy = [...(targetMsg.mediaData?.claimedBy || []), claimerName];
+            const claimedAmounts = { ...prevAmounts, [claimerName]: share };
+            // Baru ditandai opened jika semua orang sudah mengambil; jika belum, pertahankan pending agar orang lain bisa lanjut mengambil
+            const allClaimed = claimedBy.length >= totalRecipients;
+            const newStatus = allClaimed ? "opened" as const : "pending" as const;
+            const updatedData = { ...targetMsg.mediaData, status: newStatus, claimedBy, claimedAmounts };
+            updateMessageMediaData(targetMsg.id, updatedData);
+            setMessages(prev => prev.map(m => m.id === targetMsg.id ? { ...m, mediaData: updatedData } : m));
+            const sysMsg = pushChatMessage({
+                sessionId: session.id,
+                role: "assistant",
+                content: `${claimerName}领取了${ownerDisplay}的红包，金额:${share}元`,
+                mediaType: "accept_red_packet",
+                mediaData: { claimer: claimerName, owner: ownerDisplay },
+                senderName: claimerName,
+                ...buildAssistantActionEditMeta(`[${claimerName}领取了${ownerDisplay}的红包]`),
+            });
+            setMessages(prev => [...prev, sysMsg]);
+        } else {
+            const sysMsg = pushChatMessage({
+                sessionId: session.id,
+                role: "assistant",
+                content: `${claimerName}退回了${ownerDisplay}的红包`,
+                mediaType: "decline_red_packet",
+                mediaData: { claimer: claimerName, owner: ownerDisplay },
+                senderName: claimerName,
+                ...buildAssistantActionEditMeta(`[${claimerName}退回了${ownerDisplay}的红包]`),
+            });
+            setMessages(prev => [...prev, sysMsg]);
         }
-        if (options?.notifyLastMessage) {
-            updateSessionLastMsg(sid, options.notifyLastMessage);
-        }
-        if (options?.scheduleReply) {
-            const sess = options.targetSession || currentSessionRef.current;
-            const latestMsgs = loadChatMessages(sid);
-            scheduleAutoReplyIfAllowed(sid, sess, options.extraHistoryForSchedule ? [...latestMsgs, ...options.extraHistoryForSchedule] : latestMsgs);
-        }
-        return created;
-    }, [scheduleAutoReplyIfAllowed, updateSessionLastMsg]);
+    };
 
-    // Shared lifecycle runner for online generation so main send, AI button, and retry behave identically
-    const runManagedGeneration = async (
-        sid: string,
-        targetSession: ChatSession,
-        options: ManagedGenerationOptions,
-    ): Promise<boolean> => {
-        const run = createGenerationRun(sid);
-        const runId = run.runId;
-        const isActive = () => isGenerationRunActive(sid, runId);
-        const guard: GenerationRunGuard = { signal: run.controller.signal, isActive };
-        setGenerationLock(sid);
-        if (currentSessionRef.current.id === sid) {
-            setIsGenerating(true);
-            setStreamPreview(null);
+    // Transfer: mencocokkan pengirim berdasarkan ownerName, serta memverifikasi claimerName === recipientName
+    const handleGroupTransferAction = (action: "accept" | "decline", claimerName: string, ownerName?: string) => {
+        const freshMessages = loadChatMessages(session.id);
+        const targetMsg = [...freshMessages].reverse().find(m => {
+            if (m.mediaType !== "transfer" || m.mediaData?.status !== "pending") return false;
+            if (!ownerName) return true;
+            const sender = m.mediaData?.senderName || getMsgSender(m);
+            return sender === ownerName;
+        });
+        if (!targetMsg) return;
+        // Verifikasi: hanya penerima yang dapat menerima/menolak
+        const recipient = targetMsg.mediaData?.recipientName;
+        if (recipient && recipient !== claimerName) return; // Bukan penerima, operasi tidak berlaku
+        const owner = ownerName || targetMsg.mediaData?.senderName || getMsgSender(targetMsg);
+        const ownerDisplay = owner === (userIdentity?.name) ? "你" : owner;
+        const newStatus = action === "accept" ? "received" as const : "declined" as const;
+        const refundData = action === "decline" && targetMsg.role === "user"
+            ? refundOutgoingMoneyMessage(targetMsg, "转账退回")
+            : targetMsg.mediaData;
+        const updatedData = { ...refundData, status: newStatus };
+        updateMessageMediaData(targetMsg.id, updatedData);
+        setMessages(prev => prev.map(m => m.id === targetMsg.id ? { ...m, mediaData: updatedData } : m));
+        const isAccept = action === "accept";
+        const sysText = isAccept
+            ? `${claimerName}领取了${ownerDisplay}的转账`
+            : `${claimerName}退回了${ownerDisplay}的转账`;
+        const sysMsg = pushChatMessage({
+            sessionId: session.id,
+            role: "assistant",
+            content: sysText,
+            mediaType: isAccept ? "accept_transfer" : "decline_transfer",
+            mediaData: { claimer: claimerName, owner: ownerDisplay },
+            senderName: claimerName,
+            ...buildAssistantActionEditMeta(
+                isAccept
+                    ? `[${claimerName}领取了${ownerDisplay}的转账]`
+                    : `[${claimerName}退回了${ownerDisplay}的转账]`
+            ),
+        });
+        setMessages(prev => [...prev, sysMsg]);
+    };
+
+    const handleGroupPaymentRequestAction = (action: "accept" | "decline", claimerName: string, ownerName?: string) => {
+        const freshMessages = loadChatMessages(session.id);
+        const targetMsg = [...freshMessages].reverse().find(m => {
+            if (m.mediaType !== "payment_request" || m.mediaData?.status !== "pending") return false;
+            if (!ownerName) return true;
+            const sender = m.mediaData?.paymentRequesterName || m.mediaData?.senderName || getMsgSender(m);
+            return sender === ownerName;
+        });
+        if (!targetMsg) return;
+        const owner = ownerName || targetMsg.mediaData?.paymentRequesterName || targetMsg.mediaData?.senderName || getMsgSender(targetMsg);
+        const ownerDisplay = owner === (userIdentity?.name) ? "你" : owner;
+        const isAccept = action === "accept";
+        const updatedData = {
+            ...targetMsg.mediaData,
+            status: isAccept ? "paid" as const : "declined" as const,
+            paymentResolvedAt: new Date().toISOString(),
+            paymentPayerName: claimerName,
+        };
+        if (targetMsg.role === "user") {
+            settleShoppingPaymentRequest({
+                orderId: targetMsg.mediaData?.shoppingOrderId,
+                requestId: targetMsg.mediaData?.paymentRequestId,
+                accepted: isAccept,
+                payerCharacterName: claimerName,
+            });
         }
-        streamAccumRef.current = "";
-        cancelFollowUp(sid);
+        updateMessageMediaData(targetMsg.id, updatedData);
+        setMessages(prev => prev.map(m => m.id === targetMsg.id ? { ...m, mediaData: updatedData } : m));
+        const sysText = isAccept
+            ? `${claimerName}接受了${ownerDisplay}的代付请求`
+            : `${claimerName}拒绝了${ownerDisplay}的代付请求`;
+        const sysMsg = pushChatMessage({
+            sessionId: session.id,
+            role: "assistant",
+            content: sysText,
+            mediaType: isAccept ? "accept_payment_request" : "decline_payment_request",
+            mediaData: { claimer: claimerName, owner: ownerDisplay },
+            senderName: claimerName,
+            ...buildAssistantActionEditMeta(
+                isAccept
+                    ? `[${claimerName}接受了${ownerDisplay}的代付]`
+                    : `[${claimerName}拒绝了${ownerDisplay}的代付]`
+            ),
+        });
+        setMessages(prev => [...prev, sysMsg]);
+    };
 
-        const chars = loadCharacters();
-        const currentChar = chars.find(c => c.id === targetSession.contactId) || character;
-        const activeUser = resolveUserIdentity(currentChar);
-        const binding = resolveBinding(targetSession.bindingId);
-        const presets = loadPresets();
-        const activePreset = presets.find(p => p.id === binding.presetId) || presets[0];
-        const canStream = isSessionStreamingEnabled(targetSession, activePreset);
+    // Tindakan admin grup dari keluaran AI: validasi izin + terapkan.
+    // Mengembalikan bidang tampilan, atau null jika tag harus dibuang secara diam-diam.
+    const applyAIGroupAdminAction = (actorCharacterId: string, data: ChatMessage["mediaData"]) => {
+        if (!session.isGroup || !data?.adminAction) return null;
+        const action = data.adminAction as GroupAdminAction;
+        const userN = userIdentity?.name || "用户";
+        const actorKey = resolveGroupMemberKeyByName(session, data.adminActorName || "", userN);
+        // Pelaku harus merupakan karakter itu sendiri yang mengeluarkan tag ini
+        if (!actorKey || actorKey !== actorCharacterId) return null;
+        const targetKey = resolveGroupMemberKeyByName(session, data.adminTargetName || "", userN, { includeOutsiders: action === "invite" });
+        if (!targetKey) return null;
+        if (!canGroupAdminAct(session, actorKey, action, targetKey)) return null;
+        applyGroupAdminAction(session, action, actorKey, targetKey, data.adminMuteMinutes);
+        const actorDisplay = getGroupMemberDisplayName(actorKey, userN);
+        const targetDisplay = getGroupMemberDisplayName(targetKey, userN);
+        return {
+            content: buildGroupAdminNoticeText(action, actorDisplay, targetDisplay, data.adminMuteMinutes),
+            mediaData: {
+                adminAction: action,
+                adminActorName: actorDisplay,
+                adminTargetName: targetDisplay,
+                ...(action === "mute" ? { adminMuteMinutes: data.adminMuteMinutes || 10 } : {}),
+            } as ChatMessage["mediaData"],
+            senderName: actorDisplay,
+        };
+    };
 
-        const flushStreamPreview = () => {
-            if (!isActive() || !chatRoomActiveRef.current || currentSessionRef.current.id !== sid) return;
-            const raw = streamAccumRef.current;
-            if (!raw.trim()) {
-                setStreamPreview(null);
+    // Fungsi bantu: memproses bagian balasan AI obrolan grup dengan penyaringan media
+    const processGroupParts = async (
+        results: { characterId: string; characterName: string; responseText: string }[],
+        msgsSetter: typeof setMessages,
+        guard?: GenerationRunGuard,
+        roundReasoning?: string,
+        // Pembuatan streaming sudah membuat pengguna melihat konten tumbuh: saat disimpan ke database langsung ditampilkan, melewati ritme pengetikan simulasi 800ms,
+        // jika tidak, setelah pratinjau selesai mengalir, pesan akan "diputar ulang" satu per satu dan terasa seperti streaming dua kali
+        revealOptions?: { instantReveal?: boolean },
+    ) => {
+        throwIfGenerationStopped(guard);
+        const responseRoundId = createResponseRoundId();
+        const editableResponseText = buildEditableGroupRoundText(results);
+        // Satu putaran obrolan grup hanya memiliki satu rantai penalaran, ditempelkan pada pesan pertama yang tersimpan di putaran ini
+        let reasoningAttached = !roundReasoning;
+        const takeRoundReasoning = (): string | undefined => {
+            if (reasoningAttached) return undefined;
+            reasoningAttached = true;
+            return roundReasoning;
+        };
+        const imageReplacementTasks: Promise<unknown>[] = [];
+        const currentStateByCharacter = new Map<string, StateValue[]>();
+        const getCurrentStateForCharacter = (characterId: string): StateValue[] => {
+            const cached = currentStateByCharacter.get(characterId);
+            if (cached) return cached;
+            const latest = getLatestCharacterStateValues(characterId);
+            currentStateByCharacter.set(characterId, latest);
+            return latest;
+        };
+        let isFirst = true;
+        for (const r of results) {
+            throwIfGenerationStopped(guard);
+            // Karakter yang ditendang atau sedang dibisukan tidak bersuara lagi di putaran ini
+            if (!(session.participantIds || []).includes(r.characterId)) continue;
+            if (isGroupMuted(session, r.characterId)) continue;
+            const responseBatchId = createResponseBatchId();
+            const { parts: rawParts, stateValues, freshStateValues, statusPanel, innerMonologue } = parseAIResponse(r.responseText, getCurrentStateForCharacter(r.characterId));
+            const parts = stripInvalidStickerParts(rawParts, r.characterId);
+            let attachedState = false;
+            let savedAnyPart = false;
+            for (const part of parts) {
+                throwIfGenerationStopped(guard);
+                // Menyaring tipe tindakan
+                if (part.mediaType === "voice_call" || part.mediaType === "video_call") {
+                    if (session.isSpectator) continue; // Grup tontonan tidak boleh menyeret pengguna ke panggilan grup
+                    const callType = part.mediaType === "voice_call" ? "voice" : "video";
+                    const isHidden = !mountedRef.current || !isChatRoomElementVisible(wrapperRef.current);
+                    if (isHidden) {
+                        window.dispatchEvent(new CustomEvent("ai-call-trigger", {
+                            detail: { sessionId: session.id, type: callType, characterName: r.characterName },
+                        }));
+                    } else {
+                        setCallInitiator("character");
+                        setCallInitiatorName(r.characterName);
+                        if (callType === "voice") setShowVoiceCall(true);
+                        else setShowVideoCall(true);
+                    }
+                    continue;
+                }
+                if (part.mediaType === "accept_red_packet") {
+                    throwIfGenerationStopped(guard);
+                    const claimer = part.mediaData?.claimer || r.characterName;
+                    const owner = part.mediaData?.owner;
+                    handleGroupRedPacketAction("accept", claimer, owner);
+                    continue;
+                }
+                if (part.mediaType === "decline_red_packet") {
+                    throwIfGenerationStopped(guard);
+                    const claimer = part.mediaData?.claimer || r.characterName;
+                    const owner = part.mediaData?.owner;
+                    handleGroupRedPacketAction("decline", claimer, owner);
+                    continue;
+                }
+                if (part.mediaType === "accept_transfer") {
+                    throwIfGenerationStopped(guard);
+                    const claimer = part.mediaData?.claimer || r.characterName;
+                    const owner = part.mediaData?.owner;
+                    handleGroupTransferAction("accept", claimer, owner);
+                    continue;
+                }
+                if (part.mediaType === "decline_transfer") {
+                    throwIfGenerationStopped(guard);
+                    const claimer = part.mediaData?.claimer || r.characterName;
+                    const owner = part.mediaData?.owner;
+                    handleGroupTransferAction("decline", claimer, owner);
+                    continue;
+                }
+                if (part.mediaType === "accept_payment_request") {
+                    throwIfGenerationStopped(guard);
+                    const claimer = part.mediaData?.claimer || r.characterName;
+                    const owner = part.mediaData?.owner;
+                    handleGroupPaymentRequestAction("accept", claimer, owner);
+                    continue;
+                }
+                if (part.mediaType === "decline_payment_request") {
+                    throwIfGenerationStopped(guard);
+                    const claimer = part.mediaData?.claimer || r.characterName;
+                    const owner = part.mediaData?.owner;
+                    handleGroupPaymentRequestAction("decline", claimer, owner);
+                    continue;
+                }
+                if (part.mediaType === "group_admin_notice") {
+                    if (!isFirst && !revealOptions?.instantReveal) await abortableDelay(800, guard?.signal);
+                    throwIfGenerationStopped(guard);
+                    const applied = applyAIGroupAdminAction(r.characterId, part.mediaData);
+                    if (!applied) continue; // Tidak berizin / nama tidak valid: seluruh tag dibuang secara diam-diam
+                    isFirst = false;
+                    // Menyertakan metadata batch milik paragraf itu sendiri (sama seperti colek):
+                    // lapisan proyeksi menyusun berurutan berdasarkan batch; jika hilang akan terdorong ke akhir seluruh bagian oleh gelembung berikutnya
+                    const msg = pushChatMessage({
+                        sessionId: session.id, role: "assistant",
+                        content: applied.content,
+                        mediaType: "group_admin_notice",
+                        mediaData: applied.mediaData,
+                        responseBatchId,
+                        rawResponseText: r.responseText,
+                        responseRoundId,
+                        editableResponseText,
+                        // Gaya teks sistem kecil tidak menampilkan panel, tidak dipasang di sini (lihat canCarryFoldedPanel)
+                        senderCharacterId: r.characterId,
+                        senderName: applied.senderName,
+                    });
+                    savedAnyPart = true;
+                    msgsSetter(prev => [...prev, msg]);
+                    continue;
+                }
+                // Colek: pertahankan sebagai pesan media poke agar UI merendernya sebagai notifikasi sistem.
+                if (part.mediaType === "poke") {
+                    const pokeSender = (part.mediaData?.pokeSender === "我" ? r.characterName : part.mediaData?.pokeSender) || r.characterName;
+                    const pokeTarget = part.mediaData?.pokeTarget || "某人";
+                    if (!isFirst && !revealOptions?.instantReveal) await abortableDelay(800, guard?.signal);
+                    throwIfGenerationStopped(guard);
+                    isFirst = false;
+                    const msg = pushChatMessage({
+                        sessionId: session.id, role: "assistant",
+                        content: `${pokeSender} 拍了拍 ${pokeTarget}`,
+                        mediaType: "poke",
+                        mediaData: { pokeSender, pokeTarget },
+                        responseBatchId,
+                        rawResponseText: r.responseText,
+                        responseRoundId,
+                        editableResponseText,
+                        // Gaya teks sistem kecil tidak menampilkan panel, tidak dipasang di sini (lihat canCarryFoldedPanel)
+                        senderCharacterId: r.characterId,
+                        senderName: pokeSender,
+                    });
+                    savedAnyPart = true;
+                    msgsSetter(prev => [...prev, msg]);
+                    dispatchChatMessageNotice({
+                        sessionId: session.id,
+                        senderName: session.groupName || "群聊",
+                        body: `${pokeSender}: ${msg.content}`.slice(0, 80),
+                        isGroup: true,
+                    });
+                    continue;
+                }
+                if (!isFirst && !revealOptions?.instantReveal) await abortableDelay(800, guard?.signal);
+                throwIfGenerationStopped(guard);
+                isFirst = false;
+                const attachHere = !attachedState && canCarryFoldedPanel(part);
+                const draft = buildAssistantMessageDraft(part, {
+                    sessionId: session.id,
+                    role: "assistant",
+                    content: part.content,
+                    mediaType: part.mediaType,
+                    mediaData: part.mediaData,
+                    responseBatchId,
+                    rawResponseText: r.responseText,
+                    responseRoundId,
+                    editableResponseText,
+                    statusPanel: attachHere && statusPanel ? statusPanel : undefined,
+                    statusRegionMode: customStatusActive && attachHere && statusPanel ? "custom" as const : undefined,
+                    innerMonologue: attachHere && innerMonologue ? innerMonologue : undefined,
+                    reasoningText: takeRoundReasoning(),
+                    stateValues: attachHere && stateValues.length > 0 ? stateValues : undefined,
+                    freshStateValues: attachHere ? freshStateValues : undefined,
+                    senderCharacterId: r.characterId,
+                    senderName: r.characterName,
+                }, guard);
+                throwIfGenerationStopped(guard);
+                const msg = pushChatMessage(draft);
+                imageReplacementTasks.push(scheduleGeneratedImageReplacement(msg, r.characterId, guard));
+                if (attachHere) attachedState = true;
+                savedAnyPart = true;
+                msgsSetter(prev => [...prev, msg]);
+                const body = msg.content.trim()
+                    || (msg.mediaType === "media_file" && msg.mediaData?.fileType === "image" && msg.mediaData?.label
+                        ? `发了一张照片: ${msg.mediaData.label}`
+                        : (msg.mediaType ? "发来一条消息" : ""));
+                dispatchChatMessageNotice({
+                    sessionId: session.id,
+                    senderName: session.groupName || "群聊",
+                    body: `${r.characterName}: ${body}`.slice(0, 80),
+                    isGroup: true,
+                });
+            }
+            // Panel tidak jatuh ke gelembung normal mana pun (hening murni, atau seluruh bagian hanya berisi colek/notifikasi admin grup) → tambahkan pesan kosong untuk menampung panel
+            if (!attachedState && (statusPanel || innerMonologue || stateValues.length > 0)) {
+                throwIfGenerationStopped(guard);
+                const msg = pushChatMessage({
+                    sessionId: session.id,
+                    role: "assistant",
+                    content: "",
+                    responseBatchId,
+                    rawResponseText: r.responseText,
+                    responseRoundId,
+                    editableResponseText,
+                    statusPanel,
+                    statusRegionMode: customStatusActive && statusPanel ? "custom" as const : undefined,
+                    innerMonologue,
+                    reasoningText: takeRoundReasoning(),
+                    stateValues: stateValues.length > 0 ? stateValues : undefined,
+                    freshStateValues,
+                    senderCharacterId: r.characterId,
+                    senderName: r.characterName,
+                });
+                msgsSetter(prev => [...prev, msg]);
+            }
+            if (stateValues.length > 0) {
+                currentStateByCharacter.set(r.characterId, stateValues);
+            }
+        }
+        if (imageReplacementTasks.length > 0) {
+            await Promise.allSettled(imageReplacementTasks);
+            throwIfGenerationStopped(guard);
+        }
+    };
+
+    // Putar otomatis AI: mencari & memutar lagu berdasarkan judul/artis saat AI merekomendasikan musik
+    const autoPlayMusic = async (title: string, charName: string, artist?: string) => {
+        const musicBridge = getMusicControlBridge();
+        if (!musicBridge) { console.warn("[AutoPlay] MusicPlayer not available"); return; }
+        try {
+            const found = await findPlayableMatch(title, artist);
+            if (!found) {
+                const playMsg = pushChatMessage({ sessionId: session.id, role: "system", content: `${charName}播放了「${title}」`, mediaType: "music_notify" });
+                const failMsg = pushChatMessage({ sessionId: session.id, role: "system", content: "没有找到这个音乐哦~", mediaType: "music_not_found", mediaData: { musicTitle: title } });
+                setMessages(prev => [...prev, playMsg, failMsg]);
                 return;
             }
-            if (targetSession.type === "group") {
-                const memberIds = targetSession.memberIds || [];
-                const members = memberIds.map(id => chars.find(c => c.id === id)).filter((c): c is Character => Boolean(c));
-                const parsedGroup = parseGroupChatResponse(raw, members);
-                const parts = parsedGroup.parts
-                    .map(p => ({
-                        characterId: p.characterId,
-                        characterName: p.characterName,
-                        texts: splitStreamPreviewSegments(p.parsed.textSegments.join("\n\n") || (p.parsed.rawText || "")),
-                    }))
-                    .filter(p => p.texts.length > 0);
-                setStreamPreview(parts.length > 0 ? { parts } : null);
-            } else {
-                const parsedSingle = parseAIResponse(raw, currentChar?.id);
-                const texts = splitStreamPreviewSegments(parsedSingle.textSegments.join("\n\n") || (parsedSingle.rawText || ""));
-                setStreamPreview(texts.length > 0 ? { texts } : null);
-            }
-        };
 
-        const scheduleStreamPreviewFlush = () => {
-            if (streamParseFrameRef.current) return;
-            streamParseFrameRef.current = requestAnimationFrame(() => {
-                streamParseFrameRef.current = 0;
-                flushStreamPreview();
+            let playedTitle = title;
+            const { result: match, playUrl } = found;
+            if (match.source === "local" && match.localTrack) {
+                await musicBridge.playTrack(match.localTrack);
+                playedTitle = match.localTrack.title;
+            } else if (match.source === "netease" && match.neteaseResult && playUrl) {
+                const r = match.neteaseResult;
+                const detail = await getNeteaseSongDetail(r.id);
+                const lyrics = await getNeteaseLyrics(r.id);
+                playedTitle = detail?.name || r.name;
+                await musicBridge.playTrack({
+                    id: `netease_${r.id}`,
+                    title: playedTitle,
+                    artist: detail?.artists || r.artists,
+                    duration: r.duration / 1000,
+                    coverUrl: detail?.coverUrl,
+                    lyrics,
+                    liked: false,
+                    addedAt: new Date().toISOString(),
+                });
+            }
+            const okMsg = pushChatMessage({ sessionId: session.id, role: "system", content: `${charName}播放了「${playedTitle}」`, mediaType: "music_notify" });
+            setMessages(prev => [...prev, okMsg]);
+        } catch (err) {
+            console.warn("[AutoPlay] Failed:", err);
+            const playMsg = pushChatMessage({ sessionId: session.id, role: "system", content: `${charName}播放了「${title}」`, mediaType: "music_notify" });
+            const failMsg = pushChatMessage({ sessionId: session.id, role: "system", content: "没有找到这个音乐哦~" });
+            setMessages(prev => [...prev, playMsg, failMsg]);
+        }
+    };
+
+    // ── Fungsi bantu toast ──
+    const clearChatToast = () => {
+        clearTimeout(chatToastTimer.current);
+        setChatToast(null);
+    };
+
+    const showChatToast = (text: string, duration = 2000) => {
+        clearTimeout(chatToastTimer.current);
+        setChatToast(text);
+        if (duration > 0) {
+            chatToastTimer.current = setTimeout(() => setChatToast(null), duration);
+        }
+    };
+
+    const showPersistentChatToast = (text: string) => {
+        clearTimeout(chatToastTimer.current);
+        setChatToast(text);
+    };
+
+    const clearStuckGeneration = () => {
+        const cancelledRun = cancelGenerationRun(session.id);
+        cancelBackgroundGeneration(session.id);
+        cancelBailoutKey(`reply:${session.id}`);
+        if (cancelledRun?.pendingNativeToolCalls.length) {
+            for (const call of cancelledRun.pendingNativeToolCalls) {
+                pushChatMessage({
+                    sessionId: session.id,
+                    role: "tool",
+                    content: "本次动作已被用户取消。",
+                    mediaType: "tool_result",
+                    nativeToolResult: {
+                        toolCallId: call.id,
+                        name: call.name,
+                        content: "本次动作已被用户取消。",
+                    },
+                });
+            }
+        }
+        isGeneratingRef.current = false;
+        setIsGenerating(false);
+        clearGenerationLock(session.id);
+        setPendingGenerate(true);
+        syncMessagesFromStorage();
+        showChatToast("已停止本轮生成");
+    };
+
+    const clearOfflineGeneration = () => {
+        const cancelled = cancelOfflineGenerationRun(session.id);
+        if (!cancelled && !isOfflineGenerating) return;
+        const pendingText = offlineGenerationInputRef.current || pendingOfflineUserText;
+        offlineTextInputRef.current?.restoreIfEmpty(pendingText);
+        setPendingOfflineUserText("");
+        offlineGenerationInputRef.current = "";
+        setIsOfflineGenerating(false);
+        showChatToast("已停止线下生成");
+    };
+
+    const stripEditableToolTags = (text: string) => text
+        .replace(/\[[^\]]*?(?:获取指令|获取工具)[:：][^\]]*\]/g, "")
+        .replace(/\[[^\]]*?(?:执行动作|工具调用)[:：][^\]]*?[（(][\s\S]*?[)）]\]/g, "")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+
+    const cleanEditableAssistantText = (text: string) => {
+        const { cleanText } = parseActionTags(text);
+        return stripEditableToolTags(cleanText);
+    };
+
+    const hasKnownGroupSenderPrefix = (text: string) => {
+        return groupCharacters.some((groupCharacter) => {
+            const escapedName = groupCharacter.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            return new RegExp(`^\\[${escapedName}\\]:\\s*`, "m").test(text);
+        });
+    };
+
+    const buildAssistantMessageDraft = (
+        part: ParsedMessagePart,
+        draft: AssistantMessageDraft,
+        guard?: GenerationRunGuard,
+    ): AssistantMessageDraft => {
+        if (draft.mediaType === "tool_notice" || part.mediaType !== "image") return draft;
+
+        const description = part.mediaData?.label?.trim();
+        if (!description) return draft;
+
+        throwIfGenerationStopped(guard);
+        return {
+            ...draft,
+            mediaType: "image",
+            mediaData: createPendingChatGeneratedImageData(part.mediaData, description),
+        };
+    };
+
+    const scheduleGeneratedImageReplacement = (
+        message: ChatMessage,
+        characterId?: string,
+        guard?: GenerationRunGuard,
+    ): Promise<ChatMessage | null> => {
+        if (!isPendingChatGeneratedImageMessage(message)) return Promise.resolve(null);
+        return generateAndApplyChatGeneratedImage(message, characterId || session.contactId, { signal: guard?.signal })
+            .catch(error => {
+                if (!isAbortLikeError(error)) {
+                    console.warn("[ImageGeneration] Failed to generate chat image:", error);
+                    const reason = error instanceof Error ? error.message : String(error);
+                    setImageGenerationFailure(prev => prev ?? reason);
+                }
+                return null;
+            });
+    };
+
+    // ── Klik Kartu Musik untuk Memutar ──
+    const handleMusicCardPlay = async (title: string, artist?: string) => {
+        const musicBridge = getMusicControlBridge();
+        if (!musicBridge) { showChatToast("音乐播放器未就绪"); return; }
+        showPersistentChatToast("加载音乐中...");
+        try {
+            const found = await findPlayableMatch(title, artist);
+            if (!found) {
+                showChatToast("没有找到该音乐哦~");
+                return;
+            }
+            const { result: match, playUrl } = found;
+            if (match.source === "local" && match.localTrack) {
+                await musicBridge.playTrack(match.localTrack);
+            } else if (match.source === "netease" && match.neteaseResult && playUrl) {
+                const r = match.neteaseResult;
+                const detail = await getNeteaseSongDetail(r.id);
+                const lyrics = await getNeteaseLyrics(r.id);
+                await musicBridge.playTrack({
+                    id: `netease_${r.id}`,
+                    title: detail?.name || r.name,
+                    artist: detail?.artists || r.artists,
+                    duration: r.duration / 1000,
+                    coverUrl: detail?.coverUrl,
+                    lyrics,
+                    liked: false,
+                    addedAt: new Date().toISOString(),
+                });
+            }
+            clearChatToast();
+        } catch {
+            showChatToast("没有找到该音乐哦~");
+        }
+    };
+
+    // Fungsi bantu: membagi balasan AI berdasarkan \n\n menjadi beberapa pesan (mode obrolan online)
+    // Menggunakan parseAIResponse bersama untuk dukungan media kaya.
+    // Mengembalikan { hasVisible, stateValues, triggerCall, hasDecline } — hasVisible bernilai false jika AI memilih [静默].
+    const splitAndSaveAIMessages = async (
+        aiResponseText: string,
+        options?: {
+            responseBatchId?: string;
+            rawResponseText?: string;
+            reasoningText?: string;
+            /** Skenario pembuatan streaming: pengguna sudah melihat konten tumbuh baris demi baris, saat disimpan ke database langsung ditampilkan, melewati ritme pengetikan simulasi */
+            instantReveal?: boolean;
+        } & GenerationRunGuard,
+    ): Promise<{ hasVisible: boolean; stateValues: StateValue[]; triggerCall?: "voice" | "video"; hasDecline?: boolean }> => {
+        throwIfGenerationStopped(options);
+        const responseBatchId = options?.responseBatchId || createResponseBatchId();
+        const rawResponseText = options?.rawResponseText ?? aiResponseText;
+        const previousState = session.isGroup
+            ? getLatestStateValues(session.id)
+            : getLatestCharacterStateValues(session.contactId);
+
+        const { parts: rawParts, stateValues, freshStateValues, statusPanel, innerMonologue } = parseAIResponse(aiResponseText, previousState);
+        const parts = stripInvalidStickerParts(rawParts);
+        throwIfGenerationStopped(options);
+
+        // Mendeteksi pemicu panggilan dan tindakan media AI, lalu menyaringnya keluar
+        let triggerCall: "voice" | "video" | undefined;
+        let hasDecline = false;
+        const charN = character?.name || "对方";
+        const userN = userIdentity?.name || "你";
+        const filteredParts: typeof parts = [];
+        const afterPublishEffects: Array<((message: ChatMessage) => void) | undefined> = [];
+        const pushFilteredPart = (part: (typeof parts)[number], afterPublish?: (message: ChatMessage) => void) => {
+            filteredParts.push(part);
+            afterPublishEffects.push(afterPublish);
+        };
+        for (const p of parts) {
+            throwIfGenerationStopped(options);
+            if (p.mediaType === "voice_call") { triggerCall = "voice"; continue; }
+            if (p.mediaType === "video_call") { triggerCall = "video"; continue; }
+            if (p.mediaType === "accept_red_packet" || p.mediaType === "decline_red_packet"
+                || p.mediaType === "accept_transfer" || p.mediaType === "decline_transfer"
+                || p.mediaType === "accept_payment_request" || p.mediaType === "decline_payment_request") {
+                if (p.mediaType === "decline_red_packet" || p.mediaType === "decline_transfer" || p.mediaType === "decline_payment_request") {
+                    hasDecline = true;
+                }
+                throwIfGenerationStopped(options);
+                handleAIMediaAction(p.mediaType, charN, userN);
+                continue;
+            }
+            // Musik: ubah menjadi teks biasa [音乐:xxx] (tetap berada di riwayat untuk AI), putar otomatis
+            if (p.mediaType === "music") {
+                const mTitle = p.mediaData?.musicTitle || p.mediaData?.label;
+                if (mTitle) {
+                    pushFilteredPart(
+                        { content: `[音乐:${mTitle}]` },
+                        () => autoPlayMusic(mTitle, charN, p.mediaData?.musicArtist || undefined),
+                    );
+                    continue;
+                }
+            }
+            // Colek: pertahankan mediaType agar UI merendernya sebagai notifikasi sistem, sambil menjaga urutan balasan.
+            if (p.mediaType === "poke") {
+                const pokeSender = (p.mediaData?.pokeSender === "我" ? charN : p.mediaData?.pokeSender) || charN;
+                const pokeTarget = p.mediaData?.pokeTarget || userN;
+                pushFilteredPart({
+                    content: `${pokeSender} 拍了拍 ${pokeTarget}`,
+                    mediaType: "poke",
+                    mediaData: { pokeSender, pokeTarget },
+                });
+                continue;
+            }
+            pushFilteredPart(p);
+        }
+
+        if (filteredParts.length === 0) {
+            // Hening: hanya bilah status / monolog batin / rantai penalaran, tidak ada teks obrolan yang terlihat
+            if (statusPanel || innerMonologue || options?.reasoningText) {
+                throwIfGenerationStopped(options);
+                const aiMsg = pushChatMessage({
+                    sessionId: session.id,
+                    role: "assistant",
+                    content: "",
+                    responseBatchId,
+                    rawResponseText,
+                    statusPanel,
+                    statusRegionMode: customStatusActive && statusPanel ? "custom" as const : undefined,
+                    innerMonologue,
+                    reasoningText: options?.reasoningText,
+                    stateValues: stateValues.length > 0 ? stateValues : undefined,
+                    freshStateValues,
+                });
+                setMessages(prev => [...prev, aiMsg]);
+            }
+            return { hasVisible: false, stateValues, triggerCall, hasDecline };
+        }
+
+        // Membuat draf media kaya terlebih dahulu, lalu mempublikasikannya sesuai urutan tampilan UI.
+        const messageDrafts: Array<{ draft: AssistantMessageDraft; afterPublish?: (message: ChatMessage) => Promise<unknown> | void }> = [];
+        const imageReplacementTasks: Promise<unknown>[] = [];
+        // Panel ditempelkan pada pesan pertama yang bisa menampilkannya; jika semuanya bergaya sistem seperti colek, tambahkan pesan kosong untuk menampung panel
+        let metaIdx = filteredParts.findIndex(canCarryFoldedPanel);
+        if (metaIdx === -1 && (statusPanel || innerMonologue || stateValues.length > 0)) {
+            pushFilteredPart({ content: "" });
+            metaIdx = filteredParts.length - 1;
+        }
+        for (let idx = 0; idx < filteredParts.length; idx += 1) {
+            throwIfGenerationStopped(options);
+            const part = filteredParts[idx];
+            const mediaType = part.mediaType;
+            const draft = buildAssistantMessageDraft(part, {
+                sessionId: session.id,
+                role: "assistant",
+                content: part.content,
+                mediaType,
+                mediaData: part.mediaData,
+                responseBatchId,
+                rawResponseText,
+                statusPanel: idx === metaIdx && statusPanel ? statusPanel : undefined,
+                statusRegionMode: customStatusActive && idx === metaIdx && statusPanel ? "custom" as const : undefined,
+                innerMonologue: idx === metaIdx && innerMonologue ? innerMonologue : undefined,
+                reasoningText: idx === metaIdx ? options?.reasoningText : undefined,
+                stateValues: idx === metaIdx && stateValues.length > 0 ? stateValues : undefined,
+                freshStateValues: idx === metaIdx ? freshStateValues : undefined,
+            }, options);
+            throwIfGenerationStopped(options);
+            messageDrafts.push({
+                draft,
+                afterPublish: isPendingChatGeneratedImageMessage(draft)
+                    ? (message) => scheduleGeneratedImageReplacement(message, session.contactId, options)
+                    : afterPublishEffects[idx],
+            });
+        }
+
+        const mediaLabels: Record<string, string> = {
+            red_packet: "发了一个红包",
+            transfer: "发了一笔转账",
+            payment_request: "发起了代付请求",
+            sticker: "发了一个表情",
+            image: "发了一张照片",
+            location: "分享了位置",
+            audio: "发了一条语音",
+            music_share: "分享了音乐",
+            xiaohongshu_note_share: "分享了一条小红书帖子",
+            app_card: "分享了一张应用卡片",
+            quote: "引用回复",
+        };
+        const getNoticeBody = (m: ChatMessage): string => {
+            const text = m.content.trim();
+            if (text) return text;
+            if (!m.mediaType) return "";
+            if (m.mediaType === "sticker") return `发了一个表情 ${m.mediaData?.label || ""}`.trim();
+            if (m.mediaType === "image") return m.mediaData?.label ? `发了一张照片: ${m.mediaData.label}` : "发了一张照片";
+            if (m.mediaType === "media_file" && m.mediaData?.fileType === "image") {
+                return m.mediaData?.label ? `发了一张照片: ${m.mediaData.label}` : "发了一张照片";
+            }
+            if (m.mediaType === "location") return `分享了位置: ${m.mediaData?.label || ""}`.trim();
+            if (m.mediaType === "audio") return `发了一条语音: ${m.mediaData?.label || ""}`.trim();
+            if (m.mediaType === "music_share") return `分享了音乐: ${m.mediaData?.musicTitle || ""}`.trim();
+            if (m.mediaType === "xiaohongshu_note_share") return `分享了一条小红书帖子: ${m.mediaData?.xiaohongshuTitle || ""}`.trim();
+            if (m.mediaType === "app_card") return `分享了${m.mediaData?.appName || "APP"}卡片: ${m.mediaData?.appCardTitle || m.mediaData?.appCardSummary || ""}`.trim();
+            if (m.mediaType === "quote") return `引用回复: ${m.mediaData?.quotePreview || ""}`.trim();
+            if (m.mediaType === "payment_request") return `发起了代付请求: ${m.mediaData?.paymentRequestAmountLabel || m.mediaData?.amount || ""}`.trim();
+            return mediaLabels[m.mediaType] || "";
+        };
+        const dispatchVisibleNotice = (m: ChatMessage): void => {
+            const body = getNoticeBody(m);
+            if (!body) return;
+            dispatchChatMessageNotice({
+                sessionId: session.id,
+                senderName: charN,
+                avatar: character?.avatar || null,
+                body: body.slice(0, 80),
             });
         };
 
-        const onStreamDelta = canStream
-            ? (_delta: string, accumulated: string) => {
-                if (!isActive()) return;
-                streamAccumRef.current = accumulated;
-                scheduleStreamPreviewFlush();
+        const publishVisibleMessage = (entry: { draft: AssistantMessageDraft; afterPublish?: (message: ChatMessage) => void }): ChatMessage => {
+            throwIfGenerationStopped(options);
+            const msg = pushChatMessage(entry.draft);
+            setMessages(prev => [...prev, msg]);
+            dispatchVisibleNotice(msg);
+            const body = getNoticeBody(msg);
+            if (body) {
+                sendBrowserNotification(charN, { body: body.slice(0, 60), icon: character?.avatar || undefined });
             }
-            : undefined;
-
-        const cancelScheduledStreamFlush = () => {
-            if (streamParseFrameRef.current) {
-                cancelAnimationFrame(streamParseFrameRef.current);
-                streamParseFrameRef.current = 0;
-            }
-            streamAccumRef.current = "";
+            const afterPublishResult = entry.afterPublish?.(msg);
+            if (afterPublishResult) imageReplacementTasks.push(Promise.resolve(afterPublishResult));
+            return msg;
         };
 
-        let succeeded = false;
-        try {
-            if (targetSession.type === "group") {
-                const memberIds = targetSession.memberIds || [];
-                const members = memberIds.map(id => chars.find(c => c.id === id)).filter((c): c is Character => Boolean(c));
-                const reply = await generateGroupChatCompletion(targetSession, members, options.history, {
-                    signal: guard.signal,
-                    isActive,
-                    onStreamDelta,
-                    onNativeToolCallsTracked: calls => trackNativeToolCalls(sid, runId, calls),
-                    onNativeToolCallResolved: id => resolveNativeToolCall(sid, runId, id),
-                });
-                throwIfGenerationStopped(guard);
-                cancelScheduledStreamFlush();
-                if (currentSessionRef.current.id === sid) setStreamPreview(null);
-                if (reply) {
-                    const groupRes = parseGroupChatResponse(reply, members);
-                    const batchId = createResponseBatchId();
-                    const roundId = createResponseRoundId();
-                    const allCreated: ChatMessage[] = [];
-                    for (let pIdx = 0; pIdx < groupRes.parts.length; pIdx++) {
-                        throwIfGenerationStopped(guard);
-                        const part = groupRes.parts[pIdx];
-                        const memberChar = chars.find(c => c.id === part.characterId);
-                        const newMsgs = await applyParsedPartsToSession(sid, targetSession, memberChar || currentChar, part.parsed, {
-                            senderId: part.characterId,
-                            senderName: part.characterName,
-                            responseBatchId: batchId,
-                            responseRoundId: roundId,
-                            attachMetaToFirstOnly: pIdx === 0,
-                            guard,
-                        });
-                        throwIfGenerationStopped(guard);
-                        allCreated.push(...newMsgs);
-                    }
-                    throwIfGenerationStopped(guard);
-                    for (const m of allCreated) {
-                        pushChatMessage(sid, m);
-                        if (currentSessionRef.current.id === sid) setMessages(loadChatMessages(sid));
-                        emitChatPluginEvent("message.afterReceive", { sessionId: sid, message: m });
-                    }
-                    const lastPart = groupRes.parts[groupRes.parts.length - 1];
-                    const lastText = lastPart?.parsed.textSegments[lastPart.parsed.textSegments.length - 1]
-                        || lastPart?.parsed.stickers[0]?.name
-                        || "Replied";
-                    updateSessionLastMsg(sid, lastText);
-                    if (currentSessionRef.current.id === sid) {
-                        setMessages(loadChatMessages(sid));
-                        setPendingGenerate(false);
-                        notifySessionsChanged();
-                    }
-                    emitChatPluginEvent("chat.afterReply", { sessionId: sid, session: targetSession });
-                    scheduleAutoReplyIfAllowed(sid, targetSession, [...options.history, ...allCreated]);
-                    succeeded = true;
-                }
-            } else {
-                const reply = await generateChatCompletion(targetSession, currentChar, options.history, {
-                    signal: guard.signal,
-                    isActive,
-                    onStreamDelta,
-                    onNativeToolCallsTracked: calls => trackNativeToolCalls(sid, runId, calls),
-                    onNativeToolCallResolved: id => resolveNativeToolCall(sid, runId, id),
-                });
-                throwIfGenerationStopped(guard);
-                cancelScheduledStreamFlush();
-                if (currentSessionRef.current.id === sid) setStreamPreview(null);
-                if (reply) {
-                    const parsed = parseAIResponse(reply, currentChar?.id);
-                    const batchId = createResponseBatchId();
-                    const newMsgs = await applyParsedPartsToSession(sid, targetSession, currentChar, parsed, {
-                        senderId: currentChar?.id,
-                        senderName: currentChar?.name,
-                        responseBatchId: batchId,
-                        guard,
-                    });
-                    throwIfGenerationStopped(guard);
-                    for (const m of newMsgs) {
-                        pushChatMessage(sid, m);
-                        if (currentSessionRef.current.id === sid) setMessages(loadChatMessages(sid));
-                        emitChatPluginEvent("message.afterReceive", { sessionId: sid, message: m });
-                    }
-                    let lastSummary = "";
-                    if (parsed.textSegments.length > 0) {
-                        lastSummary = parsed.textSegments[parsed.textSegments.length - 1];
-                    } else if (parsed.stickers.length > 0) {
-                        lastSummary = `[Sticker: ${parsed.stickers[0].name}]`;
-                    } else if (parsed.photos.length > 0) {
-                        lastSummary = `[Photo: ${parsed.photos[0]}]`;
-                    } else if (parsed.voiceMsg) {
-                        lastSummary = `[Voice ${parsed.voiceMsg.duration}"]: ${parsed.voiceMsg.text}`;
-                    } else if (parsed.redPacket) {
-                        lastSummary = `[Red Packet: ¥${parsed.redPacket.amount}]`;
-                    } else if (parsed.transfer) {
-                        lastSummary = `[Transfer: ¥${parsed.transfer.amount}]`;
-                    } else if (parsed.gift) {
-                        lastSummary = `[Gift: ${parsed.gift.name}]`;
-                    } else if (parsed.location) {
-                        lastSummary = `[Location: ${parsed.location}]`;
-                    } else if (parsed.videoCall) {
-                        lastSummary = `[Video Call: ${parsed.videoCall}]`;
-                    } else if (parsed.poke) {
-                        lastSummary = `${currentChar?.name || "Character"} poked ${activeUser.name}`;
-                    }
-                    if (lastSummary) {
-                        updateSessionLastMsg(sid, lastSummary);
-                    }
-                    if (currentSessionRef.current.id === sid) {
-                        setMessages(loadChatMessages(sid));
-                        setPendingGenerate(false);
-                        notifySessionsChanged();
-                    }
-                    emitChatPluginEvent("chat.afterReply", { sessionId: sid, session: targetSession });
-                    scheduleAutoReplyIfAllowed(sid, targetSession, [...options.history, ...newMsgs]);
-                    succeeded = true;
-                }
-            }
-        } catch (err) {
-            if (isAbortLikeError(err)) {
-                return false;
-            }
-            const errMsg = err instanceof ChatEngineError
-                ? err.message
-                : err instanceof Error
-                    ? err.message
-                    : "Generation failed";
-            if (chatRoomActiveRef.current && currentSessionRef.current.id === sid) {
-                const prefix = options.errorPrefix ? `${options.errorPrefix}: ` : "";
-                showChatToast(`${prefix}${errMsg}`);
-            }
-        } finally {
-            cancelScheduledStreamFlush();
-            if (currentSessionRef.current.id === sid) setStreamPreview(null);
-            if (finishGenerationRun(sid, runId)) {
-                clearGenerationLock(sid);
-                if (currentSessionRef.current.id === sid) setIsGenerating(false);
-                window.dispatchEvent(new CustomEvent(CHAT_BG_COMPLETE, { detail: { sessionId: sid } }));
+        // Menampilkan pesan satu per satu dengan jeda bertahap; memperbarui pratinjau dan notifikasi dengan ritme yang sama.
+        // Saat pratinjau streaming sudah ditampilkan segmen demi segmen (instantReveal), keluarkan semuanya sekaligus untuk menghindari "pemutaran ulang" kedua.
+        if (messageDrafts.length <= 1 || options?.instantReveal) {
+            messageDrafts.forEach(publishVisibleMessage);
+        } else {
+            publishVisibleMessage(messageDrafts[0]);
+            for (let i = 1; i < messageDrafts.length; i++) {
+                await abortableDelay(800, options?.signal);
+                throwIfGenerationStopped(options);
+                publishVisibleMessage(messageDrafts[i]);
             }
         }
-        return succeeded;
+        if (imageReplacementTasks.length > 0) {
+            await Promise.allSettled(imageReplacementTasks);
+            throwIfGenerationStopped(options);
+        }
+        return { hasVisible: true, stateValues, triggerCall, hasDecline };
     };
 
-    const handleStopGeneration = useCallback(() => {
-        const sid = currentSessionRef.current.id;
-        cancelGenerationRun(sid);
-        clearGenerationLock(sid);
-        cancelBackgroundGeneration(sid);
-        if (streamParseFrameRef.current) {
-            cancelAnimationFrame(streamParseFrameRef.current);
-            streamParseFrameRef.current = 0;
+    // Fungsi bantu: menangani panggilan yang dipicu AI dari hasil splitAndSaveAIMessages
+    const handleCallTrigger = (triggerCall?: "voice" | "video") => {
+        if (!triggerCall) return;
+        setCallInitiator("character");
+        if (triggerCall === "voice") setShowVoiceCall(true);
+        else setShowVideoCall(true);
+    };
+
+    const persistHiddenToolResult = (content?: string, toolExecutionId?: string) => {
+        if (!content) return;
+        pushChatMessage({
+            sessionId: session.id,
+            role: "tool",
+            content,
+            mediaType: "tool_result",
+            toolExecutionId,
+        });
+    };
+
+    const persistHiddenAssistantToolCall = (content?: string, options?: {
+        responseBatchId?: string;
+        responseRoundId?: string;
+        senderCharacterId?: string;
+        senderName?: string;
+    }) => {
+        if (!content) return;
+        pushChatMessage({
+            sessionId: session.id,
+            role: "assistant",
+            content,
+            mediaType: "tool_call",
+            responseBatchId: options?.responseBatchId,
+            responseRoundId: options?.responseRoundId,
+            senderCharacterId: options?.senderCharacterId,
+            senderName: options?.senderName,
+        });
+    };
+
+    const persistToolNotice = (content?: string) => {
+        if (!content) return;
+        const msg = pushChatMessage({
+            sessionId: session.id,
+            role: "system",
+            content,
+            mediaType: "tool_notice",
+        });
+        setMessages(prev => [...prev, msg]);
+    };
+
+    const appendTransientMessage = (
+        role: ChatMessage["role"],
+        content: string,
+        mediaType?: ChatMessage["mediaType"],
+        mediaData?: ChatMessage["mediaData"],
+    ) => {
+        const transientMsg: ChatMessage = {
+            id: `${TRANSIENT_MESSAGE_PREFIX}${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            sessionId: session.id,
+            role,
+            content,
+            status: "sent",
+            createdAt: new Date().toISOString(),
+            ...(mediaType ? { mediaType } : {}),
+            ...(mediaData ? { mediaData } : {}),
+        };
+        setTransientMessages(prev => [...prev, transientMsg]);
+    };
+
+    const updateTransientMessage = (msgId: string, updater: (msg: ChatMessage) => ChatMessage) => {
+        setTransientMessages(prev => prev.map(msg => msg.id === msgId ? updater(msg) : msg));
+    };
+
+    const removeTransientMessage = (msgId: string) => {
+        setTransientMessages(prev => prev.filter(msg => msg.id !== msgId));
+    };
+
+    const handleToolExecution = (results: ToolResult[], guard?: GenerationRunGuard, toolExecutionId?: string) => {
+        throwIfGenerationStopped(guard);
+        const pending = results.find(result => result.pendingApproval && result.pendingRequest);
+        if (pending?.pendingRequest) {
+            throwIfGenerationStopped(guard);
+            appendTransientMessage("system", pending.pendingRequest.content, "memory_write_request", {
+                memoryContent: pending.pendingRequest.content,
+                memoryReason: pending.pendingRequest.reason,
+                memoryImportance: pending.pendingRequest.importance,
+                memoryRequestStatus: "pending",
+            });
         }
-        streamAccumRef.current = "";
-        setStreamPreview(null);
-        setIsGenerating(false);
-        setPendingGenerate(false);
-        window.dispatchEvent(new CustomEvent(CHAT_BG_COMPLETE, { detail: { sessionId: sid } }));
-    }, []);// Send text message
-    const handleSendText = (text: string, options?: { autoReply?: boolean }): boolean => {
-        if (isSpectator) {
-            showChatToast("Spectating — you are not in this group");
+        for (const result of results) {
+            for (const att of result.mediaAttachments || []) {
+                throwIfGenerationStopped(guard);
+                const msg = pushChatMessage({
+                    sessionId: session.id,
+                    role: "assistant",
+                    content: att.title || "",
+                    mediaType: "media_file",
+                    mediaUrl: att.url,
+                    mediaData: { fileType: att.type, fileName: att.title },
+                    toolExecutionId,
+                    ...(session.isGroup ? {
+                        senderCharacterId: result.actorCharacterId,
+                        senderName: result.actorName,
+                    } : {}),
+                });
+                setMessages(prev => [...prev, msg]);
+            }
+        }
+    };
+
+    const handleApproveMemoryWrite = async (msg: ChatMessage) => {
+        if (msg.mediaType !== "memory_write_request") return;
+        persistHiddenToolResult("确认写入记忆");
+        const request: MemoryWriteRequest = {
+            capabilityId: "memory_write",
+            sessionId: session.id,
+            characterId: session.contactId,
+            content: msg.mediaData?.memoryContent || msg.content,
+            importance: msg.mediaData?.memoryImportance ?? 0.8,
+            ...(msg.mediaData?.memoryReason ? { reason: msg.mediaData.memoryReason } : {}),
+        };
+
+        const result = await approveMemoryWriteRequest(request);
+        if (result.success) {
+            updateTransientMessage(msg.id, current => ({
+                ...current,
+                mediaData: {
+                    ...current.mediaData,
+                    memoryRequestStatus: "approved",
+                },
+            }));
+        }
+
+        persistToolNotice(result.userNotice || (result.success ? "已写入长期记忆" : (result.error || "记忆写入失败")));
+    };
+
+    const handleIgnoreMemoryWrite = (msg: ChatMessage) => {
+        if (msg.mediaType !== "memory_write_request") return;
+        persistHiddenToolResult("忽略写入记忆");
+        updateTransientMessage(msg.id, current => ({
+            ...current,
+            mediaData: {
+                ...current.mediaData,
+                memoryRequestStatus: "ignored",
+            },
+        }));
+        persistToolNotice("已忽略本次记忆写入");
+    };
+
+    // Fungsi bantu: mengubah pesan sistem tersimpan menjadi teks tampilan UI
+    // Tersimpan (prompt): [XX向YY发起了语音通话] / [我向XX发起了语音通话]
+    // UI: XX向群聊发起了视频通话 / 你向XX发起了语音通话 / XX向你发起了语音通话
+    const formatSysMsgForUI = (content: string, msg?: ChatMessage): string => {
+        let text = content;
+        const charN = character?.name || "对方";
+        const userN = userIdentity?.name;
+        // Memulai panggilan: [我向XX发起了语音/视频通话]
+        text = text.replace(/\[我向(.+?)发起了((?:群?(?:语音|视频)通话))\]/, (_, target, callType) => {
+            // Obrolan pribadi: target=nama pengguna → dimulai karakter; target=nama karakter → dimulai pengguna
+            // Obrolan grup: target=群聊, tentukan menggunakan role
+            if (userN && target === userN) return `${charN}向你发起了${callType}`;
+            if (target === "群聊" && msg?.role === "assistant") {
+                const sender = msg.senderName || charN;
+                return `${sender}向群聊发起了${callType}`;
+            }
+            return `你向${target}发起了${callType}`;
+        });
+        // AI tindak lanjut memulai: [我发起了语音/视频通话]
+        text = text.replace(/\[我发起了((?:语音|视频)通话)\]/, `${charN}发起了$1`);
+        // Menutup panggilan: [我挂断了XX通话] (durasi kini berada di mediaData, bukan content)
+        text = text.replace(/\[我挂断了(.+?通话)\](?:\(时长\s*(.+?)\))?/, (_, callType, dur) =>
+            dur ? `你挂断了${callType}，时长 ${dur}` : `你挂断了${callType}`
+        );
+        // Menolak: [我拒绝了XX通话]
+        text = text.replace(/\[我拒绝了(.+?通话)\]/, `你拒绝了$1`);
+        // Membatalkan: [我取消了XX通话]
+        text = text.replace(/\[我取消了(.+?通话)\]/, `你取消了$1`);
+        // Nama pengguna umum → "你"
+        if (userN) text = text.replace(new RegExp(userN, "g"), "你");
+        // Normalisasi penambahan teman
+        text = text.replace(/^.+(?=已添加了)/, "你");
+        text = text.replace(/^.+向(.+)发起了好友申请\n.+通过了好友申请$/, "你已添加了$1，现在可以开始聊天了。");
+        text = text.replace(/，备注：[\s\S]*$/, "");
+        return text;
+    };
+
+    // Lencana jabatan ala QQ: ketua grup/admin, dihitung secara real-time berdasarkan status grup saat ini (pesan lama tidak lagi menampilkannya setelah ditendang/dicopot)
+    const renderGroupRoleBadge = (senderCharacterId?: string) => {
+        if (!session.isGroup || !senderCharacterId) return null;
+        if (!(session.participantIds || []).includes(senderCharacterId)) return null;
+        const role = getGroupRole(session, senderCharacterId);
+        if (role === "owner") return <span className="chat-role-badge chat-role-badge-owner">群主</span>;
+        if (role === "admin") return <span className="chat-role-badge chat-role-badge-admin">管理员</span>;
+        return null;
+    };
+
+    const runManagedGeneration = async ({
+        history,
+        errorPrefix = "发送失败",
+        onDecline,
+    }: ManagedGenerationOptions) => {
+        if (isGeneratingRef.current) {
+            if (activeGenerationRuns.has(session.id)) return;
+            // Putaran sebelumnya sempat kembali lebih awal saat penyelesaian setelah dibatalkan/digantikan oleh pihak luar, menandakan status sudah basi: reset lalu lanjutkan permintaan kali ini
+            isGeneratingRef.current = false;
+            setIsGenerating(false);
+            clearGenerationLock(session.id);
+        }
+
+        const generationRun = createGenerationRun(session.id);
+        const generationRunId = generationRun.runId;
+        const isCurrentGeneration = () => isGenerationRunActive(session.id, generationRunId);
+        const generationGuard: GenerationRunGuard = { signal: generationRun.controller.signal, isActive: isCurrentGeneration };
+        let shouldRunDeclineReply = false;
+
+        isGeneratingRef.current = true;
+        setIsGenerating(true);
+        setGenerationLock(session.id);
+
+        try {
+            if (session.isGroup) {
+                let roundReasoning: string | undefined;
+                const results = await generateGroupChatCompletion(
+                    session,
+                    history,
+                    {
+                        onReasoning: (t) => { roundReasoning = t; },
+                        onStreamDelta: (delta) => {
+                            if (!isCurrentGeneration()) return;
+                            streamAccumRef.current += delta;
+                            // Parsing teks penuh grup cukup berat: gabungkan ke frame rAF berikutnya agar beberapa potongan delta dalam satu frame tidak di-parse berulang
+                            if (streamParseFrameRef.current) return;
+                            streamParseFrameRef.current = window.requestAnimationFrame(() => {
+                                streamParseFrameRef.current = 0;
+                                if (!isCurrentGeneration()) return;
+                                const nameToId = new Map(groupCharacters.map(item => [item.name, item.id]));
+                                const rawParts = parseGroupChatResponse(streamAccumRef.current, nameToId);
+                                const parts = rawParts
+                                    .filter(item => item.responseText.trim())
+                                    .map(item => ({
+                                        characterId: item.characterId,
+                                        characterName: item.characterName,
+                                        texts: splitStreamPreviewSegments(cleanStreamText(item.responseText, { stripXmlTags: streamPreviewTagConfig.online, stripLiterals: streamPreviewTagConfig.stripTexts })),
+                                    }));
+                                setStreamPreview({ parts });
+                            });
+                        },
+                        onTextPart: () => {
+                            if (streamParseFrameRef.current) {
+                                cancelAnimationFrame(streamParseFrameRef.current);
+                                streamParseFrameRef.current = 0;
+                            }
+                            streamAccumRef.current = "";
+                            setStreamPreview(null);
+                        },
+                    },
+                    {
+                        signal: generationRun.controller.signal,
+                        appTags: theaterMode ? ["group_chat"] : undefined,
+                    },
+                );
+                if (!isCurrentGeneration()) return;
+                await processGroupParts(results, setMessages, generationGuard, roundReasoning, { instantReveal: isSessionStreamingEnabled(session, true) });
+            } else {
+                let capturedReasoning: string | undefined;
+                const cr = await generateChatCompletion(
+                    session,
+                    history,
+                    {
+                        appTags: theaterMode ? ["chat"] : ["chat", "text"],
+                        signal: generationRun.controller.signal,
+                    },
+                    {
+                        onReasoning: (t) => { capturedReasoning = t; },
+                        onStreamDelta: (delta) => {
+                            if (!isCurrentGeneration()) return;
+                            streamAccumRef.current += delta;
+                            // Pembaruan pratinjau digabungkan ke frame rAF berikutnya: maksimal sekali pembersihan teks penuh + setState per frame agar delta berfrekuensi tinggi tidak patah-patah
+                            if (streamParseFrameRef.current) return;
+                            streamParseFrameRef.current = window.requestAnimationFrame(() => {
+                                streamParseFrameRef.current = 0;
+                                if (!isCurrentGeneration()) return;
+                                setStreamPreview({ texts: splitStreamPreviewSegments(cleanStreamText(streamAccumRef.current, { stripXmlTags: streamPreviewTagConfig.online, stripLiterals: streamPreviewTagConfig.stripTexts })) });
+                            });
+                        },
+                        onTextPart: () => {
+                            if (streamParseFrameRef.current) {
+                                cancelAnimationFrame(streamParseFrameRef.current);
+                                streamParseFrameRef.current = 0;
+                            }
+                            streamAccumRef.current = "";
+                            setStreamPreview(null);
+                        },
+                    },
+                );
+                if (!isCurrentGeneration()) return;
+                const result = await splitAndSaveAIMessages(flattenCompletionResult(cr), { ...generationGuard, reasoningText: capturedReasoning, instantReveal: isSessionStreamingEnabled(session, true) });
+                if (!isCurrentGeneration()) return;
+                scheduleFollowUp(session.id, 0, result.stateValues);
+                handleCallTrigger(result.triggerCall);
+                shouldRunDeclineReply = Boolean(result.hasDecline);
+            }
+        } catch (error: any) {
+            if (!isCurrentGeneration() || isAbortLikeError(error)) return;
+            const errorMsg = pushChatMessage({
+                sessionId: session.id,
+                role: "system",
+                content: `⚠️ ${errorPrefix}: ${error?.message || String(error)}`,
+            });
+            setMessages(prev => [...prev, errorMsg]);
+        } finally {
+            if (finishGenerationRun(session.id, generationRunId)) {
+                isGeneratingRef.current = false;
+                setIsGenerating(false);
+                clearGenerationLock(session.id);
+                if (!mountedRef.current) {
+                    window.dispatchEvent(new CustomEvent(CHAT_BG_COMPLETE, { detail: { sessionId: session.id } }));
+                }
+            } else if (!activeGenerationRuns.has(session.id)) {
+                // Putaran ini dibatalkan oleh pihak luar dan tidak ada putaran baru yang mengambil alih: tetap perlu direset, jika tidak tanda "sedang membuat" akan macet selamanya,
+                // dan permintaan balasan keterkaitan/tindak lanjut berikutnya akan tertelan secara diam-diam
+                isGeneratingRef.current = false;
+                setIsGenerating(false);
+                clearGenerationLock(session.id);
+            }
+        }
+
+        if (shouldRunDeclineReply && onDecline) await onDecline();
+    };
+
+    // Fungsi bantu: memicu satu balasan AI berdasarkan riwayat obrolan saat ini (untuk peristiwa seperti panggilan tersambung/ditutup, penolakan)
+    const triggerReply = async () => {
+        const latestMessages = loadChatMessages(session.id);
+        applyStoredMessageWindow(latestMessages);
+        await runManagedGeneration({ history: latestMessages });
+    };
+
+    // ── Fungsi bantu pengiriman media kaya ──
+    const getMoneyMediaAmount = (mediaData: ChatMessage["mediaData"]): number => {
+        const amount = Number(mediaData?.amount ?? 0);
+        return Number.isFinite(amount) ? Math.max(0, Math.round(amount * 100) / 100) : 0;
+    };
+
+    const debitOutgoingMoneyMessage = (
+        mediaType: ChatMessage["mediaType"],
+        mediaData: ChatMessage["mediaData"],
+    ): { ok: boolean; mediaData?: ChatMessage["mediaData"] } => {
+        if (mediaType !== "red_packet" && mediaType !== "transfer") return { ok: true, mediaData };
+        const amount = getMoneyMediaAmount(mediaData);
+        if (amount <= 0) {
+            showChatToast("金额无效");
+            return { ok: false };
+        }
+        const isRedPacket = mediaType === "red_packet";
+        const result = payWithWalletBalance({
+            amount,
+            title: isRedPacket ? "发红包" : "发转账",
+            detail: `${session.isGroup ? session.groupName || "群聊" : character?.name || "聊天"}：${isRedPacket ? "发红包" : "发转账"} ${amount.toFixed(2)} 元`,
+            category: isRedPacket ? "红包" : "转账",
+        });
+        if (!result.ok || !result.transaction) {
+            showChatToast(result.error ?? "余额不足");
+            return { ok: false };
+        }
+        return {
+            ok: true,
+            mediaData: {
+                ...mediaData,
+                walletTransactionId: result.transaction.id,
+            },
+        };
+    };
+
+    const refundOutgoingMoneyMessage = (msg: ChatMessage, reason: "红包退回" | "转账退回"): ChatMessage["mediaData"] => {
+        const data = msg.mediaData;
+        if (!data?.walletTransactionId || data.walletRefundTransactionId) return data;
+        const amount = getMoneyMediaAmount(data);
+        if (amount <= 0) return data;
+        const result = creditWalletBalance(amount, reason, `${reason}：${data.label || msg.content || "聊天款项"}`, "聊天退款");
+        if (!result.ok || !result.transaction) return data;
+        return {
+            ...data,
+            walletRefundTransactionId: result.transaction.id,
+        };
+    };
+
+    const creditIncomingMoneyMessage = (msg: ChatMessage, actionType: string): ChatMessage => {
+        if (actionType !== "accept_red_packet" && actionType !== "accept_transfer") return msg;
+        const data = msg.mediaData;
+        if (data?.walletDepositTransactionId) return msg;
+        const userName = userIdentity?.name || "你";
+        const amount = actionType === "accept_red_packet"
+            ? Number(data?.claimedAmounts?.[userName] ?? data?.amount ?? 0)
+            : Number(data?.amount ?? 0);
+        const safeAmount = Number.isFinite(amount) ? Math.max(0, Math.round(amount * 100) / 100) : 0;
+        if (safeAmount <= 0) return msg;
+        const result = creditWalletBalance(
+            safeAmount,
+            actionType === "accept_red_packet" ? "领取红包" : "收款",
+            `${actionType === "accept_red_packet" ? "领取红包" : "收款"}：${data?.label || msg.content || "聊天款项"}`,
+            actionType === "accept_red_packet" ? "红包" : "转账",
+        );
+        if (!result.ok || !result.transaction) return msg;
+        const updatedData = {
+            ...data,
+            walletDepositTransactionId: result.transaction.id,
+        };
+        updateMessageMediaData(msg.id, updatedData);
+        return { ...msg, mediaData: updatedData };
+    };
+
+    const sendRichMessage = (mediaType: ChatMessage["mediaType"], mediaData: ChatMessage["mediaData"], content: string = "", mediaUrl?: string): boolean => {
+        if (!ensureGroupSpeakPermission()) return false;
+        if (isGenerating) {
+            showChatToast("请先等待对方回复");
             return false;
         }
-        if (selfMuteUntilMs > 0) {
-            showChatToast(`Muted, ${formatMuteRemainingLabel(selfMuteUntilMs)} remaining`);
+        cancelFollowUp(session.id);
+
+        if (mediaType === "poke") {
+            const pokeSender = userIdentity?.name || "你";
+            const pokeTarget = mediaData?.pokeTarget || character?.name || "对方";
+            const sysMsg = pushChatMessage({
+                sessionId: session.id,
+                role: "user",
+                content: `${pokeSender} 拍了拍 ${pokeTarget}`,
+                mediaType: "poke",
+                mediaData: { pokeSender, pokeTarget },
+            });
+            setMessages(prev => [...prev, sysMsg]);
+            setPendingGenerate(true);
+            return true;
+        }
+
+        const walletDebit = debitOutgoingMoneyMessage(mediaType, mediaData);
+        if (!walletDebit.ok) return false;
+
+        const newMsg = pushChatMessage({
+            sessionId: session.id,
+            role: "user",
+            content,
+            mediaType,
+            mediaData: walletDebit.mediaData,
+            ...(mediaUrl ? { mediaUrl } : {}),
+        });
+        setMessages(prev => [...prev, newMsg]);
+        setPendingGenerate(true);
+        return true;
+    };
+
+    const sendSystemInstruction = (content: string): boolean => {
+        if (isGenerating) {
+            showChatToast("请先等待对方回复");
+            return false;
+        }
+        const trimmed = content.trim();
+        if (!trimmed) return false;
+
+        cancelFollowUp(session.id);
+        setQuotingMessage(null);
+
+        const newMsg = pushChatMessage({
+            sessionId: session.id,
+            role: "system",
+            content: trimmed,
+            mediaType: "system_instruction",
+        });
+        setMessages(prev => [...prev, newMsg]);
+        setPendingGenerate(true);
+        return true;
+    };
+
+    const handleOpenCustomPlusAction = useCallback((action: RegisteredCustomAppChatPlusAction) => {
+        setShowPlusMenu(false);
+        setShowEmojiPanel(false);
+        setShowStickerPanel(false);
+        setRichModal(null);
+        const app = getInstalledCustomApp(action.appId);
+        if (!app) {
+            showChatToast("这个自定义 APP 已不存在");
+            setCustomPlusActions(loadCustomAppChatPlusActions());
+            return;
+        }
+        const presentation = getCustomChatPlusPresentation(action);
+        const launchContext = {
+            source: "chat_plus_action",
+            sessionId: session.id,
+            characterId: session.contactId,
+            characterName: character?.name,
+            isGroup: Boolean(session.isGroup),
+            groupName: session.groupName,
+            participantIds: session.participantIds ?? [],
+            participants: groupCharacters.map(item => ({ id: item.id, name: item.name })),
+            actionId: action.id,
+            actionLabel: action.label,
+            entry: action.entry,
+            directiveId: action.directiveId,
+            sceneId: action.sceneId,
+            sceneTag: action.sceneTag,
+            appTags: action.tags,
+            data: action.data,
+            presentation,
+            panelHeight: action.panelHeight,
+            appId: action.appId,
+            appName: action.appName,
+        };
+        if (presentation === "fullscreen") {
+            window.dispatchEvent(new CustomEvent("open-app", {
+                detail: {
+                    appId: toCustomAppIconId(action.appId),
+                    launchContext,
+                },
+            }));
+            return;
+        }
+        setActiveCustomChatPlus({
+            app,
+            action,
+            presentation,
+            launchContext,
+        });
+    }, [character?.name, groupCharacters, session.contactId, session.groupName, session.id, session.isGroup, session.participantIds]);
+
+    const sendShoppingGiftMessage = (gift: ShoppingGiftCandidate, recipient?: Character): boolean => {
+        if (session.isGroup && !recipient) {
+            showChatToast("请选择收礼对象");
+            return false;
+        }
+        const sent = sendRichMessage("gift", {
+            label: gift.productName,
+            giftName: gift.productName,
+            shoppingGiftId: gift.id,
+            giftOrderId: gift.orderId,
+            giftItemId: gift.itemId,
+            giftMerchantLabel: gift.merchantLabel,
+            giftPriceLabel: gift.priceLabel,
+            giftPreviewIcon: gift.previewIcon,
+            giftTone: gift.tone,
+            giftDeliveredAt: gift.deliveredAt,
+            giftSentAt: new Date().toISOString(),
+            senderName: userIdentity?.name || "你",
+            ...(recipient ? { recipientId: recipient.id, recipientName: recipient.name } : {}),
+        });
+        if (sent) showChatToast("礼物已送出");
+        return sent;
+    };
+
+    const triggerAIResponse = async () => {
+        if (isGeneratingRef.current) {
+            if (activeGenerationRuns.has(session.id)) return;
+            // Putaran sebelumnya sempat kembali lebih awal saat penyelesaian setelah dibatalkan/digantikan oleh pihak luar, menandakan status sudah basi: reset lalu lanjutkan permintaan kali ini
+            isGeneratingRef.current = false;
+            setIsGenerating(false);
+            clearGenerationLock(session.id);
+        }
+        const generationRun = createGenerationRun(session.id);
+        const generationRunId = generationRun.runId;
+        const isCurrentGeneration = () => isGenerationRunActive(session.id, generationRunId);
+        const generationGuard: GenerationRunGuard = { signal: generationRun.controller.signal, isActive: isCurrentGeneration };
+        let shouldRunDeclineReply = false;
+        isGeneratingRef.current = true;
+        setIsGenerating(true);
+        setPendingGenerate(false);
+        setGenerationLock(session.id);
+        streamAccumRef.current = "";
+        setStreamPreview(null);
+        try {
+            const latestMessages = loadChatMessages(session.id);
+            if (session.isGroup) {
+                const streamedImageReplacementTasks: Promise<unknown>[] = [];
+                // Rantai penalaran untuk setiap putaran panggilan LLM: putaran tengah ditempelkan pada gelembung pertama putaran tersebut, putaran akhir diteruskan ke processGroupParts
+                let pendingGroupReasoning: string | undefined;
+                const results = await generateGroupChatCompletion(session, latestMessages, {
+                    onReasoning: (t) => { pendingGroupReasoning = t; },
+                    onStreamDelta: (delta) => {
+                        if (!isCurrentGeneration()) return;
+                        streamAccumRef.current += delta;
+                        // Parsing teks penuh grup cukup berat: gabungkan ke frame rAF berikutnya agar beberapa potongan delta dalam satu frame tidak di-parse berulang
+                        if (streamParseFrameRef.current) return;
+                        streamParseFrameRef.current = window.requestAnimationFrame(() => {
+                            streamParseFrameRef.current = 0;
+                            if (!isCurrentGeneration()) return;
+                            const nameToId = new Map(groupCharacters.map(item => [item.name, item.id]));
+                            const rawParts = parseGroupChatResponse(streamAccumRef.current, nameToId);
+                            const parts = rawParts
+                                .filter(item => item.responseText.trim())
+                                .map(item => ({
+                                    characterId: item.characterId,
+                                    characterName: item.characterName,
+                                    texts: splitStreamPreviewSegments(cleanStreamText(item.responseText, { stripXmlTags: streamPreviewTagConfig.online, stripLiterals: streamPreviewTagConfig.stripTexts })),
+                                }));
+                            setStreamPreview({ parts });
+                        });
+                    },
+                    onTextPart: async (text, senderInfo, options) => {
+                        if (!isCurrentGeneration()) return;
+                        // Konten grup putaran ini direset setelah disimpan ke database melalui onTextPart, agar putaran berikutnya (putaran alat) dapat membuat pratinjau ulang
+                        if (streamParseFrameRef.current) {
+                            cancelAnimationFrame(streamParseFrameRef.current);
+                            streamParseFrameRef.current = 0;
+                        }
+                        streamAccumRef.current = "";
+                        setStreamPreview(null);
+                        if (!text.trim() || !senderInfo) return;
+                        const cleanedEditableText = cleanEditableAssistantText(text);
+                        if (!cleanedEditableText) return;
+                        const roundReasoning = pendingGroupReasoning;
+                        pendingGroupReasoning = undefined;
+                        const responseBatchId = options?.responseBatchId || createResponseBatchId();
+                        const rawResponseText = options?.rawResponseText ?? text;
+                        const responseRoundId = senderInfo.responseRoundId || createResponseRoundId();
+                        const editableResponseText = senderInfo.editableResponseText || `[${senderInfo.characterName}]: ${cleanedEditableText}`;
+                        const previousState = getLatestCharacterStateValues(senderInfo.characterId);
+                        const { parts: rawParts, stateValues, freshStateValues, statusPanel, innerMonologue } = parseAIResponse(text, previousState);
+                        const parts = stripInvalidStickerParts(rawParts, senderInfo.characterId);
+                        let attachedState = false;
+                        let savedAnyPart = false;
+                        for (const part of parts) {
+                            throwIfGenerationStopped(generationGuard);
+                            if (!part.content.trim() && !part.mediaType) continue;
+                            const draft = buildAssistantMessageDraft(part, {
+                                sessionId: session.id,
+                                role: "assistant",
+                                content: part.content,
+                                mediaType: part.mediaType,
+                                mediaData: part.mediaData,
+                                responseBatchId,
+                                rawResponseText,
+                                responseRoundId,
+                                editableResponseText,
+                                statusPanel: !attachedState && statusPanel ? statusPanel : undefined,
+                                statusRegionMode: customStatusActive && !attachedState && statusPanel ? "custom" as const : undefined,
+                                innerMonologue: !attachedState && innerMonologue ? innerMonologue : undefined,
+                                reasoningText: !attachedState ? roundReasoning : undefined,
+                                stateValues: !attachedState && stateValues.length > 0 ? stateValues : undefined,
+                                freshStateValues: !attachedState ? freshStateValues : undefined,
+                                senderCharacterId: senderInfo.characterId,
+                                senderName: senderInfo.characterName,
+                            }, generationGuard);
+                            throwIfGenerationStopped(generationGuard);
+                            const msg = pushChatMessage(draft);
+                            streamedImageReplacementTasks.push(scheduleGeneratedImageReplacement(msg, senderInfo.characterId, generationGuard));
+                            attachedState = true;
+                            savedAnyPart = true;
+                            setMessages(prev => [...prev, msg]);
+                        }
+                        if (!savedAnyPart && (statusPanel || innerMonologue || roundReasoning)) {
+                            throwIfGenerationStopped(generationGuard);
+                            const msg = pushChatMessage({
+                                sessionId: session.id,
+                                role: "assistant",
+                                content: "",
+                                mediaType: undefined,
+                                responseBatchId,
+                                rawResponseText,
+                                responseRoundId,
+                                editableResponseText,
+                                statusPanel,
+                                statusRegionMode: customStatusActive && statusPanel ? "custom" as const : undefined,
+                                innerMonologue,
+                                reasoningText: roundReasoning,
+                                stateValues: stateValues.length > 0 ? stateValues : undefined,
+                                freshStateValues,
+                                senderCharacterId: senderInfo.characterId,
+                                senderName: senderInfo.characterName,
+                            });
+                            setMessages(prev => [...prev, msg]);
+                        }
+                    },
+                    onToolNotice: (notice) => {
+                        if (!isCurrentGeneration()) return;
+                        persistToolNotice(notice);
+                    },
+                    onToolResult: (content, options) => {
+                        if (!isCurrentGeneration()) return;
+                        pushChatMessage({
+                            sessionId: session.id,
+                            role: "tool",
+                            content,
+                            mediaType: "tool_result",
+                            toolExecutionId: options?.toolExecutionId,
+                        });
+                    },
+                    onToolAssistantTurn: (content, options) => {
+                        if (!isCurrentGeneration()) return;
+                        persistHiddenAssistantToolCall(content, options);
+                    },
+                    onToolExecution: (results, _historyContent, options) => {
+                        if (!isCurrentGeneration()) return;
+                        handleToolExecution(results, generationGuard, options?.toolExecutionId);
+                    },
+                    onNativeToolAssistantTurn: async ({ content, rawContent, reasoning, openRouterReasoningDetails, toolCalls }) => {
+                        if (!isCurrentGeneration()) return;
+                        const nameToId = new Map(groupCharacters.map(item => [item.name, item.id]));
+                        const visibleResults = parseGroupChatResponse(content, nameToId)
+                            .filter(item => item.responseText.trim());
+                        if (visibleResults.length > 0) {
+                            await processGroupParts(visibleResults, setMessages, generationGuard, reasoning, { instantReveal: isSessionStreamingEnabled(session, true) });
+                        }
+
+                        throwIfGenerationStopped(generationGuard);
+                        const firstActorName = typeof toolCalls[0]?.args?.actorName === "string"
+                            ? toolCalls[0].args.actorName.trim()
+                            : "";
+                        const firstActor = groupCharacters.find(item => item.name === firstActorName);
+                        pushChatMessage({
+                            sessionId: session.id,
+                            role: "assistant",
+                            content: "",
+                            rawResponseText: rawContent,
+                            nativeToolCalls: toolCalls,
+                            nativeToolReasoning: reasoning,
+                            nativeToolOpenRouterReasoningDetails: openRouterReasoningDetails,
+                            senderCharacterId: firstActor?.id,
+                            senderName: firstActorName || firstActor?.name,
+                        });
+                        trackNativeToolCalls(session.id, generationRunId, toolCalls.map(call => ({ id: call.id, name: call.name })));
+                    },
+                    onNativeToolResult: ({ toolCallId, name, content, toolExecutionId }) => {
+                        if (!isCurrentGeneration()) return;
+                        pushChatMessage({
+                            sessionId: session.id,
+                            role: "tool",
+                            content,
+                            mediaType: "tool_result",
+                            toolExecutionId,
+                            nativeToolResult: { toolCallId, name, content },
+                        });
+                        resolveNativeToolCall(session.id, generationRunId, toolCallId);
+                    },
+                }, {
+                    signal: generationRun.controller.signal,
+                    appTags: theaterMode ? ["group_chat"] : undefined,
+                });
+                if (!isCurrentGeneration()) return;
+                if (streamedImageReplacementTasks.length > 0) {
+                    await Promise.allSettled(streamedImageReplacementTasks);
+                    throwIfGenerationStopped(generationGuard);
+                }
+                await processGroupParts(results, setMessages, generationGuard, pendingGroupReasoning, { instantReveal: isSessionStreamingEnabled(session, true) });
+            } else {
+                let lastSendResult: Awaited<ReturnType<typeof splitAndSaveAIMessages>> | undefined;
+                // Rantai penalaran untuk setiap putaran panggilan LLM, onReasoning dipicu sebelum onTextPart di putaran tersebut
+                let pendingReasoning: string | undefined;
+
+                const result = await generateChatCompletion(session, latestMessages, {
+                    appTags: theaterMode ? ["chat"] : ["chat", "text"],
+                    signal: generationRun.controller.signal,
+                }, {
+                    onReasoning: (t) => { pendingReasoning = t; },
+                    onStreamDelta: (delta) => {
+                        if (!isCurrentGeneration()) return;
+                        streamAccumRef.current += delta;
+                        // Pembaruan pratinjau digabungkan ke frame rAF berikutnya: maksimal sekali pembersihan teks penuh + setState per frame agar delta berfrekuensi tinggi tidak patah-patah
+                        if (streamParseFrameRef.current) return;
+                        streamParseFrameRef.current = window.requestAnimationFrame(() => {
+                            streamParseFrameRef.current = 0;
+                            if (!isCurrentGeneration()) return;
+                            setStreamPreview({ texts: splitStreamPreviewSegments(cleanStreamText(streamAccumRef.current, { stripXmlTags: streamPreviewTagConfig.online, stripLiterals: streamPreviewTagConfig.stripTexts })) });
+                        });
+                    },
+                    onTextPart: async (text, _senderInfo, options) => {
+                        if (!isCurrentGeneration()) return;
+                        // Streaming putaran ini telah selesai dan konten telah disimpan melalui splitAndSaveAIMessages: bersihkan pratinjau dan atur ulang akumulasi,
+                        // agar putaran berikutnya (putaran alat) dapat mengakumulasi pratinjau kembali
+                        if (streamParseFrameRef.current) {
+                            cancelAnimationFrame(streamParseFrameRef.current);
+                            streamParseFrameRef.current = 0;
+                        }
+                        streamAccumRef.current = "";
+                        setStreamPreview(null);
+                        if (text.trim()) {
+                            const reasoningText = pendingReasoning;
+                            pendingReasoning = undefined;
+                            lastSendResult = await splitAndSaveAIMessages(text, { ...options, ...generationGuard, reasoningText, instantReveal: isSessionStreamingEnabled(session, true) });
+                        }
+                    },
+                    onToolNotice: (notice) => {
+                        if (!isCurrentGeneration()) return;
+                        persistToolNotice(notice);
+                    },
+                    onToolResult: (content, options) => {
+                        if (!isCurrentGeneration()) return;
+                        // Simpan ke riwayat untuk konteks LLM mendatang, disembunyikan dari UI
+                        persistHiddenToolResult(content, options?.toolExecutionId);
+                    },
+                    onToolAssistantTurn: (content, options) => {
+                        if (!isCurrentGeneration()) return;
+                        persistHiddenAssistantToolCall(content, options);
+                    },
+                    onNativeToolAssistantTurn: async ({ content, rawContent, reasoning, openRouterReasoningDetails, toolCalls }) => {
+                        if (!isCurrentGeneration()) return;
+                        // Menerbitkan giliran yang terlihat (teks + stiker / gambar / amplop merah / dll.) melalui pemisah yang sama dengan balasan normal, agar media kaya tidak terbuang dan teks yang dipisahkan baris kosong menjadi gelembung terpisah. Metadata tool-call bawaan kemudian menempel pada pesan pembawa kosong terpisah — mencerminkan jalur obrolan grup di atas.
+                        if (content.trim()) {
+                            await splitAndSaveAIMessages(content, { ...generationGuard, reasoningText: reasoning, instantReveal: isSessionStreamingEnabled(session, true) });
+                        }
+                        if (!isCurrentGeneration()) return;
+                        const carrier = pushChatMessage({
+                            sessionId: session.id,
+                            role: "assistant",
+                            content: "",
+                            rawResponseText: rawContent,
+                            nativeToolCalls: toolCalls,
+                            nativeToolReasoning: reasoning,
+                            nativeToolOpenRouterReasoningDetails: openRouterReasoningDetails,
+                        });
+                        setMessages(prev => [...prev, carrier]);
+                        trackNativeToolCalls(session.id, generationRunId, toolCalls.map(call => ({ id: call.id, name: call.name })));
+                    },
+                    onNativeToolResult: ({ toolCallId, name, content, toolExecutionId }) => {
+                        if (!isCurrentGeneration()) return;
+                        const msg = pushChatMessage({
+                            sessionId: session.id,
+                            role: "tool",
+                            content,
+                            mediaType: "tool_result",
+                            toolExecutionId,
+                            nativeToolResult: { toolCallId, name, content },
+                        });
+                        setMessages(prev => [...prev, msg]);
+                        resolveNativeToolCall(session.id, generationRunId, toolCallId);
+                    },
+                    onToolExecution: (results, _historyContent, options) => {
+                        if (!isCurrentGeneration()) return;
+                        handleToolExecution(results, generationGuard, options?.toolExecutionId);
+                    },
+                });
+                if (!isCurrentGeneration()) return;
+
+                if (lastSendResult) {
+                    scheduleFollowUp(session.id, 0, lastSendResult.stateValues);
+                    const isHidden = !mountedRef.current || !isChatRoomElementVisible(wrapperRef.current);
+                    if (isHidden && lastSendResult.triggerCall) {
+                        window.dispatchEvent(new CustomEvent("ai-call-trigger", {
+                            detail: { sessionId: session.id, type: lastSendResult.triggerCall },
+                        }));
+                    } else {
+                        handleCallTrigger(lastSendResult.triggerCall);
+                    }
+                    shouldRunDeclineReply = Boolean(lastSendResult.hasDecline);
+                }
+            }
+        } catch (error: any) {
+            if (!isCurrentGeneration() || isAbortLikeError(error)) return;
+            const errorMsg = pushChatMessage({
+                sessionId: session.id,
+                role: "system",
+                content: `⚠️ ${errorPrefix}: ${error?.message || String(error)}`
+            });
+            setMessages(prev => [...prev, errorMsg]);
+        } finally {
+            if (finishGenerationRun(session.id, generationRunId)) {
+                isGeneratingRef.current = false;
+                setIsGenerating(false);
+                clearGenerationLock(session.id);
+                if (!mountedRef.current) {
+                    window.dispatchEvent(new CustomEvent(CHAT_BG_COMPLETE, { detail: { sessionId: session.id } }));
+                }
+                // Jika pengguna mengirim lebih banyak pesan saat AI sedang membuat balasan, tampilkan tombol hasilkan lagi
+                const latestMsgs = loadChatMessages(session.id);
+                const last = latestMsgs[latestMsgs.length - 1];
+                if (last && last.role === "user") {
+                    setPendingGenerate(true);
+                }
+            } else if (!activeGenerationRuns.has(session.id)) {
+                // Putaran ini dibatalkan oleh pihak luar dan tidak ada putaran baru yang mengambil alih: tetap perlu direset, jika tidak tanda "sedang membuat" akan macet selamanya,
+                // dan permintaan balasan keterkaitan/tindak lanjut berikutnya akan tertelan secara diam-diam
+                isGeneratingRef.current = false;
+                setIsGenerating(false);
+                clearGenerationLock(session.id);
+            }
+        }
+        if (shouldRunDeclineReply) await triggerReply();
+    };
+
+    // Menutup keyboard (atau menutup panel emoji/tambah) lalu memicu balasan secara otomatis setelah diam selama N detik,
+    // setara dengan menekan tombol "Picu balasan" sekali untuk pengguna. Penilaian sepenuhnya berada di dalam hook; saat konfigurasi dimatikan perilaku sama seperti mode manual.
+    useKeyboardDismissAutoSend(wrapperRef, {
+        active: !offlineMode && !isMultiSelectMode,
+        pending: pendingGenerate,
+        generating: isGenerating,
+        panelOpen: showEmojiPanel || showStickerPanel || showPlusMenu,
+        sessionId: session.id,
+        onTrigger: () => { void triggerAIResponse(); },
+    });
+
+    useEffect(() => {
+        const handleCustomAppReplyRequest = (event: Event) => {
+            const detail = (event as CustomEvent<{
+                sessionId?: string;
+                characterId?: string;
+                handled?: boolean;
+                busy?: boolean;
+            }>).detail;
+            const requestSessionId = typeof detail?.sessionId === "string" ? detail.sessionId : "";
+            const requestCharacterId = typeof detail?.characterId === "string" ? detail.characterId : "";
+            const matches = requestSessionId
+                ? requestSessionId === session.id
+                : Boolean(requestCharacterId && !session.isGroup && requestCharacterId === session.contactId);
+            if (!matches) return;
+
+            if (detail) detail.handled = true;
+            syncMessagesFromStorage();
+            // Sedang benar-benar membuat: beri tahu pemanggil apa adanya (menghindari pencatatan sebagai "sudah menghasilkan respons"), setelah putaran ini selesai pendingGenerate akan menjadi cadangan
+            if (isGeneratingRef.current && activeGenerationRuns.has(session.id)) {
+                if (detail) detail.busy = true;
+                return;
+            }
+            void triggerAIResponse();
+        };
+
+        window.addEventListener(CHAT_REQUEST_REPLY_EVENT, handleCustomAppReplyRequest);
+        return () => window.removeEventListener(CHAT_REQUEST_REPLY_EVENT, handleCustomAppReplyRequest);
+    }, [session.contactId, session.id, session.isGroup, syncMessagesFromStorage, triggerAIResponse]);
+
+    // Pengguna tidak dapat berbicara di grup tontonan atau saat sedang dibisukan
+    const ensureGroupSpeakPermission = (): boolean => {
+        if (!session.isGroup) return true;
+        if (session.isSpectator) {
+            showChatToast("围观群不能发言，只能点生成");
+            return false;
+        }
+        const muteMs = getGroupMuteRemainingMs(session, GROUP_SELF_KEY);
+        if (muteMs > 0) {
+            showChatToast(`你已被禁言，剩余${formatMuteRemainingLabel(muteMs)}`);
+            return false;
+        }
+        return true;
+    };
+
+    const handleSendText = (text: string, options?: { autoReply?: boolean }): boolean => {
+        if (!ensureGroupSpeakPermission()) return false;
+        if (isGenerating) {
+            showChatToast("请先等待对方回复");
             return false;
         }
         const trimmed = text.trim();
         if (!trimmed) return false;
 
-        // If quoting a message, prepend quote reference
-        let finalContent = trimmed;
-        if (quotingMessage) {
-            const quoteSender = quotingMessage.role === "user"
-                ? (userIdentity?.name || "You")
-                : getSenderLabel(quotingMessage.senderId, quotingMessage.senderName);
-            finalContent = `[Quote ${quoteSender}: ${quotingMessage.content.slice(0, 60)}] ${trimmed}`;
-            setQuotingMessage(null);
-        }
+        // Membatalkan tindak lanjut yang tertunda untuk sesi ini
+        cancelFollowUp(session.id);
 
-        // If user entered a /status or similar command, check if there's an action tag
-        const actions = parseActionTags(finalContent);
-        const sid = currentSessionRef.current.id;
-        const targetSession = currentSessionRef.current;
-        const activeUser = resolveUserIdentity(character);
-        const msg: ChatMessage = {
-            id: `msg_${Date.now()}_${Math.random().toString(36).slice(2)}`,
-            sessionId: sid,
-            role: "user",
-            content: finalContent,
-            senderId: GROUP_SELF_KEY,
-            senderName: activeUser.name,
-            ...(theaterMode ? { theaterMode: true } : {}),
-            createdAt: new Date().toISOString(),
-            status: "sent",
-        };
-        const transformedMsg = runChatPluginTransform("message.beforeSend", msg, { sessionId: sid });
-        const finalMsg = transformedMsg && typeof transformedMsg === "object" && "content" in transformedMsg
-            ? { ...(transformedMsg as ChatMessage), id: msg.id, sessionId: sid, createdAt: msg.createdAt }
-            : msg;
+        // Jika mengutip pesan, kirim dengan tipe quote
+        const isQuoting = !!quotingMessage;
+        const quoteData = quotingMessage ? {
+            quoteMessageId: quotingMessage.id,
+            quotePreview: quotingMessage.content.slice(0, 50),
+            quoteRole: quotingMessage.role,
+        } : undefined;
+        setQuotingMessage(null);
 
-        pushChatMessage(sid, finalMsg);
-        const updatedMsgs = loadChatMessages(sid);
-        setMessages(updatedMsgs);
-        setPendingGenerate(true);
-        userScrolledUpRef.current = false;
-        updateSessionLastMsg(sid, finalMsg.content);
-        emitChatPluginEvent("message.afterSend", { sessionId: sid, message: finalMsg });
+        const commitSendText = (currentText: string) => {
+            // Lempar dadu: saat seluruh pesan berupa ikon dadu, kirim gelembung dadu (isi hanya ikon),
+            // angka diumumkan oleh narasi sistem — menghindari hasil menempel pada pesan user dan formatnya ditiru oleh karakter
+            const diceOnly = !isQuoting && isDiceOnlyMessage(currentText);
+            const diceFace = diceOnly ? rollChatDiceFace() : 0;
 
-        if (actions.poke) {
-            const pokeMsg: ChatMessage = {
-                id: `msg_${Date.now() + 1}_${Math.random().toString(36).slice(2)}`,
-                sessionId: sid,
-                role: "system",
-                content: `${activeUser.name} poked ${character?.name || targetSession.name}`,
-                mediaType: "poke",
-                createdAt: new Date(Date.now() + 1).toISOString(),
-                status: "sent",
-            };
-            pushChatMessage(sid, pokeMsg);
-            setMessages(loadChatMessages(sid));
-        }
-
-        if (options?.autoReply && !isCurrentSessionGenerating()) {
-            void runManagedGeneration(sid, targetSession, { history: loadChatMessages(sid) });
-        } else {
-            scheduleAutoReplyIfAllowed(sid, targetSession, loadChatMessages(sid));
-        }
-        return true;
-    };
-
-    const handleTriggerAIResponse = () => {
-        if (isCurrentSessionGenerating()) return;
-        const sid = currentSessionRef.current.id;
-        const targetSession = currentSessionRef.current;
-        const currentMsgs = loadChatMessages(sid);
-        void runManagedGeneration(sid, targetSession, { history: currentMsgs });
-    };
-
-    const handleSendSticker = (name: string, url?: string) => {
-        if (isSpectator || selfMuteUntilMs > 0) return;
-        const sid = currentSessionRef.current.id;
-        const targetSession = currentSessionRef.current;
-        const activeUser = resolveUserIdentity(character);
-        const msg: ChatMessage = {
-            id: `msg_${Date.now()}_${Math.random().toString(36).slice(2)}`,
-            sessionId: sid,
-            role: "user",
-            content: name,
-            senderId: GROUP_SELF_KEY,
-            senderName: activeUser.name,
-            mediaType: "sticker",
-            mediaData: { stickerName: name, stickerUrl: url },
-            ...(theaterMode ? { theaterMode: true } : {}),
-            createdAt: new Date().toISOString(),
-            status: "sent",
-        };
-        pushChatMessage(sid, msg);
-        const updated = loadChatMessages(sid);
-        setMessages(updated);
-        setPendingGenerate(true);
-        userScrolledUpRef.current = false;
-        updateSessionLastMsg(sid, `[Sticker: ${name}]`);
-        scheduleAutoReplyIfAllowed(sid, targetSession, updated);
-    };
-
-    // Offline mode helpers
-    const formatOfflineTurnXml = useCallback((turn: ChatOfflineTurn, charName: string, userName: string): string => {
-        return formatOfflineTurnXmlShared(turn, charName, userName);
-    }, []);
-
-    const buildOfflinePromptHistory = useCallback((
-        turns: ChatOfflineTurn[],
-        targetSession: ChatSession,
-        charName: string,
-        userName: string,
-    ): ChatMessage[] => {
-        return buildOfflinePromptHistoryShared(turns, targetSession, charName, userName);
-    }, []);
-
-    const triggerOfflineGeneration = async (draftUserText: string, baseTurnsOverride?: ChatOfflineTurn[]) => {
-        const sid = currentSessionRef.current.id;
-        const targetSession = currentSessionRef.current;
-        if (activeOfflineGenerationRuns.has(sid)) return;
-        const run = createOfflineGenerationRun(sid);
-        const runId = run.runId;
-        const isActive = () => isOfflineGenerationRunActive(sid, runId);
-        const guard: GenerationRunGuard = { signal: run.controller.signal, isActive };
-
-        const trimmed = draftUserText.trim();
-        const chars = loadCharacters();
-        const currentChar = chars.find(c => c.id === targetSession.contactId) || character;
-        const activeUser = resolveUserIdentity(currentChar);
-        const charName = currentChar?.name || targetSession.name;
-        const userName = activeUser.name || "You";
-
-        let workingTurns = baseTurnsOverride ? [...baseTurnsOverride] : [...loadChatOfflineTurns(sid)];
-        let appendedUserTurn: ChatOfflineTurn | null = null;
-        if (trimmed) {
-            const nowIso = new Date().toISOString();
-            appendedUserTurn = {
-                id: `off_u_${Date.now()}_${Math.random().toString(36).slice(2)}`,
+            const newMsg = pushChatMessage({
+                sessionId: session.id,
                 role: "user",
-                content: trimmed,
-                createdAt: nowIso,
-            };
-            workingTurns = [...workingTurns, appendedUserTurn];
-            saveChatOfflineTurns(sid, workingTurns);
-            if (currentSessionRef.current.id === sid) {
-                setOfflineTurns(workingTurns);
-                setPendingOfflineUserText("");
-                offlineTextInputRef.current?.clear();
-                userScrolledUpRef.current = false;
-            }
-            updateSessionLastMsg(sid, trimmed);
-        }
-
-        if (currentSessionRef.current.id === sid) {
-            setIsOfflineGenerating(true);
-            setOfflineStreamPreview(null);
-        }
-        offlineStreamAccumRef.current = "";
-
-        const binding = resolveBinding(targetSession.bindingId);
-        const presets = loadPresets();
-        const activePreset = presets.find(p => p.id === binding.presetId) || presets[0];
-        const canStreamOffline = isSessionStreamingEnabled(targetSession, activePreset);
-
-        const flushOfflineStreamPreview = () => {
-            if (!isActive() || !chatRoomActiveRef.current || currentSessionRef.current.id !== sid) return;
-            const raw = offlineStreamAccumRef.current;
-            if (!raw.trim()) {
-                setOfflineStreamPreview(null);
-                return;
-            }
-            const parsed = parseOfflineResponse(raw, charName);
-            const cleaned = cleanStreamText(parsed.content || "");
-            const summary = stripXmlTagBlocks(cleaned).trim() || "Writing offline scene...";
-            setOfflineStreamPreview({ content: cleaned, summary });
-        };
-
-        const scheduleOfflineStreamFlush = () => {
-            if (offlineStreamFrameRef.current) return;
-            offlineStreamFrameRef.current = requestAnimationFrame(() => {
-                offlineStreamFrameRef.current = 0;
-                flushOfflineStreamPreview();
+                content: currentText,
+                mediaType: diceOnly ? "dice" : isQuoting ? "quote" : undefined,
+                mediaData: diceOnly ? { diceFace } : isQuoting ? quoteData : undefined,
             });
-        };
 
-        const onOfflineStreamDelta = canStreamOffline
-            ? (_delta: string, accumulated: string) => {
-                if (!isActive()) return;
-                offlineStreamAccumRef.current = accumulated;
-                scheduleOfflineStreamFlush();
-            }
-            : undefined;
-
-        const cancelOfflineStreamFlush = () => {
-            if (offlineStreamFrameRef.current) {
-                cancelAnimationFrame(offlineStreamFrameRef.current);
-                offlineStreamFrameRef.current = 0;
-            }
-            offlineStreamAccumRef.current = "";
-        };
-
-        try {
-            const promptHistory = buildOfflinePromptHistory(workingTurns, targetSession, charName, userName);
-            const rawReply = targetSession.type === "group"
-                ? await generateGroupOfflineChatCompletion(
-                    targetSession,
-                    (targetSession.memberIds || []).map(id => chars.find(c => c.id === id)).filter((c): c is Character => Boolean(c)),
-                    promptHistory,
-                    {
-                        signal: guard.signal,
-                        isActive,
-                        onStreamDelta: onOfflineStreamDelta,
-                        onNativeToolCallsTracked: calls => trackNativeToolCalls(sid, runId, calls),
-                        onNativeToolCallResolved: id => resolveNativeToolCall(sid, runId, id),
-                    },
-                )
-                : await generateOfflineChatCompletion(targetSession, currentChar, promptHistory, {
-                    signal: guard.signal,
-                    isActive,
-                    onStreamDelta: onOfflineStreamDelta,
-                    onNativeToolCallsTracked: calls => trackNativeToolCalls(sid, runId, calls),
-                    onNativeToolCallResolved: id => resolveNativeToolCall(sid, runId, id),
+            setMessages(prev => [...prev, newMsg]);
+            if (diceOnly) {
+                const diceAside = pushChatMessage({
+                    sessionId: session.id,
+                    role: "system",
+                    content: formatChatDiceResultMessage(diceFace),
                 });
-            throwIfGenerationStopped(guard);
-            cancelOfflineStreamFlush();
-            if (currentSessionRef.current.id === sid) setOfflineStreamPreview(null);
-            if (!rawReply) return;
+                setMessages(prev => [...prev, diceAside]);
+            }
+            setPendingGenerate(true);
+            // Mengirim lewat tombol balasan: memicu balasan model segera setelah pesan tersimpan ke database (tidak peduli apakah plugin mengubah secara asinkron atau tidak,
+            // selalu dipicu setelah pesan benar-benar tertulis agar balasan tidak didasarkan pada konteks lama)
+            if (options?.autoReply) void triggerAIResponse();
+        };
 
-            const parsed = parseOfflineResponse(rawReply, charName);
-            const assistantTurn: ChatOfflineTurn = {
-                id: `off_a_${Date.now()}_${Math.random().toString(36).slice(2)}`,
-                role: "assistant",
-                content: parsed.content,
-                summary: parsed.summary || undefined,
-                reasoningText: parsed.reasoningText || undefined,
-                createdAt: new Date().toISOString(),
-            };
-            const finalTurns = [...loadChatOfflineTurns(sid), assistantTurn];
-            saveChatOfflineTurns(sid, finalTurns);
-            if (currentSessionRef.current.id === sid) {
-                setOfflineTurns(finalTurns);
-                userScrolledUpRef.current = false;
-            }
-            const previewText = parsed.summary || stripXmlTagBlocks(parsed.content).trim() || "Offline scene updated";
-            updateSessionLastMsg(sid, previewText);
-        } catch (err) {
-            if (isAbortLikeError(err)) {
-                if (appendedUserTurn) {
-                    const reverted = loadChatOfflineTurns(sid).filter(t => t.id !== appendedUserTurn!.id);
-                    saveChatOfflineTurns(sid, reverted);
-                    if (currentSessionRef.current.id === sid) {
-                        setOfflineTurns(reverted);
-                        offlineTextInputRef.current?.restoreIfEmpty(trimmed);
-                    }
-                }
-                return;
-            }
-            const errMsg = err instanceof ChatEngineError
-                ? err.message
-                : err instanceof Error
-                    ? err.message
-                    : "Offline generation failed";
-            if (appendedUserTurn) {
-                const reverted = loadChatOfflineTurns(sid).filter(t => t.id !== appendedUserTurn!.id);
-                saveChatOfflineTurns(sid, reverted);
-                if (currentSessionRef.current.id === sid) {
-                    setOfflineTurns(reverted);
-                    setPendingOfflineUserText(trimmed);
-                    offlineTextInputRef.current?.restoreIfEmpty(trimmed);
-                }
-            }
-            if (chatRoomActiveRef.current && currentSessionRef.current.id === sid) {
-                showChatToast(errMsg);
-            }
-        } finally {
-            cancelOfflineStreamFlush();
-            if (currentSessionRef.current.id === sid) setOfflineStreamPreview(null);
-            if (finishOfflineGenerationRun(sid, runId)) {
-                if (currentSessionRef.current.id === sid) setIsOfflineGenerating(false);
-            }
+        // Titik kait plugin obrolan user.beforeSend: saat tidak ada plugin berjalan di jalur sinkron asli,
+        // saat ada plugin kotak input dikosongkan dulu, pengubahan/pembatalan diselesaikan di kelanjutan asinkron
+        if (getChatPluginHookBus().hasHandlers("user.beforeSend")) {
+            void runChatPluginTransform("user.beforeSend", {
+                text: trimmed,
+                sessionId: session.id,
+                isGroup: !!session.isGroup,
+                cancelled: false,
+            }).then(payload => {
+                if (payload.cancelled) return;
+                const finalText = typeof payload.text === "string" ? payload.text.trim() : trimmed;
+                if (finalText) commitSendText(finalText);
+            });
+        } else {
+            commitSendText(trimmed);
         }
-    };
-
-    const handleSendOfflineText = (text: string): boolean => {
-        const trimmed = text.trim();
-        if (!trimmed && !isSpectator) return false;
-        if (isOfflineGenerating) return false;
-        void triggerOfflineGeneration(trimmed);
         return true;
     };
 
-    const handleStopOfflineGeneration = useCallback(() => {
-        const sid = currentSessionRef.current.id;
-        cancelOfflineGenerationRun(sid);
-        if (offlineStreamFrameRef.current) {
-            cancelAnimationFrame(offlineStreamFrameRef.current);
-            offlineStreamFrameRef.current = 0;
-        }
-        offlineStreamAccumRef.current = "";
-        setOfflineStreamPreview(null);
-        setIsOfflineGenerating(false);
-    }, []);
+    // Konstruksi XML offline berbagi dengan penampil prompt di lib/offline-prompt-builder (komunitas #108),
+    // untuk memastikan "pratinjau = prompt yang benar-benar dikirim"; di sini hanya membungkus referensi yang stabil.
+    // Bilah status kustom: saat custom aktif pesan baru diberi cap, area fold beralih menggunakan kode render pengguna; pesan lama dirender secara bawaan
+    const statusRegionCfg = getStatusRegionConfig(session.id);
+    const customStatusActive = isCustomStatusRegionActive(statusRegionCfg);
 
-    const handleOfflineRegenerate = useCallback(async (turn: ChatOfflineTurn) => {
-        if (isOfflineGenerating) return;
-        const sid = currentSessionRef.current.id;
-        const currentTurns = loadChatOfflineTurns(sid);
-        const idx = currentTurns.findIndex(t => t.id === turn.id);
-        if (idx === -1) return;
-        const targetTurn = currentTurns[idx];
-        const baseTurns = targetTurn.role === "assistant"
-            ? currentTurns.slice(0, idx)
-            : currentTurns.slice(0, idx + 1);
-        const draftToSend = targetTurn.role === "user"
-            ? targetTurn.content
-            : (idx > 0 && currentTurns[idx - 1].role === "user" ? currentTurns[idx - 1].content : "");
-        const trimmedTurns = targetTurn.role === "user" ? currentTurns.slice(0, idx) : baseTurns;
-        saveChatOfflineTurns(sid, trimmedTurns);
-        setOfflineTurns(trimmedTurns);
-        setActiveOfflineTarget(null);
-        await triggerOfflineGeneration(draftToSend, trimmedTurns);
-    }, [isOfflineGenerating]);
+    const formatOfflineTurnXml = useCallback((turn: ChatOfflineTurn): string => formatOfflineTurnXmlShared(turn), []);
 
-    const handleOfflineDeleteTurn = useCallback((turn: ChatOfflineTurn) => {
-        if (isOfflineGenerating) return;
-        const sid = currentSessionRef.current.id;
-        const updated = deleteChatOfflineTurn(sid, turn.id);
-        setOfflineTurns(updated);
-        setActiveOfflineTarget(null);
-    }, [isOfflineGenerating]);
+    const buildOfflinePromptHistory = (turns: ChatOfflineTurn[], pendingUserContent: string): ChatMessage[] =>
+        buildOfflinePromptHistoryShared(session, turns, pendingUserContent);
+    const getOfflineCopyText = (turn: ChatOfflineTurn, role: OfflineActionTarget["role"]): string => {
+        if (role === "user") return turn.userContent;
+        return formatOfflineTurnXml(turn);
+    };
 
-    const handleOfflineDeleteFromTurn = useCallback((turn: ChatOfflineTurn) => {
-        if (isOfflineGenerating) return;
-        const sid = currentSessionRef.current.id;
-        const updated = deleteChatOfflineTurnsFrom(sid, turn.id);
-        setOfflineTurns(updated);
-        setActiveOfflineTarget(null);
-    }, [isOfflineGenerating]);
-
-    const handleSaveOfflineEdit = useCallback(() => {
-        if (!editingOfflineTarget) return;
-        const sid = currentSessionRef.current.id;
-        const targetTurn = offlineTurns.find(t => t.id === editingOfflineTarget.turnId);
-        const activeRegexes = loadRegexes().filter(r => r.enabled);
-        const nextRaw = applyEditRegex(editingOfflineContent, activeRegexes);
-        const nextContent = targetTurn?.role === "assistant"
-            ? parseOfflineResponse(nextRaw, character?.name || currentSessionRef.current.name).content
-            : nextRaw;
-        const updated = updateChatOfflineTurn(sid, editingOfflineTarget.turnId, nextContent);
-        setOfflineTurns(updated);
-        setEditingOfflineTarget(null);
-        setEditingOfflineContent("");
-    }, [editingOfflineTarget, editingOfflineContent, offlineTurns, character?.name]);
-
-    // Auto-scroll to bottom when new messages arrive, unless user scrolled up
-    const scrollToBottomRef = useRef(scrollToBottom);
-    scrollToBottomRef.current = scrollToBottom;
-
-    // Track scroll position to detect manual scroll-up vs loading older messages
-    const handleScroll = useCallback(() => {
-        const el = scrollContainerRef.current;
-        if (!el) return;
-        const currentTop = el.scrollTop;
-        const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
-        // User scrolled up manually
-        if (currentTop < lastScrollTopRef.current - 4 && distanceFromBottom > 80) {
-            userScrolledUpRef.current = true;
-        }
-        // User scrolled back near bottom
-        if (distanceFromBottom <= 40) {
-            userScrolledUpRef.current = false;
-        }
-        lastScrollTopRef.current = currentTop;
-
-        // Load more older messages when scrolled near top
-        if (offlineMode) {
-            if (currentTop < 120 && offlineVisibleCount < offlineTurns.length && !isLoadingMoreOfflineRef.current) {
-                isLoadingMoreOfflineRef.current = true;
-                pendingScrollAnchorRef.current = captureScrollAnchor();
-                setOfflineVisibleCount(prev => Math.min(prev + OFFLINE_LOAD_MORE_COUNT, offlineTurns.length));
-                requestAnimationFrame(() => {
-                    isLoadingMoreOfflineRef.current = false;
-                });
-            }
-            return;
-        }
-
-        if (currentTop < 120 && visibleCount < messages.length && !isLoadingMoreRef.current) {
-            isLoadingMoreRef.current = true;
-            pendingScrollAnchorRef.current = captureScrollAnchor();
-            setVisibleCount(prev => Math.min(prev + CHAT_LOAD_MORE_MESSAGE_COUNT, messages.length));
-            requestAnimationFrame(() => {
-                isLoadingMoreRef.current = false;
-            });
-        }
-    }, [offlineMode, offlineVisibleCount, offlineTurns.length, visibleCount, messages.length, captureScrollAnchor]);
-
-    // Visible slice of messages (from the tail) so initial render is fast for long histories
-    const allDisplayMessages = useMemo<RenderChatMessage[]>(() => {
-        const combined = [...messages, ...transientMessages].sort(compareChatMessages);
-        const activeRegexes = loadRegexes().filter(r => r.enabled);
-        void regexRevision;
-        return combined.map(msg => {
-            const resolved = resolveDisplayContent(msg, activeRegexes);
-            if (!resolved.projected && resolved.text === msg.content && resolved.mediaType === msg.mediaType && resolved.mediaData === msg.mediaData) {
-                return msg;
-            }
-            return {
-                ...msg,
-                content: resolved.text,
-                mediaType: resolved.mediaType,
-                mediaData: resolved.mediaData,
-                displayProjected: resolved.projected,
-                displaySourceId: msg.id,
-            };
-        });
-    }, [messages, transientMessages, resolveDisplayContent, regexRevision]);
-
-    const visibleMessages = useMemo(() => {
-        if (allDisplayMessages.length <= visibleCount) return allDisplayMessages;
-        return allDisplayMessages.slice(allDisplayMessages.length - visibleCount);
-    }, [allDisplayMessages, visibleCount]);
-
-    const hasMoreOlderMessages = !offlineMode && visibleCount < allDisplayMessages.length;
+    const getOfflineDisplayText = useCallback((turn: ChatOfflineTurn) => {
+        const rawSource = formatOfflineTurnXml(turn);
+        const rawDisplay = renderDisplayText(rawSource, 2, true);
+        const parsed = rawDisplay !== rawSource
+            ? parseOfflineResponse(rawDisplay, turn.summaryTag || "summary")
+            : null;
+        const hasParsedDisplay = Boolean(parsed?.content.trim() || parsed?.summary.trim());
+        return {
+            userContent: renderDisplayText(turn.userContent, 1, true),
+            assistantContent: hasParsedDisplay
+                ? (parsed!.content.trim() || renderDisplayText(turn.assistantContent, 2, true))
+                : renderDisplayText(turn.assistantContent, 2, true),
+            summary: hasParsedDisplay
+                ? (parsed!.summary.trim() || renderDisplayText(turn.summary, 2, true))
+                : renderDisplayText(turn.summary, 2, true),
+        };
+    }, [formatOfflineTurnXml, renderDisplayText]);
 
     const visibleOfflineTurns = useMemo(() => {
-        if (offlineTurns.length <= offlineVisibleCount) return offlineTurns;
-        return offlineTurns.slice(offlineTurns.length - offlineVisibleCount);
+        return offlineTurns.slice(-offlineVisibleCount);
     }, [offlineTurns, offlineVisibleCount]);
 
-    const hasMoreOlderOfflineTurns = offlineMode && offlineVisibleCount < offlineTurns.length;
+    const hasMoreOfflineTurns = visibleOfflineTurns.length < offlineTurns.length;
 
-    const latestStateValues = useMemo<Record<string, StateValue> | null>(() => {
-        const sid = currentSession.id;
-        const primaryState = getLatestStateValues(sid);
-        if (primaryState && Object.keys(primaryState).length > 0) {
-            return primaryState;
+    const offlineDisplayByTurnId = useMemo(() => {
+        const map = new Map<string, ReturnType<typeof getOfflineDisplayText>>();
+        for (const turn of visibleOfflineTurns) {
+            map.set(turn.id, getOfflineDisplayText(turn));
         }
-        if (currentSession.contactId) {
-            const charState = getLatestCharacterStateValues(currentSession.contactId);
-            if (charState && Object.keys(charState).length > 0) {
-                return charState;
-            }
-        }
-        return primaryState;
-    }, [currentSession.id, currentSession.contactId, messages, isGenerating]);
+        return map;
+    }, [getOfflineDisplayText, visibleOfflineTurns]);
 
-    const statusRegionConfig = useMemo(
-        () => getStatusRegionConfig(character, currentSession),
-        [character, currentSession],
-    );
-    const customStatusActive = useMemo(
-        () => isCustomStatusRegionActive(statusRegionConfig, latestStateValues),
-        [statusRegionConfig, latestStateValues],
-    );
-    const statusRegionVars = useMemo(() => {
-        const rawVars = (statusRegionConfig as { cssVars?: Record<string, string> } | null)?.cssVars;
-        if (!rawVars || typeof rawVars !== "object") return undefined;
-        const style: Record<string, string> = {};
-        for (const [key, val] of Object.entries(rawVars)) {
-            if (typeof val === "string" && val.trim()) {
-                style[key.startsWith("--") ? key : `--${key}`] = val.trim();
-            }
-        }
-        return Object.keys(style).length > 0 ? style : undefined;
-    }, [statusRegionConfig]);
-
-    // Trigger screen effects when new messages arrive
-    useEffect(() => {
-        const settings = loadChatAppSettings();
-        if (settings.screenEffectsEnabled === false) return;
-        const activeUser = resolveUserIdentity(character);
-        const candidates = offlineMode
-            ? visibleOfflineTurns.map(turn => ({
-                key: `off:${turn.id}`,
-                role: turn.role,
-                text: `${turn.content}\n${turn.summary || ""}`,
-            }))
-            : visibleMessages.map(msg => ({
-                key: `msg:${msg.id}`,
-                role: msg.role,
-                text: msg.content,
-            }));
-        if (candidates.length === 0) return;
-
-        // Seed already-present messages on initial mount without replaying old history
-        if (playedScreenEffectKeysRef.current.size === 0) {
-            for (const c of candidates) playedScreenEffectKeysRef.current.add(c.key);
-            return;
-        }
-
-        const now = Date.now();
-        for (const item of candidates) {
-            if (playedScreenEffectKeysRef.current.has(item.key)) continue;
-            playedScreenEffectKeysRef.current.add(item.key);
-            if (now - lastScreenEffectAtRef.current < 450) continue;
-            const roleLabel = item.role === "user"
-                ? activeUser.name
-                : item.role === "assistant"
-                    ? (character?.name || currentSession.name)
-                    : "system";
-            const matched = matchChatScreenEffectRule(item.text, {
-                role: roleLabel,
-                sessionId: currentSession.id,
-                characterId: character?.id,
-            });
-            if (matched) {
-                lastScreenEffectAtRef.current = now;
-                setActiveScreenEffect({
-                    id: `${item.key}_${now}`,
-                    rule: matched,
-                });
-                break;
-            }
-        }
-    }, [visibleMessages, visibleOfflineTurns, offlineMode, character, currentSession.id, currentSession.name]);
-
-    const jumpToMessageInChat = useCallback((messageId: string, fallbackMessageId?: string): boolean => {
-        const targetIndex = allDisplayMessages.findIndex(m => m.id === messageId);
-        const resolvedIndex = targetIndex !== -1
-            ? targetIndex
-            : fallbackMessageId
-                ? allDisplayMessages.findIndex(m => m.id === fallbackMessageId)
-                : -1;
-        if (resolvedIndex === -1) return false;
-        const resolvedMsg = allDisplayMessages[resolvedIndex];
-        if (offlineMode) {
-            applyOfflineMode(false);
-        }
-        const neededCount = Math.max(visibleCount, allDisplayMessages.length - resolvedIndex + 6);
-        if (neededCount > visibleCount) {
-            pendingMessageJumpRef.current = {
-                messageId: resolvedMsg.id,
-                fallbackMessageId: resolvedMsg.id === messageId ? fallbackMessageId : undefined,
+    const loadMoreOfflineTurns = useCallback(() => {
+        if (!hasMoreOfflineTurns) return;
+        const el = scrollRef.current;
+        if (el) {
+            offlineLoadMoreRestoreRef.current = {
+                scrollHeight: el.scrollHeight,
+                scrollTop: el.scrollTop,
             };
-            setVisibleCount(Math.min(allDisplayMessages.length, neededCount));
-            return true;
         }
-        requestAnimationFrame(() => {
-            if (!scrollToMessageById(resolvedMsg.id) && fallbackMessageId && fallbackMessageId !== resolvedMsg.id) {
-                scrollToMessageById(fallbackMessageId);
-            }
-        });
-        return true;
-    }, [allDisplayMessages, offlineMode, applyOfflineMode, visibleCount, scrollToMessageById]);
+        setOfflineVisibleCount(count => Math.min(count + OFFLINE_LOAD_MORE_COUNT, offlineTurns.length));
+    }, [hasMoreOfflineTurns, offlineTurns.length]);
 
     useLayoutEffect(() => {
-        const anchor = pendingScrollAnchorRef.current;
-        const container = scrollContainerRef.current;
-        if (!anchor || !container) return;
-        pendingScrollAnchorRef.current = null;
-        const escapedId = typeof CSS !== "undefined" && typeof CSS.escape === "function"
-            ? CSS.escape(anchor.messageId)
-            : anchor.messageId.replace(/["\\]/g, "\\$&");
-        const target = container.querySelector<HTMLElement>(`[data-chat-msg-id="${escapedId}"]`);
-        if (!target) return;
-        const currentDelta = target.getBoundingClientRect().top - container.getBoundingClientRect().top;
-        container.scrollTop += currentDelta - anchor.offsetDelta;
-        lastScrollTopRef.current = container.scrollTop;
-    }, [visibleCount, offlineVisibleCount]);
+        const restore = offlineLoadMoreRestoreRef.current;
+        const el = scrollRef.current;
+        if (!restore || !el) return;
+        el.scrollTop = restore.scrollTop + (el.scrollHeight - restore.scrollHeight);
+        offlineLoadMoreRestoreRef.current = null;
+    }, [visibleOfflineTurns.length]);
 
-    useLayoutEffect(() => {
-        const jump = pendingMessageJumpRef.current;
-        if (!jump) return;
-        if (scrollToMessageById(jump.messageId)) {
-            pendingMessageJumpRef.current = null;
+    const handleOfflinePointerDown = (e: React.PointerEvent, target: OfflineActionTarget) => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        e.preventDefault();
+        const anchor = { x: e.clientX, y: e.clientY };
+        startPosRef.current = anchor;
+        longPressTriggeredRef.current = false;
+        if (longPressTimerRef.current) clearTimeout(longPressTimerRef.current);
+        longPressTimerRef.current = setTimeout(() => {
+            longPressTriggeredRef.current = true;
+            openOfflineContextMenu(target, anchor);
+            longPressTimerRef.current = null;
+        }, 500);
+    };
+
+    const handleOfflineEditStart = (turn: ChatOfflineTurn, role: OfflineActionTarget["role"]) => {
+        setActiveOfflineTarget(null);
+        setEditingOfflineTarget({ turnId: turn.id, role });
+        setEditingOfflineContent(role === "user" ? turn.userContent : formatOfflineTurnXml(turn));
+    };
+
+    const toggleOfflineMode = () => {
+        if (!offlineMode && isGenerating) {
+            showChatToast("请先等待对方回复");
             return;
         }
-        if (jump.fallbackMessageId && scrollToMessageById(jump.fallbackMessageId)) {
-            pendingMessageJumpRef.current = null;
-        }
-    }, [visibleMessages, scrollToMessageById]);
-
-    useEffect(() => {
-        if (offlineMode) {
-            const prevLen = prevOfflineLenRef.current;
-            const nextLen = offlineTurns.length;
-            prevOfflineLenRef.current = nextLen;
-            if (isLoadingMoreOfflineRef.current) return;
-            if (nextLen > prevLen && !userScrolledUpRef.current) {
-                scrollToBottomRef.current(false);
-            }
+        if (offlineMode && isOfflineGenerating) {
+            showChatToast("线下回复生成中");
             return;
         }
-        const prevLen = prevMessagesLenRef.current;
-        const nextLen = messages.length;
-        prevMessagesLenRef.current = nextLen;
-        if (isLoadingMoreRef.current) return;
-        if (nextLen > prevLen && !userScrolledUpRef.current) {
-            scrollToBottomRef.current(false);
-        }
-    }, [messages.length, offlineTurns.length, offlineMode]);
-
-    // Auto-scroll when streaming preview updates if user hasn't scrolled up
-    useEffect(() => {
-        if ((streamPreview || offlineStreamPreview) && !userScrolledUpRef.current) {
-            scrollToBottomRef.current(true);
-        }
-    }, [streamPreview, offlineStreamPreview]);
-
-    const showPanel = showEmojiPanel || showStickerPanel || showPlusMenu;
-    useChatBottomReserve(pageRootRef, showPanel);
-    useKeyboardDismissAutoSend({
-        containerRef: pageRootRef,
-        enabled: !showPanel && !showSettings && !richModal && !editingMsg && !editingOfflineTarget,
-        onDismiss: () => {
-            if (offlineMode) {
-                if (isOfflineGenerating || isSpectator) return;
-                const draft = offlineTextInputRef.current ? "" : "";
-                void draft;
-                const ta = pageRootRef.current?.querySelector<HTMLTextAreaElement>(".chat-input-textarea");
-                const val = ta?.value.trim() || "";
-                if (val && handleSendOfflineText(val)) {
-                    offlineTextInputRef.current?.clear();
-                }
-                return;
-            }
-            if (isSpectator || selfMuteUntilMs > 0 || isGenerating) return;
-            const ta = pageRootRef.current?.querySelector<HTMLTextAreaElement>(".chat-input-textarea");
-            const val = ta?.value.trim() || "";
-            if (val && handleSendText(val)) {
-                chatTextInputRef.current?.clear();
-            }
-        },
-    });
-
-    // Listen for live custom CSS updates from settings panel
-    useEffect(() => {
-        const handleCSSUpdate = (e: Event) => {
-            const detail = (e as CustomEvent<{ sessionId: string; css: string }>).detail;
-            if (detail?.sessionId === currentSessionRef.current.id) {
-                setLiveCSS(detail.css);
-            }
-        };
-        window.addEventListener("chat-css-updated", handleCSSUpdate);
-        return () => window.removeEventListener("chat-css-updated", handleCSSUpdate);
-    }, []);
-
-    // Listen for external message updates (e.g. accept red packet / transfer / background push)
-    useEffect(() => {
-        const handleMsgUpdate = (e: Event) => {
-            const detail = (e as CustomEvent<{ sessionId?: string }>).detail;
-            const sid = currentSessionRef.current.id;
-            if (!detail?.sessionId || detail.sessionId === sid) {
-                const latest = loadChatMessages(sid);
-                setMessages(latest);
-                const sessions = loadChatSessions();
-                const updatedSess = sessions.find(s => s.id === sid);
-                if (updatedSess) setCurrentSession(updatedSess);
-            }
-        };
-        window.addEventListener("chat-messages-updated", handleMsgUpdate);
-        return () => window.removeEventListener("chat-messages-updated", handleMsgUpdate);
-    }, []);
-
-    // Listen for live regex script changes so display transforms reflect immediately
-    useEffect(() => {
-        const handleRegexChange = () => setRegexRevision(r => r + 1);
-        window.addEventListener("regex-updated", handleRegexChange);
-        return () => window.removeEventListener("regex-updated", handleRegexChange);
-    }, []);
-
-    // Helper: close all input panels
-    const closeAllPanels = () => {
+        cancelFollowUp(session.id);
+        setShowPlusMenu(false);
         setShowEmojiPanel(false);
         setShowStickerPanel(false);
-        setShowPlusMenu(false);
-    };
-
-    const toggleEmojiPanel = () => {
-        if (isSpectator || selfMuteUntilMs > 0) return;
-        const next = !showEmojiPanel;
-        setShowEmojiPanel(next);
-        if (next) {
-            setShowStickerPanel(false);
-            setShowPlusMenu(false);
-        }
-    };
-
-    const toggleStickerPanel = () => {
-        if (isSpectator || selfMuteUntilMs > 0) return;
-        const next = !showStickerPanel;
-        setShowStickerPanel(next);
-        if (next) {
-            setShowEmojiPanel(false);
-            setShowPlusMenu(false);
-        }
-    };
-
-    const togglePlusMenu = () => {
-        if (isSpectator || selfMuteUntilMs > 0) return;
-        const next = !showPlusMenu;
-        setShowPlusMenu(next);
-        if (next) {
-            setShowEmojiPanel(false);
-            setShowStickerPanel(false);
-        }
-    };
-
-    // Helper: delete a single message
-    const executeDeleteSingleMessage = (msg: ChatMessage) => {
-        const sid = currentSessionRef.current.id;
-        if (isTransientMessage(msg)) {
-            removeTransientMessage(msg.id);
-        } else {
-            deleteChatMessage(sid, msg.id);
-            setMessages(loadChatMessages(sid));
-        }
-        setActiveMsg(null);
-        setContextMenuAnchor(null);
-    };
-
-    const handleDeleteMessage = (msg: ChatMessage) => {
-        if (isTransientMessage(msg)) {
-            executeDeleteSingleMessage(msg);
-            return;
-        }
-        const cloudCount = getWeixinCloudDeleteTargetCount([msg]);
-        if (cloudCount > 0) {
-            setActiveMsg(null);
-            setContextMenuAnchor(null);
-            setCloudDeletePending({ count: cloudCount });
-            return;
-        }
-        executeDeleteSingleMessage(msg);
-    };
-
-    // Helper: delete this message and all subsequent messages
-    const handleDeleteFromMessage = (msg: ChatMessage) => {
-        const sid = currentSessionRef.current.id;
-        if (isTransientMessage(msg)) {
-            const idx = transientMessages.findIndex(m => m.id === msg.id);
-            if (idx !== -1) {
-                setTransientMessages(prev => prev.slice(0, idx));
-            }
-            setActiveMsg(null);
-            setContextMenuAnchor(null);
-            return;
-        }
-        deleteChatMessagesFrom(sid, msg.id);
-        setMessages(loadChatMessages(sid));
-        setActiveMsg(null);
-        setContextMenuAnchor(null);
-    };
-
-    // Helper: retract message (2 min window or user message)
-    const handleRetractMessage = (msg: ChatMessage) => {
-        const sid = currentSessionRef.current.id;
-        if (isTransientMessage(msg)) {
-            removeTransientMessage(msg.id);
-            setActiveMsg(null);
-            setContextMenuAnchor(null);
-            return;
-        }
-        retractChatMessage(sid, msg.id);
-        setMessages(loadChatMessages(sid));
-        setActiveMsg(null);
-        setContextMenuAnchor(null);
-    };
-
-    // Helper: start editing message
-    const handleStartEdit = (msg: ChatMessage) => {
-        const activeRegexes = loadRegexes().filter(r => r.enabled);
-        setEditingMsg(msg);
-        setEditContent(applyEditRegex(msg.content, activeRegexes));
-        setActiveMsg(null);
-        setContextMenuAnchor(null);
-    };
-
-    // Helper: save edited message
-    const handleSaveEdit = () => {
-        if (!editingMsg) return;
-        const sid = currentSessionRef.current.id;
-        const activeRegexes = loadRegexes().filter(r => r.enabled);
-        const nextContent = applyEditRegex(editContent, activeRegexes);
-        if (isTransientMessage(editingMsg)) {
-            setTransientMessages(prev => prev.map(m => (m.id === editingMsg.id ? { ...m, content: nextContent } : m)));
-            setEditingMsg(null);
-            return;
-        }
-        editChatMessage(sid, editingMsg.id, nextContent);
-        setMessages(loadChatMessages(sid));
-        setEditingMsg(null);
-    };
-
-    // Helper: toggle message in batch selection
-    const toggleSelectMsg = (id: string) => {
-        setSelectedMsgIds(prev => {
-            const next = new Set(prev);
-            if (next.has(id)) next.delete(id);
-            else next.add(id);
+        setRichModal(null);
+        setQuotingMessage(null);
+        setActiveOfflineTarget(null);
+        setOfflineTurns(loadChatOfflineTurns(session.id));
+        setOfflineVisibleCount(OFFLINE_INITIAL_LOAD);
+        setOfflineMode(prev => {
+            const next = !prev;
+            kvSet(CHAT_OFFLINE_MODE_PREFIX + session.id, next ? "1" : "0");
             return next;
         });
     };
 
-    const executeBatchDelete = () => {
-        const sid = currentSessionRef.current.id;
-        const ids = Array.from(selectedMsgIds);
-        const transientIds = ids.filter(id => isTransientMessage(id));
-        const persistedIds = ids.filter(id => !isTransientMessage(id));
-        if (transientIds.length > 0) {
-            const transientSet = new Set(transientIds);
-            setTransientMessages(prev => prev.filter(m => !transientSet.has(m.id)));
-        }
-        if (persistedIds.length > 0) {
-            deleteChatMessagesByIds(sid, persistedIds);
-            setMessages(loadChatMessages(sid));
-        }
-        setSelectedMsgIds(new Set());
-        setBatchSelectMode(false);
-        setConfirmDeleteMode("none");
+    const toggleTheaterMode = () => {
+        setShowPlusMenu(false);
+        setShowEmojiPanel(false);
+        setShowStickerPanel(false);
+        setTheaterMode(prev => {
+            const next = !prev;
+            if (next) kvSet(CHAT_THEATER_MODE_PREFIX + session.id, "1");
+            else kvRemove(CHAT_THEATER_MODE_PREFIX + session.id);
+            return next;
+        });
     };
 
-    // Helper: batch delete selected messages
-    const handleBatchDelete = () => {
-        if (selectedMsgIds.size === 0) return;
-        const selectedMessages = messages.filter(m => selectedMsgIds.has(m.id));
-        const cloudCount = getWeixinCloudDeleteTargetCount(selectedMessages);
-        if (cloudCount > 0) {
-            setConfirmDeleteMode("none");
-            setCloudDeletePending({ count: cloudCount });
-            return;
-        }
-        setConfirmDeleteMode("batch");
+    const closeTheaterMode = () => {
+        kvRemove(CHAT_THEATER_MODE_PREFIX + session.id);
+        setTheaterMode(false);
     };
 
-    // Helper: clear all messages in current chat
-    const handleClearAll = () => {
-        const cloudCount = getWeixinCloudDeleteTargetCount(messages);
-        if (cloudCount > 0) {
-            setCloudDeletePending({ count: cloudCount });
-            return;
+    const handleOfflineSend = (inputText: string): boolean => {
+        if (isOfflineGenerating) {
+            showChatToast("线下回复生成中");
+            return false;
         }
-        setConfirmDeleteMode("clear");
-    };
+        const currentText = inputText.trim();
+        if (!currentText && !(session.isGroup && session.isSpectator)) return false;
 
-    const executeClearAll = () => {
-        const sid = currentSessionRef.current.id;
-        saveChatSessions(loadChatSessions().map(s => s.id === sid ? { ...s, lastMessage: "", lastMessageTime: undefined } : s));
-        localStorage.setItem(`chat_msgs_${sid}`, JSON.stringify([]));
-        setMessages([]);
-        setTransientMessages([]);
-        setConfirmDeleteMode("none");
-        notifySessionsChanged();
-    };
+        cancelFollowUp(session.id);
+        setShowPlusMenu(false);
+        setShowEmojiPanel(false);
+        setShowStickerPanel(false);
+        setRichModal(null);
+        setPendingOfflineUserText(currentText);
+        offlineGenerationInputRef.current = currentText;
+        setIsOfflineGenerating(true);
+        offlineStreamAccumRef.current = "";
+        setOfflineStreamPreview(null);
+        const offlineRun = createOfflineGenerationRun(session.id);
+        const offlineRunId = offlineRun.runId;
+        const isCurrentOfflineRun = () => isOfflineGenerationRunActive(session.id, offlineRunId);
 
-    const executeCloudDeleteAndLocal = async (deleteLocal: () => void) => {
-        const sid = currentSessionRef.current.id;
-        const targetMessages = messages;
-        setCloudDeletePending(null);
-        const restoreToast = showMessageActionToast("Deleting from WeChat Cloud...");
-        try {
-            const result = await withTimeout(
-                deleteWeixinCloudMessagesFromCloud(sid, targetMessages),
-                WEIXIN_CLOUD_DELETE_TIMEOUT_MS,
-                "WeChat cloud delete timed out",
-            );
-            const cloudOk = result.deletedCount > 0 || result.errors.length === 0;
-            if (!cloudOk) {
-                restoreToast();
-                showChatToast(result.errors[0] || "Failed to delete from WeChat Cloud");
-                return;
-            }
-            deleteLocal();
-            void syncAllWeixinBotRuntimesToCloud().catch(() => {});
-            showChatToast(`Deleted ${result.deletedCount} message${result.deletedCount === 1 ? "" : "s"} from WeChat Cloud`);
-        } catch (err) {
-            restoreToast();
-            showChatToast(err instanceof Error ? err.message : "Failed to delete from WeChat Cloud");
-        }
-    };
-
-    // Helper: retry / regenerate an assistant message
-    const handleRegenerateMessage = async (msg: ChatMessage) => {
-        if (isCurrentSessionGenerating()) return;
-        setActiveMsg(null);
-        setContextMenuAnchor(null);
-        const sid = currentSessionRef.current.id;
-        const targetSession = currentSessionRef.current;
-        const currentMsgs = loadChatMessages(sid);
-        const idx = currentMsgs.findIndex(m => m.id === msg.id);
-        if (idx === -1) return;
-
-        // If part of a multi-part response batch, regenerate from the first message of that batch
-        let startIdx = idx;
-        if (msg.responseBatchId) {
-            const firstBatchIdx = currentMsgs.findIndex(m => m.responseBatchId === msg.responseBatchId);
-            if (firstBatchIdx !== -1) startIdx = firstBatchIdx;
-        }
-        // In group chat, if part of a multi-speaker round, regenerate from the start of that round
-        if (targetSession.type === "group" && msg.responseRoundId) {
-            const firstRoundIdx = currentMsgs.findIndex(m => m.responseRoundId === msg.responseRoundId);
-            if (firstRoundIdx !== -1) startIdx = Math.min(startIdx, firstRoundIdx);
-        }
-
-        const historyBefore = currentMsgs.slice(0, startIdx);
-        const removedMsgs = currentMsgs.slice(startIdx);
-        const cloudCount = getWeixinCloudDeleteTargetCount(removedMsgs);
-        if (cloudCount > 0) {
-            const restoreToast = showMessageActionToast("Deleting from WeChat Cloud...");
+        void (async () => {
             try {
-                const cloudRes = await withTimeout(
-                    deleteWeixinCloudMessagesFromCloud(sid, removedMsgs),
-                    WEIXIN_CLOUD_DELETE_TIMEOUT_MS,
-                    "WeChat cloud delete timed out",
-                );
-                if (cloudRes.deletedCount === 0 && cloudRes.errors.length > 0) {
-                    restoreToast();
-                    showChatToast(cloudRes.errors[0] || "Failed to delete from WeChat Cloud");
-                    return;
-                }
-            } catch (err) {
-                restoreToast();
-                showChatToast(err instanceof Error ? err.message : "Failed to delete from WeChat Cloud");
+                const history = buildOfflinePromptHistory(offlineTurns, currentText);
+                const onOfflineDelta = (delta: string) => {
+                    if (!isCurrentOfflineRun()) return;
+                    offlineStreamAccumRef.current += delta;
+                    // Parsing pratinjau offline digabungkan ke frame rAF berikutnya: maksimal sekali parsing teks penuh + setState per frame
+                    if (offlineStreamFrameRef.current) return;
+                    offlineStreamFrameRef.current = window.requestAnimationFrame(() => {
+                        offlineStreamFrameRef.current = 0;
+                        if (!isCurrentOfflineRun()) return;
+                        // Urutan sama dengan mesin: bersihkan teks asli terlebih dahulu menurut strip_texts preset, lalu parsing (menghindari teks yang dibuang memengaruhi struktur XML sehingga pratinjau berbeda dari hasil akhir)
+                        const previewRaw = stripLiteralTexts(offlineStreamAccumRef.current, streamPreviewTagConfig.stripTexts);
+                        const parsed = parseOfflineResponse(previewRaw, streamPreviewTagConfig.summaryTag);
+                        // Pada tahap fragmen streaming tag XML mungkin belum tertutup: saat content belum bisa diekstrak, kupas sisa tag pembuka dan tampilkan teks asli secara langsung;
+                        // rantai penalaran / tag ringkasan kustom disembunyikan seluruh blok sesuai preset saat ini agar tidak berkedip saat dibuat (satu sumber dengan pembersihan akhir mesin)
+                        const previewContent = (parsed.content
+                            ? stripXmlTagBlocks(parsed.content, [streamPreviewTagConfig.summaryTag, ...streamPreviewTagConfig.offlineThinking])
+                            : stripXmlTagBlocks(previewRaw, [streamPreviewTagConfig.summaryTag, ...streamPreviewTagConfig.offlineThinking])
+                                .replace(/<\/?(?:content|summary|thinking|thought|think)>/gi, "")
+                                .replace(/<[^>]+>/g, "")
+                        ).trim();
+                        setOfflineStreamPreview({ content: previewContent, summary: parsed.summary });
+                    });
+                };
+                const result = session.isGroup
+                    ? await generateGroupOfflineChatCompletion(session, history, { signal: offlineRun.controller.signal, onStreamDelta: onOfflineDelta })
+                    : await generateOfflineChatCompletion(session, history, { signal: offlineRun.controller.signal, onStreamDelta: onOfflineDelta });
+                if (!isCurrentOfflineRun()) return;
+                const assistantContent = result.content.trim() || result.rawText.trim();
+                if (!assistantContent) throw new Error("AI 没有返回线下正文");
+                if (!result.summary.trim()) showChatToast(`未提取到 <${result.summaryTag}> 摘要`);
+                const saved = appendChatOfflineTurn({
+                    sessionId: session.id,
+                    userContent: currentText,
+                    assistantContent,
+                    summary: result.summary.trim(),
+                    summaryTag: result.summaryTag,
+                    rawText: result.rawText,
+                    reasoningText: result.reasoning,
+                    thinkingText: result.thinking,
+                    thinkingTag: result.thinkingTag,
+                });
+                setOfflineTurns(prev => [...prev, saved]);
+            } catch (error: any) {
+                if (!isCurrentOfflineRun() || isAbortLikeError(error)) return;
+                offlineTextInputRef.current?.setText(currentText);
+                showChatToast(`线下生成失败: ${error?.message || String(error)}`, 3000);
+            } finally {
+                if (!finishOfflineGenerationRun(session.id, offlineRunId)) return;
+                setPendingOfflineUserText("");
+                offlineGenerationInputRef.current = "";
+                setIsOfflineGenerating(false);
+                offlineStreamAccumRef.current = "";
+                setOfflineStreamPreview(null);
+            }
+        })();
+        return true;
+    };
+
+    const handleOfflineEditSave = () => {
+        if (!editingOfflineTarget) return;
+        const content = editingOfflineContent.trim();
+        const turn = offlineTurns.find(item => item.id === editingOfflineTarget.turnId);
+        if (!turn) {
+            setEditingOfflineTarget(null);
+            setEditingOfflineContent("");
+            return;
+        }
+        if (!content) {
+            showChatToast("编辑内容不能为空");
+            return;
+        }
+
+        if (editingOfflineTarget.role === "user") {
+            const nextContent = applyEditTextRegex(content, 1, true);
+            const updated = updateChatOfflineTurn(session.id, turn.id, { userContent: nextContent });
+            if (updated) setOfflineTurns(prev => prev.map(item => item.id === updated.id ? updated : item));
+            setEditingOfflineTarget(null);
+            setEditingOfflineContent("");
+            return;
+        }
+
+        const nextContent = applyEditTextRegex(content, 2, true);
+        const parsed = parseOfflineResponse(nextContent, turn.summaryTag || "summary");
+        const assistantContent = parsed.content.trim() || parsed.rawText.trim();
+        if (!assistantContent) {
+            showChatToast("没有解析到线下正文");
+            return;
+        }
+        if (!parsed.summary.trim()) showChatToast(`未提取到 <${parsed.summaryTag}> 摘要`);
+        // Rantai penalaran: parseOfflineResponse sudah kembali ke dua parameter resmi (tidak lagi mengekstrak thinking).
+        // Jika item tersebut awalnya memiliki rantai penalaran berbasis tag (preset mengaktifkan parsing tag offline), ekstrak ulang dari teks yang telah diedit menurut tag aslinya; jika tidak, biarkan kosong.
+        const editedThinking = turn.thinkingText !== undefined
+            ? (extractThinkingTag(nextContent, turn.thinkingTag) || undefined)
+            : undefined;
+        const updated = updateChatOfflineTurn(session.id, turn.id, {
+            assistantContent,
+            summary: parsed.summary.trim(),
+            summaryTag: parsed.summaryTag,
+            rawText: parsed.rawText,
+            thinkingText: editedThinking,
+            thinkingTag: editedThinking !== undefined ? turn.thinkingTag : undefined,
+        });
+        if (updated) setOfflineTurns(prev => prev.map(item => item.id === updated.id ? updated : item));
+        setEditingOfflineTarget(null);
+        setEditingOfflineContent("");
+    };
+
+    const handleOfflineDeleteTurn = (turnId: string) => {
+        setOfflineTurns(deleteChatOfflineTurn(session.id, turnId));
+        setActiveOfflineTarget(null);
+    };
+
+    const handleOfflineDeleteTurnsFrom = (turnId: string) => {
+        setOfflineTurns(deleteChatOfflineTurnsFrom(session.id, turnId));
+        setActiveOfflineTarget(null);
+    };
+
+    const handleOfflineRetryFrom = async (turnId: string) => {
+        if (isOfflineGenerating) {
+            showChatToast("线下回复生成中");
+            return;
+        }
+        const idx = offlineTurns.findIndex(turn => turn.id === turnId);
+        if (idx < 0) return;
+        const targetTurn = offlineTurns[idx];
+        const baseTurns = offlineTurns.slice(0, idx);
+        const retryInput = targetTurn.userContent.trim();
+        if (!retryInput) {
+            showChatToast("这一轮没有可重试的用户输入");
+            return;
+        }
+
+        cancelFollowUp(session.id);
+        setActiveOfflineTarget(null);
+        setShowPlusMenu(false);
+        setShowEmojiPanel(false);
+        setShowStickerPanel(false);
+        setRichModal(null);
+        saveChatOfflineTurns(session.id, baseTurns);
+        setOfflineTurns(baseTurns);
+        setPendingOfflineUserText(retryInput);
+        offlineGenerationInputRef.current = retryInput;
+        setIsOfflineGenerating(true);
+        offlineStreamAccumRef.current = "";
+        setOfflineStreamPreview(null);
+        const offlineRun = createOfflineGenerationRun(session.id);
+        const offlineRunId = offlineRun.runId;
+        const isCurrentOfflineRun = () => isOfflineGenerationRunActive(session.id, offlineRunId);
+
+        try {
+            const history = buildOfflinePromptHistory(baseTurns, retryInput);
+            const onOfflineDelta = (delta: string) => {
+                if (!isCurrentOfflineRun()) return;
+                offlineStreamAccumRef.current += delta;
+                // Parsing pratinjau offline digabungkan ke frame rAF berikutnya: maksimal sekali parsing teks penuh + setState per frame (sejajar dengan jalur pengiriman pertama)
+                if (offlineStreamFrameRef.current) return;
+                offlineStreamFrameRef.current = window.requestAnimationFrame(() => {
+                    offlineStreamFrameRef.current = 0;
+                    if (!isCurrentOfflineRun()) return;
+                    // Urutan sama dengan mesin: bersihkan teks asli terlebih dahulu menurut strip_texts preset, lalu parsing (menghindari teks yang dibuang memengaruhi struktur XML sehingga pratinjau berbeda dari hasil akhir)
+                    const previewRaw = stripLiteralTexts(offlineStreamAccumRef.current, streamPreviewTagConfig.stripTexts);
+                    const parsed = parseOfflineResponse(previewRaw, streamPreviewTagConfig.summaryTag);
+                    // Pada tahap fragmen streaming tag XML mungkin belum tertutup: saat content belum bisa diekstrak, kupas sisa tag pembuka dan tampilkan teks asli secara langsung;
+                    // rantai penalaran / tag ringkasan kustom disembunyikan seluruh blok sesuai preset saat ini agar tidak berkedip saat dibuat (satu sumber dengan pembersihan akhir mesin)
+                    const previewContent = (parsed.content
+                        ? stripXmlTagBlocks(parsed.content, [streamPreviewTagConfig.summaryTag, ...streamPreviewTagConfig.offlineThinking])
+                        : stripXmlTagBlocks(previewRaw, [streamPreviewTagConfig.summaryTag, ...streamPreviewTagConfig.offlineThinking])
+                            .replace(/<\/?(?:content|summary|thinking|thought|think)>/gi, "")
+                            .replace(/<[^>]+>/g, "")
+                    ).trim();
+                    setOfflineStreamPreview({ content: previewContent, summary: parsed.summary });
+                });
+            };
+            const result = session.isGroup
+                ? await generateGroupOfflineChatCompletion(session, history, { signal: offlineRun.controller.signal, onStreamDelta: onOfflineDelta })
+                : await generateOfflineChatCompletion(session, history, { signal: offlineRun.controller.signal, onStreamDelta: onOfflineDelta });
+            if (!isCurrentOfflineRun()) return;
+            const assistantContent = result.content.trim() || result.rawText.trim();
+            if (!assistantContent) throw new Error("AI 没有返回线下正文");
+            if (!result.summary.trim()) showChatToast(`未提取到 <${result.summaryTag}> 摘要`);
+            const saved = appendChatOfflineTurn({
+                sessionId: session.id,
+                userContent: retryInput,
+                assistantContent,
+                summary: result.summary.trim(),
+                summaryTag: result.summaryTag,
+                rawText: result.rawText,
+                reasoningText: result.reasoning,
+                thinkingText: result.thinking,
+                thinkingTag: result.thinkingTag,
+            });
+            setOfflineTurns([...baseTurns, saved]);
+        } catch (error: any) {
+            if (!isCurrentOfflineRun() || isAbortLikeError(error)) return;
+            offlineTextInputRef.current?.setText(retryInput);
+            showChatToast(`线下重试失败: ${error?.message || String(error)}`, 3000);
+        } finally {
+            if (!finishOfflineGenerationRun(session.id, offlineRunId)) return;
+            setPendingOfflineUserText("");
+            offlineGenerationInputRef.current = "";
+            setIsOfflineGenerating(false);
+            offlineStreamAccumRef.current = "";
+            setOfflineStreamPreview(null);
+        }
+    };
+
+    const handleRetry = async (msgId: string) => {
+        const msgIndex = messages.findIndex(m => m.id === msgId);
+        if (msgIndex === -1 || messages[msgIndex].role !== "assistant") return;
+
+        const contextMessages = messages.slice(0, msgIndex);
+
+        // Menghapus pesan ini dan semua setelahnya
+        deleteChatMessagesFrom(msgId);
+        setMessages(prev => prev.slice(0, msgIndex));
+        setActiveMessageId(null);
+
+        // Membatalkan tindak lanjut yang tertunda untuk sesi ini
+        cancelFollowUp(session.id);
+
+        await runManagedGeneration({
+            history: contextMessages,
+            errorPrefix: "重试失败",
+            onDecline: triggerReply,
+        });
+    };
+
+    const handleRetractMessage = (msgId: string) => {
+        retractChatMessage(msgId);
+        setMessages(prev => prev.map(m => m.id === msgId ? { ...m, isRetracted: true } : m));
+        setActiveMessageId(null);
+    };
+
+    const handleEditMessageStart = (msg: ChatMessage) => {
+        setEditingResponseBatchId(null);
+        setEditingResponseRoundId(null);
+        setEditingResponseContent("");
+        setEditingMessageId(msg.id);
+        // Teks pesan suara disimpan di mediaData.label, content kosong
+        setEditingContent(msg.mediaType === "audio" ? (msg.mediaData?.label || msg.content) : msg.content);
+        setActiveMessageId(null);
+    };
+
+    const handleEditMessageSave = () => {
+        if (!editingMessageId || !editingContent.trim()) {
+            setEditingMessageId(null);
+            setEditingContent("");
+            return;
+        }
+
+        const originalMessage = messages.find(m => m.id === editingMessageId) || loadChatMessages(session.id).find(m => m.id === editingMessageId);
+        const isEditingSystemInstruction = originalMessage ? isSystemInstructionMessage(originalMessage) : false;
+        const placement = originalMessage?.role === "user" ? 1 : 2;
+        const nextContent = isEditingSystemInstruction
+            ? editingContent.trim()
+            : applyEditTextRegex(editingContent.trim(), placement, false);
+        if (originalMessage?.mediaType === "audio") {
+            // Teks tampilan dan konteks AI untuk pesan suara keduanya membaca mediaData.label, mengubah content tidak berpengaruh;
+            // mempertahankan nilai lama synthesizedFromText, suara AI akan disintesis ulang secara otomatis karena teks tidak sesuai
+            const nextMediaData = { ...originalMessage.mediaData, label: nextContent };
+            updateMessageMediaData(editingMessageId, nextMediaData);
+            setMessages(prev => prev.map(m => m.id === editingMessageId ? { ...m, mediaData: nextMediaData } : m));
+        } else {
+            editChatMessage(editingMessageId, nextContent);
+            setMessages(prev => prev.map(m => m.id === editingMessageId ? { ...m, content: nextContent } : m));
+        }
+        setEditingMessageId(null);
+        setEditingContent("");
+        const ta = document.querySelector<HTMLTextAreaElement>(".chat-input-textarea");
+        if (ta) ta.style.height = "auto";
+    };
+
+    const normalizeEditedAssistantParts = (
+        parts: ReturnType<typeof parseAIResponse>["parts"],
+        senderNameOverride?: string,
+        options?: { omitHandledFinancialActions?: boolean },
+    ) => {
+        return parts.flatMap(part => {
+            if (part.mediaType === "music") {
+                const title = part.mediaData?.musicTitle || part.mediaData?.label || "未知歌曲";
+                const artist = part.mediaData?.musicArtist ? `-${part.mediaData.musicArtist}` : "";
+                return [{ content: `[音乐:${title}${artist}]` }];
+            }
+            if (part.mediaType === "voice_call") {
+                return [{ content: "[我发起了语音通话]" }];
+            }
+            if (part.mediaType === "video_call") {
+                return [{ content: "[我发起了视频通话]" }];
+            }
+            if (
+                options?.omitHandledFinancialActions &&
+                (
+                    part.mediaType === "accept_red_packet" ||
+                    part.mediaType === "decline_red_packet" ||
+                    part.mediaType === "accept_transfer" ||
+                    part.mediaType === "decline_transfer" ||
+                    part.mediaType === "accept_payment_request" ||
+                    part.mediaType === "decline_payment_request"
+                )
+            ) {
+                return [];
+            }
+            if (part.mediaType === "accept_red_packet") {
+                return [{ content: "[领取红包]" }];
+            }
+            if (part.mediaType === "decline_red_packet") {
+                return [{ content: "[拒收红包]" }];
+            }
+            if (part.mediaType === "accept_transfer") {
+                return [{ content: "[领取转账]" }];
+            }
+            if (part.mediaType === "decline_transfer") {
+                return [{ content: "[拒收转账]" }];
+            }
+            if (part.mediaType === "accept_payment_request") {
+                return [{ content: "[接受代付]" }];
+            }
+            if (part.mediaType === "decline_payment_request") {
+                return [{ content: "[拒绝代付]" }];
+            }
+            if (part.mediaType === "poke") {
+                const sender = (part.mediaData?.pokeSender === "我" ? senderNameOverride : part.mediaData?.pokeSender)
+                    || senderNameOverride
+                    || (character?.name || "对方");
+                const target = part.mediaData?.pokeTarget || (userIdentity?.name || "你");
+                return [{
+                    content: `${sender} 拍了拍 ${target}`,
+                    mediaType: "poke" as const,
+                    mediaData: { pokeSender: sender, pokeTarget: target },
+                }];
+            }
+            return [part];
+        }).filter(part => part.mediaType || part.content.trim());
+    };
+
+    const handleEditResponseStart = (msg: ChatMessage) => {
+        if (session.isGroup && msg.responseRoundId && msg.editableResponseText) {
+            setEditingMessageId(null);
+            setEditingContent("");
+            setEditingResponseBatchId(null);
+            setEditingResponseRoundId(msg.responseRoundId);
+            setEditingResponseContent(msg.editableResponseText);
+            setActiveMessageId(null);
+            return;
+        }
+        if (!msg.responseBatchId || !msg.rawResponseText) {
+            handleEditMessageStart(msg);
+            return;
+        }
+        setEditingMessageId(null);
+        setEditingContent("");
+        setEditingResponseBatchId(msg.responseBatchId);
+        setEditingResponseRoundId(null);
+        setEditingResponseContent(msg.rawResponseText);
+        setActiveMessageId(null);
+    };
+
+    const handleEditResponseSave = () => {
+        if (!editingResponseContent.trim()) {
+            setEditingResponseBatchId(null);
+            setEditingResponseRoundId(null);
+            setEditingResponseContent("");
+            return;
+        }
+
+        const editedResponseContent = applyEditTextRegex(editingResponseContent.trim(), 2, false);
+
+        if (session.isGroup && editingResponseRoundId) {
+            const storedMessages = loadChatMessages(session.id);
+            const roundMessages = storedMessages.filter(msg => msg.responseRoundId === editingResponseRoundId);
+            if (roundMessages.length === 0) {
+                showChatToast("没有找到这轮群聊回复");
+                setEditingResponseRoundId(null);
+                setEditingResponseContent("");
                 return;
             }
-        }
-        // Delete removed messages from storage
-        localStorage.setItem(`chat_msgs_${sid}`, JSON.stringify(historyBefore));
-        setMessages(historyBefore);
 
-        await runManagedGeneration(sid, targetSession, {
-            history: historyBefore,
-            errorPrefix: "Regenerate failed",
-            onDecline: () => {
-                // Restore removed messages if user declined
-                const restored = [...historyBefore, ...removedMsgs];
-                localStorage.setItem(`chat_msgs_${sid}`, JSON.stringify(restored));
-                setMessages(restored);
-            },
-        });
-    };
+            const firstRoundIndex = storedMessages.findIndex(msg => msg.id === roundMessages[0].id);
+            const stateCutoff = storedMessages[firstRoundIndex];
 
-    const handleRetryGeneratedImage = async (msg: ChatMessage) => {
-        if (msg.mediaType !== "image") return;
-        const photoDesc = msg.mediaData?.photoDesc || msg.content || "";
-        if (!photoDesc.trim()) return;
-        const sid = currentSessionRef.current.id;
-        const targetSession = currentSessionRef.current;
-        const chars = loadCharacters();
-        const targetChar = msg.senderId
-            ? chars.find(c => c.id === msg.senderId) || character
-            : chars.find(c => c.id === targetSession.contactId) || character;
-
-        updateMessageMediaData(sid, msg.id, {
-            ...msg.mediaData,
-            photoDesc,
-            imageGenStatus: "generating",
-            imageGenError: undefined,
-        });
-        if (currentSessionRef.current.id === sid) {
-            setMessages(loadChatMessages(sid));
-        }
-
-        const result = await generateAndApplyChatGeneratedImage(photoDesc, targetChar);
-        if (result.ok) {
-            updateMessageMediaData(sid, msg.id, {
-                ...msg.mediaData,
-                photoDesc,
-                photoDataUrl: result.dataUrl,
-                imageGenStatus: "ready",
-                imageGenError: undefined,
+            const nameToId = new Map<string, string>();
+            groupCharacters.forEach((groupCharacter) => {
+                nameToId.set(groupCharacter.name, groupCharacter.id);
             });
-            if (currentSessionRef.current.id === sid) {
-                setMessages(loadChatMessages(sid));
+            if (!hasKnownGroupSenderPrefix(editedResponseContent)) {
+                showChatToast("群聊编辑内容需要保留 [角色名]: 前缀");
+                return;
             }
-        } else {
-            updateMessageMediaData(sid, msg.id, {
-                ...msg.mediaData,
-                photoDesc,
-                photoDataUrl: undefined,
-                imageGenStatus: "error",
-                imageGenError: result.error,
+            const segments = parseGroupChatResponse(editedResponseContent, nameToId);
+            if (segments.length === 0) {
+                showChatToast("没有识别到可编辑的群聊成员前缀");
+                return;
+            }
+
+            const replacementMessages: Array<{
+                content: string;
+                mediaType?: ChatMessage["mediaType"];
+                mediaData?: ChatMessage["mediaData"];
+                rawResponseText?: string;
+                responseBatchId?: string;
+                statusPanel?: string;
+                statusRegionMode?: "custom";
+                innerMonologue?: string;
+                stateValues?: StateValue[];
+                freshStateValues?: StateValue[];
+                senderCharacterId?: string;
+                senderName?: string;
+            }> = [];
+
+            const currentStateByCharacter = new Map<string, StateValue[]>();
+            const getCurrentStateForCharacter = (characterId: string): StateValue[] => {
+                const cached = currentStateByCharacter.get(characterId);
+                if (cached) return cached;
+                const latest = getLatestCharacterStateValues(characterId, stateCutoff ? { before: stateCutoff } : undefined);
+                currentStateByCharacter.set(characterId, latest);
+                return latest;
+            };
+            for (const segment of segments) {
+                const responseBatchId = createResponseBatchId();
+                const { parts: rawParts, stateValues, freshStateValues, statusPanel, innerMonologue } = parseAIResponse(segment.responseText, getCurrentStateForCharacter(segment.characterId));
+                const parts = stripInvalidStickerParts(rawParts, segment.characterId);
+                const normalizedParts = normalizeEditedAssistantParts(parts, segment.characterName, {
+                    omitHandledFinancialActions: true,
+                });
+                let attachedState = false;
+                for (const part of normalizedParts) {
+                    if (!part.content.trim() && !part.mediaType && (!(statusPanel || innerMonologue) || attachedState)) continue;
+                    // Panel hanya ditempelkan pada gelembung normal yang bisa menampilkannya (colek/jejak panggilan adalah teks sistem kecil)
+                    const attachHere = !attachedState && canCarryFoldedPanel(part);
+                    replacementMessages.push({
+                        content: part.content,
+                        mediaType: part.mediaType,
+                        mediaData: part.mediaData,
+                        rawResponseText: segment.responseText,
+                        responseBatchId,
+                        statusPanel: attachHere && statusPanel ? statusPanel : undefined,
+                        statusRegionMode: customStatusActive && attachHere && statusPanel ? "custom" as const : undefined,
+                        innerMonologue: attachHere && innerMonologue ? innerMonologue : undefined,
+                        stateValues: attachHere && stateValues.length > 0 ? stateValues : undefined,
+                        freshStateValues: attachHere ? freshStateValues : undefined,
+                        senderCharacterId: segment.characterId,
+                        senderName: segment.characterName,
+                    });
+                    if (attachHere) attachedState = true;
+                }
+                if (!attachedState && (statusPanel || innerMonologue || stateValues.length > 0)) {
+                    replacementMessages.push({
+                        content: "",
+                        rawResponseText: segment.responseText,
+                        responseBatchId,
+                        statusPanel,
+                        statusRegionMode: customStatusActive && statusPanel ? "custom" as const : undefined,
+                        innerMonologue,
+                        stateValues: stateValues.length > 0 ? stateValues : undefined,
+                        freshStateValues,
+                        senderCharacterId: segment.characterId,
+                        senderName: segment.characterName,
+                    });
+                    attachedState = true;
+                }
+                const toolCallContent = extractTextToolDirectiveText(segment.responseText);
+                if (toolCallContent) {
+                    replacementMessages.push({
+                        content: toolCallContent,
+                        mediaType: "tool_call",
+                        responseBatchId,
+                        senderCharacterId: segment.characterId,
+                        senderName: segment.characterName,
+                    });
+                }
+                if (stateValues.length > 0) {
+                    currentStateByCharacter.set(segment.characterId, stateValues);
+                }
+            }
+
+            if (replacementMessages.length === 0) {
+                showChatToast("编辑后的群聊回复没有可显示内容");
+                return;
+            }
+
+            replaceGroupResponseRound(
+                session.id,
+                editingResponseRoundId,
+                editedResponseContent,
+                replacementMessages,
+            );
+            syncMessagesFromStorage();
+            setEditingResponseBatchId(null);
+            setEditingResponseRoundId(null);
+            setEditingResponseContent("");
+            setActiveMessageId(null);
+            return;
+        }
+
+        if (!editingResponseBatchId) {
+            setEditingResponseBatchId(null);
+            setEditingResponseRoundId(null);
+            setEditingResponseContent("");
+            return;
+        }
+
+        const storedMessages = loadChatMessages(session.id);
+        const batchMessages = storedMessages.filter(msg => msg.responseBatchId === editingResponseBatchId);
+        if (batchMessages.length === 0) {
+            showChatToast("没有找到这次回复的原始内容");
+            setEditingResponseBatchId(null);
+            setEditingResponseRoundId(null);
+            setEditingResponseContent("");
+            return;
+        }
+
+        const firstBatchIndex = storedMessages.findIndex(msg => msg.id === batchMessages[0].id);
+        const stateCutoff = storedMessages[firstBatchIndex];
+        const previousState = session.isGroup
+            ? getLatestStateValues(session.id)
+            : getLatestCharacterStateValues(session.contactId, stateCutoff ? { before: stateCutoff } : undefined);
+
+        const { parts: rawParts, stateValues, freshStateValues, statusPanel, innerMonologue } = parseAIResponse(editedResponseContent, previousState);
+        const parts = stripInvalidStickerParts(rawParts);
+        const normalizedParts = normalizeEditedAssistantParts(parts);
+        if (normalizedParts.length === 0 && (statusPanel || innerMonologue)) {
+            normalizedParts.push({ content: "" });
+        }
+        if (normalizedParts.length === 0) {
+            showChatToast("编辑后的回复没有可显示内容");
+            return;
+        }
+        // Panel ditempelkan pada pesan pertama yang bisa menampilkannya (setelah diedit bagian pertama bisa jadi colek atau jejak panggilan,
+        // gaya sistem seperti itu tidak menampilkan panel); jika semuanya bergaya sistem tambahkan pesan kosong untuk menampung panel
+        let metaPartIndex = normalizedParts.findIndex(canCarryFoldedPanel);
+        if (metaPartIndex === -1) {
+            if (statusPanel || innerMonologue || stateValues.length > 0) {
+                normalizedParts.push({ content: "" });
+                metaPartIndex = normalizedParts.length - 1;
+            } else {
+                metaPartIndex = 0;
+            }
+        }
+
+        // Mengedit hanya mengubah teks, bukan mode bilah status saat kumpulan pesan ini dibuat — pertahankan cap aslinya,
+        // jika tidak, sekali diedit akan mundur ke render bawaan, dan saat diedit lagi setelah beralih kembali ke bawaan justru akan tertukar mode
+        const originalStatusRegionMode = batchMessages.find(m => m.statusRegionMode === "custom")?.statusRegionMode;
+
+        replaceResponseBatchWithParts(
+            session.id,
+            editingResponseBatchId,
+            editedResponseContent,
+            normalizedParts,
+            {
+                statusPanel,
+                statusRegionMode: originalStatusRegionMode,
+                innerMonologue,
+                stateValues: stateValues.length > 0 ? stateValues : undefined,
+                freshStateValues,
+                metaPartIndex,
+                toolCallContent: extractTextToolDirectiveText(editedResponseContent),
+            },
+        );
+        syncMessagesFromStorage();
+        setEditingResponseBatchId(null);
+        setEditingResponseRoundId(null);
+        setEditingResponseContent("");
+        setActiveMessageId(null);
+    };
+
+    const handleMessagePointerDown = (e: React.PointerEvent, msgId: string) => {
+        if (isMultiSelectMode) return;
+        // Mencegah klik kanan memicu timer, karena sudah memiliki handler menu konteks sendiri
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+        // Mencegah pemilihan teks saat menekan lama
+        e.preventDefault();
+
+        const anchor = { x: e.clientX, y: e.clientY };
+        startPosRef.current = anchor;
+        longPressTriggeredRef.current = false;
+
+        if (longPressTimerRef.current) clearTimeout(longPressTimerRef.current);
+        longPressTimerRef.current = setTimeout(() => {
+            longPressTriggeredRef.current = true;
+            openMessageContextMenu(msgId, anchor);
+            longPressTimerRef.current = null;
+        }, 500); // Tekan lama 500ms
+    };
+
+    const handleMessagePointerUp = (e: React.PointerEvent) => {
+        startPosRef.current = null;
+        if (longPressTimerRef.current) {
+            clearTimeout(longPressTimerRef.current);
+            longPressTimerRef.current = null;
+        }
+        // Jika tekan lama baru saja terpicu, hentikan event agar tidak menjadi klik
+        if (longPressTriggeredRef.current) {
+            e.stopPropagation();
+            e.preventDefault();
+            longPressTriggeredRef.current = false;
+        }
+    };
+
+    const handleMessagePointerCancel = () => {
+        startPosRef.current = null;
+        longPressTriggeredRef.current = false;
+        if (longPressTimerRef.current) {
+            clearTimeout(longPressTimerRef.current);
+            longPressTimerRef.current = null;
+        }
+    };
+
+    const deleteWeixinCloudBeforeLocal = async (
+        targetMessages: ChatMessage[],
+        applyLocalDelete: () => void,
+        successText?: string,
+    ) => {
+        if (cloudDeletePending) {
+            showChatToast("正在删除云端记录，请稍候");
+            return;
+        }
+        const cloudTargetCount = getWeixinCloudDeleteTargetCount(targetMessages);
+        if (cloudTargetCount <= 0) {
+            applyLocalDelete();
+            if (successText) showChatToast(successText);
+            return;
+        }
+
+        setCloudDeletePending({ count: cloudTargetCount });
+        try {
+            const deletedCount = await withTimeout(
+                deleteWeixinCloudMessagesFromCloud(targetMessages),
+                WEIXIN_CLOUD_DELETE_TIMEOUT_MS,
+                "云端删除超时，请检查网络后重试。",
+            );
+            if (deletedCount < cloudTargetCount) {
+                throw new Error("云端记录没有完全删除，请检查同步设置后重试。");
+            }
+            applyLocalDelete();
+            if (successText) showChatToast(successText);
+            // Menghapus objek pesan hanya menyelesaikan separuh dari "direktori pesan": riwayat yang dihapus sudah lama dipanggang ke dalam bakedHistory di paket runtime cloud,
+            // jika tidak dipanggang ulang maka asisten cloud (WeChat) tetap mengingat konten yang baru dihapus.
+            // Pemantauan event sinkronisasi ulang memiliki debounce 3 detik, di sini dijalankan secara eksplisit lebih dulu; jika sukses tidak mengganggu, jika gagal harus dilaporkan.
+            void syncAllWeixinBotRuntimesToCloud()
+                .catch(() => {
+                    emitWeixinSyncToast("微信运行包同步失败：角色可能还记得刚删的内容，请到「设置 → 微信」手动同步运行包。", { id: "weixin-runtime", duration: 4500 });
+                });
+        } catch (error) {
+            const message = error instanceof Error ? error.message : String(error);
+            showChatToast(`云端删除失败：${message}`, 3500);
+        } finally {
+            setCloudDeletePending(null);
+        }
+    };
+
+    const handleDeleteMessage = (msgId: string) => {
+        if (isTransientMessage(msgId)) {
+            removeTransientMessage(msgId);
+            setActiveMessageId(null);
+            return;
+        }
+        setActiveMessageId(null);
+        const targetMsg = loadChatMessages(session.id).find(m => m.id === msgId);
+        if (!targetMsg) return;
+        void deleteWeixinCloudBeforeLocal([targetMsg], () => {
+            deleteChatMessage(msgId);
+            syncMessagesFromStorage();
+        });
+    };
+
+    const handleDeleteMessagesFrom = (msgId: string) => {
+        if (isTransientMessage(msgId)) {
+            setTransientMessages(prev => {
+                const idx = prev.findIndex(m => m.id === msgId);
+                return idx >= 0 ? prev.slice(0, idx) : prev;
             });
-            if (currentSessionRef.current.id === sid) {
-                setMessages(loadChatMessages(sid));
-                setImageGenerationFailure(result.error);
+            setActiveMessageId(null);
+            return;
+        }
+        setActiveMessageId(null);
+        const storedMessages = loadChatMessages(session.id);
+        const targetMsg = storedMessages.find(m => m.id === msgId);
+        if (!targetMsg) return;
+        const targetMessages = storedMessages.filter(m => (
+            m.sessionId === session.id && compareChatMessages(m, targetMsg) >= 0
+        ));
+        void deleteWeixinCloudBeforeLocal(targetMessages, () => {
+            deleteChatMessagesFrom(msgId);
+            syncMessagesFromStorage();
+        });
+    };
+
+    const renderOfflineContextMenu = (turn: ChatOfflineTurn, role: OfflineActionTarget["role"]) => {
+        const menu = (
+            <div
+                onPointerDown={e => e.stopPropagation()}
+                ref={positionFloatingContextMenu}
+                style={getContextMenuInitialStyle()}
+                className="ctx-menu chat-floating-ctx-menu flex flex-col items-center gap-[6px] py-[4px] px-0"
+                data-role={role}
+            >
+                <div className="flex">
+                    <button onClick={() => { copyTextToClipboard(getOfflineCopyText(turn, role)); setActiveOfflineTarget(null); }} className="ctx-menu-btn">复制</button>
+                    <button onClick={() => handleOfflineEditStart(turn, role)} className="ctx-menu-btn">编辑</button>
+                    <button onClick={() => void handleOfflineRetryFrom(turn.id)} className="ctx-menu-btn ctx-menu-btn-danger">重试以下</button>
+                </div>
+                <div className="flex">
+                    <button onClick={() => handleOfflineDeleteTurn(turn.id)} className="ctx-menu-btn ctx-menu-btn-danger">删除</button>
+                    <button onClick={() => handleOfflineDeleteTurnsFrom(turn.id)} className="ctx-menu-btn ctx-menu-btn-danger">删除以下</button>
+                </div>
+                <div data-menu-triangle className="ctx-menu-triangle absolute -top-[6px] w-0 h-0" />
+            </div>
+        );
+        return wrapperRef.current ? createPortal(menu, wrapperRef.current) : menu;
+    };
+
+    const getStoredActionMessageId = (msg: ChatMessage | RenderChatMessage): string => {
+        return "displaySourceId" in msg && msg.displaySourceId ? msg.displaySourceId : msg.id;
+    };
+
+    /** Menu konteks yang dapat digunakan ulang untuk gelembung user/assistant */
+    const renderBubbleContextMenu = (m: ChatMessage, options?: { allowMultiSelect?: boolean }) => {
+        const storedMessageId = getStoredActionMessageId(m);
+        const menu = (
+            <div
+                onPointerDown={e => e.stopPropagation()}
+                ref={positionFloatingContextMenu}
+                style={getContextMenuInitialStyle()}
+                className="ctx-menu chat-floating-ctx-menu flex flex-col items-center gap-[6px] py-[4px] px-0"
+                data-role={m.role}>
+                <div className="flex">
+                    <button onClick={() => {
+                        const text = m.content;
+                        const fallbackCopy = () => {
+                            const ta = document.createElement("textarea");
+                            ta.value = text;
+                            ta.style.cssText = "position:fixed;left:-9999px;top:-9999px;opacity:0";
+                            document.body.appendChild(ta);
+                            ta.focus();
+                            ta.select();
+                            try { document.execCommand("copy"); } catch {}
+                            document.body.removeChild(ta);
+                        };
+                        if (navigator.clipboard?.writeText) {
+                            navigator.clipboard.writeText(text).catch(fallbackCopy);
+                        } else {
+                            fallbackCopy();
+                        }
+                        setActiveMessageId(null);
+                    }} className="ctx-menu-btn">复制</button>
+                    <button onClick={() => (m.role === "assistant" ? handleEditResponseStart(m) : handleEditMessageStart(m))} className="ctx-menu-btn">
+                        {m.role === "assistant" && (m.rawResponseText || m.editableResponseText) ? "编辑回复" : "编辑"}
+                    </button>
+                    {m.mediaType === "audio" && m.mediaData?.label && (
+                        <button onClick={() => { setVoiceTextIds(prev => { const next = new Set(prev); if (next.has(m.id)) next.delete(m.id); else next.add(m.id); return next; }); setActiveMessageId(null); }} className="ctx-menu-btn">转文字</button>
+                    )}
+                    {m.role === "user" && (
+                        <button onClick={() => handleRetractMessage(storedMessageId)} className="ctx-menu-btn">撤回消息</button>
+                    )}
+                    {m.role === "assistant" && (
+                        <button onClick={() => handleRetry(storedMessageId)} className="ctx-menu-btn ctx-menu-btn-danger">重试以下</button>
+                    )}
+                </div>
+                <div className="flex">
+                    <button onClick={() => { setQuotingMessage(m); setActiveMessageId(null); }} className="ctx-menu-btn">引用</button>
+                    {options?.allowMultiSelect !== false && (
+                        <button onClick={() => startMultiSelectFromMessage(m)} className="ctx-menu-btn">多选</button>
+                    )}
+                    <button onClick={() => handleDeleteMessage(storedMessageId)} className="ctx-menu-btn ctx-menu-btn-danger">删除</button>
+                    <button onClick={() => handleDeleteMessagesFrom(storedMessageId)} className="ctx-menu-btn ctx-menu-btn-danger">删除以下</button>
+                </div>
+                {(() => {
+                    // Item menu tindakan pesan yang didaftarkan oleh plugin obrolan
+                    const pluginActions = getChatPluginRuntime().getMessageActions(m);
+                    if (pluginActions.length === 0) return null;
+                    return (
+                        <div className="flex">
+                            {pluginActions.map(action => (
+                                <button
+                                    key={`${action.pluginId}:${action.id}`}
+                                    className="ctx-menu-btn"
+                                    onClick={() => {
+                                        getChatPluginRuntime().runMessageAction(action, m);
+                                        setActiveMessageId(null);
+                                    }}
+                                >{action.label}</button>
+                            ))}
+                        </div>
+                    );
+                })()}
+                <div data-menu-triangle className="ctx-menu-triangle absolute -top-[6px] w-0 h-0" />
+            </div>
+        );
+        return wrapperRef.current ? createPortal(menu, wrapperRef.current) : menu;
+    };
+
+    const renderDeleteOnlyContextMenu = (onDelete: () => void, onMultiSelect?: () => void) => {
+        const menu = (
+            <div
+                onPointerDown={e => e.stopPropagation()}
+                ref={positionFloatingContextMenu}
+                style={getContextMenuInitialStyle()}
+                className="ctx-menu chat-floating-ctx-menu flex py-[6px] px-0"
+            >
+                {onMultiSelect && (
+                    <button
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onMultiSelect();
+                        }}
+                        className="ctx-menu-btn"
+                    >多选</button>
+                )}
+                <button
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        onDelete();
+                        closeContextMenu();
+                    }}
+                    className="ctx-menu-btn ctx-menu-btn-danger"
+                >删除</button>
+                <div data-menu-triangle className="ctx-menu-triangle absolute -top-[6px] w-0 h-0" />
+            </div>
+        );
+        return wrapperRef.current ? createPortal(menu, wrapperRef.current) : menu;
+    };
+
+    const renderSystemContextMenu = (msg: ChatMessage) => {
+        const storedMessageId = getStoredActionMessageId(msg);
+        if (isSystemInstructionMessage(msg)) {
+            const instructionMenu = (
+                <div
+                    onPointerDown={e => e.stopPropagation()}
+                    ref={positionFloatingContextMenu}
+                    style={getContextMenuInitialStyle()}
+                    className="ctx-menu chat-floating-ctx-menu flex py-[6px] px-0"
+                >
+                    <button
+                        onClick={() => {
+                            copyTextToClipboard(msg.content);
+                            closeContextMenu();
+                        }}
+                        className="ctx-menu-btn"
+                    >复制</button>
+                    <button
+                        onClick={() => {
+                            handleEditMessageStart(msg);
+                        }}
+                        className="ctx-menu-btn"
+                    >编辑</button>
+                    <button
+                        onClick={() => {
+                            handleDeleteMessage(storedMessageId);
+                            closeContextMenu();
+                        }}
+                        className="ctx-menu-btn ctx-menu-btn-danger"
+                    >删除</button>
+                    <div data-menu-triangle className="ctx-menu-triangle absolute -top-[6px] w-0 h-0" />
+                </div>
+            );
+            return wrapperRef.current ? createPortal(instructionMenu, wrapperRef.current) : instructionMenu;
+        }
+
+        const menu = (
+            <div
+                onPointerDown={e => e.stopPropagation()}
+                ref={positionFloatingContextMenu}
+                style={getContextMenuInitialStyle()}
+                className="ctx-menu chat-floating-ctx-menu flex py-[6px] px-0"
+            >
+                <button
+                    onClick={() => {
+                        const text = msg.mediaType === "memory_write_request"
+                            ? (msg.mediaData?.memoryContent || msg.content)
+                            : msg.content;
+                        copyTextToClipboard(text);
+                        closeContextMenu();
+                    }}
+                    className="ctx-menu-btn"
+                >复制</button>
+                {(msg.rawResponseText || msg.responseBatchId || msg.editableResponseText) && (
+                    <button
+                        onClick={() => {
+                            handleEditResponseStart(msg);
+                        }}
+                        className="ctx-menu-btn"
+                    >编辑</button>
+                )}
+                <button
+                    onClick={() => {
+                        startMultiSelectFromMessage(msg);
+                    }}
+                    className="ctx-menu-btn"
+                >多选</button>
+                <button
+                    onClick={() => {
+                        handleDeleteMessage(storedMessageId);
+                        closeContextMenu();
+                    }}
+                    className="ctx-menu-btn ctx-menu-btn-danger"
+                >删除</button>
+                <div data-menu-triangle className="ctx-menu-triangle absolute -top-[6px] w-0 h-0" />
+            </div>
+        );
+        return wrapperRef.current ? createPortal(menu, wrapperRef.current) : menu;
+    };
+
+    // ── Pengelompokan pesan panggilan suara ──────────────────
+    // Menghapus duplikasi pesan (timeout bertahap + pemuatan ulang bersamaan dapat menyebabkan duplikasi)
+    const dedupedMessages = useMemo(() => {
+        const seen = new Set<string>();
+        return displayMessages.filter(m => {
+            if (isReadingDiscussMessage(m)) return false;
+            if (seen.has(m.id)) return false;
+            seen.add(m.id);
+            return true;
+        });
+    }, [displayMessages]);
+
+    const projectedMessages = useMemo<RenderChatMessage[]>(() => {
+        const batches = new Map<string, ChatMessage[]>();
+        for (const msg of dedupedMessages) {
+            if (msg.role !== "assistant" || !msg.responseBatchId || !msg.rawResponseText?.trim()) continue;
+            const key = `${msg.responseRoundId || ""}\x1f${msg.responseBatchId}\x1f${msg.rawResponseText}`;
+            const batch = batches.get(key) || [];
+            batch.push(msg);
+            batches.set(key, batch);
+        }
+
+        const projected: RenderChatMessage[] = [];
+        const consumedBatchKeys = new Set<string>();
+        for (const msg of dedupedMessages) {
+            const batchKey = msg.role === "assistant" && msg.responseBatchId && msg.rawResponseText?.trim()
+                ? `${msg.responseRoundId || ""}\x1f${msg.responseBatchId}\x1f${msg.rawResponseText}`
+                : "";
+            if (!batchKey) {
+                projected.push(msg);
+                continue;
+            }
+            if (consumedBatchKeys.has(batchKey)) continue;
+            consumedBatchKeys.add(batchKey);
+
+            const batch = batches.get(batchKey) || [msg];
+            const raw = batch[0]?.rawResponseText?.trim();
+            if (!raw) {
+                projected.push(...batch);
+                continue;
+            }
+            const displayRaw = renderDisplayText(raw, 2, false);
+            if (displayRaw === raw) {
+                projected.push(...batch);
+                continue;
+            }
+            const parsed = parseAIResponse(displayRaw, []);
+            const parts = normalizeDisplayParts(parsed.parts);
+            // Panel diproyeksikan ke pesan pertama yang bisa menampilkannya (colek/jejak panggilan adalah teks sistem kecil, tidak memiliki pintu masuk panel)
+            const displayMetaIdx = parts.findIndex(canCarryFoldedPanel);
+            const storedMeta = batch.find(m => m.statusPanel || m.innerMonologue || m.reasoningText || (m.stateValues && m.stateValues.length > 0));
+            let metaProjected = false;
+            parts.forEach((part, index) => {
+                const base = batch[Math.min(index, batch.length - 1)] || batch[0];
+                if (!base) return;
+                const sourceId = base.id;
+                const id = index < batch.length ? sourceId : `${batch[0].id}__display_${index}`;
+                const isMetaSlot = index === displayMetaIdx;
+                const statusPanelHere = isMetaSlot ? (parsed.statusPanel || storedMeta?.statusPanel) : undefined;
+                // Panel berpindah dari storedMeta ke slot lain, cap harus ikut berpindah: hanya menyebarluaskan ...base akan mengambil cap pesan di slot tersebut (yang sering kali kosong), sehingga setelah diproyeksikan bilah status akan mundur ke render bawaan.
+                const statusRegionModeHere = isMetaSlot && statusPanelHere
+                    ? (storedMeta?.statusRegionMode ?? base.statusRegionMode)
+                    : undefined;
+                const innerMonologueHere = isMetaSlot ? (parsed.innerMonologue || storedMeta?.innerMonologue) : undefined;
+                const reasoningTextHere = isMetaSlot ? storedMeta?.reasoningText : undefined;
+                const stateValuesHere = isMetaSlot ? storedMeta?.stateValues : undefined;
+                const freshStateValuesHere = isMetaSlot ? storedMeta?.freshStateValues : undefined;
+                if (isMetaSlot && (statusPanelHere || innerMonologueHere || reasoningTextHere || (stateValuesHere && stateValuesHere.length > 0))) {
+                    metaProjected = true;
+                }
+                // mediaData pada pesan suara menyimpan status penting untuk pemutaran (synthesizedFromText/voiceDuration),
+                // menggantinya secara keseluruhan dengan hasil parsing ulang akan menghilangkannya, sehingga gelembung terus dianggap "menunggu sintesis ulang" dan tidak berbunyi saat diklik.
+                // Saat keduanya merupakan pesan suara, gunakan nilai tersimpan sebagai dasar dan timpa dengan bidang hasil parsing ulang.
+                const mediaData = part.mediaType === "audio" && base.mediaType === "audio" && base.mediaData
+                    ? { ...base.mediaData, ...part.mediaData }
+                    : part.mediaData;
+                projected.push({
+                    ...base,
+                    id,
+                    content: part.content,
+                    mediaType: part.mediaType,
+                    mediaData,
+                    statusPanel: statusPanelHere,
+                    statusRegionMode: statusRegionModeHere,
+                    innerMonologue: innerMonologueHere,
+                    reasoningText: reasoningTextHere,
+                    stateValues: stateValuesHere,
+                    freshStateValues: freshStateValuesHere,
+                    displayProjected: true,
+                    displaySourceId: sourceId,
+                });
+            });
+            // Setelah diproyeksikan tidak ada pesan yang menampung panel (misalnya seluruh bagian hanya menyisakan colek/jejak panggilan) → tambahkan satu pesan proyeksi kosong
+            if (!metaProjected && storedMeta) {
+                projected.push({
+                    ...storedMeta,
+                    id: `${batch[0].id}__display_meta`,
+                    content: "",
+                    mediaType: undefined,
+                    mediaData: undefined,
+                    displayProjected: true,
+                    displaySourceId: storedMeta.id,
+                });
             }
         }
-    };
+        return projected;
+    }, [dedupedMessages, normalizeDisplayParts, renderDisplayText]);
 
-    // Helper: open context menu at position or center
-    const openContextMenu = (msg: ChatMessage, e?: React.MouseEvent | React.TouchEvent) => {
-        setActiveMsg(msg);
-        if (e) {
-            let clientX = window.innerWidth / 2;
-            let clientY = window.innerHeight / 2;
-            if ("touches" in e && e.touches.length > 0) {
-                clientX = e.touches[0].clientX;
-                clientY = e.touches[0].clientY;
-            } else if ("clientX" in e) {
-                clientX = e.clientX;
-                clientY = e.clientY;
+    // Membangun peta: startMsgId → { startIdx, endIdx, duration }
+    // serta himpunan semua indeks pesan yang termasuk dalam kelompok panggilan suara
+    const voiceCallGroups = useMemo(() => {
+        const groups: { startId: string; startIdx: number; endIdx: number; duration: string; callType: "voice" | "video" }[] = [];
+        const memberSet = new Set<number>();
+
+        let i = 0;
+        while (i < projectedMessages.length) {
+            const msg = projectedMessages[i];
+            if (uiRole(msg) !== "system") { i++; continue; }
+            // Mendeteksi AWAL panggilan secara tepat: "发起了语音通话" / "发起了视频通话"
+            const isVoiceStart = msg.content.includes("发起了语音通话");
+            const isVideoStart = msg.content.includes("发起了视频通话");
+            if (isVoiceStart || isVideoStart) {
+                const callType = isVideoStart ? "video" : "voice";
+                const kw = isVideoStart ? "视频通话" : "语音通话";
+                let endIdx = -1;
+                let duration = "";
+                for (let j = i + 1; j < projectedMessages.length; j++) {
+                    if (uiRole(projectedMessages[j]) !== "system") continue;
+                    const c = projectedMessages[j].content;
+                    // Awal panggilan lain → panggilan terpisah, berhenti
+                    if (c.includes("发起了语音通话") || c.includes("发起了视频通话")) break;
+                    // Akhir panggilan: ditutup/ditolak/dibatalkan (kompatibel dengan "群语音通话"/"群视频通话")
+                    if (c.includes(`挂断了${kw}`) || c.includes(`挂断了群${kw}`) || c.includes(`拒绝了${kw}`) || c.includes(`拒绝了群${kw}`) || c.includes(`取消了${kw}`) || c.includes(`取消了群${kw}`)) {
+                        endIdx = j;
+                        const match = c.match(/时长\s*(\d+:\d+)/);
+                        duration = match ? match[1] : "";
+                        break;
+                    }
+                }
+                if (endIdx > i) {
+                    groups.push({ startId: msg.id, startIdx: i, endIdx, duration, callType });
+                    for (let k = i; k <= endIdx; k++) memberSet.add(k);
+                    i = endIdx + 1;
+                    continue;
+                }
             }
-            setContextMenuAnchor({ x: clientX, y: clientY });
-        } else {
-            setContextMenuAnchor({ x: window.innerWidth / 2, y: window.innerHeight / 2 });
+            i++;
         }
-    };
+        return { groups, memberSet };
+    }, [projectedMessages]);
 
-    // Handle accept / decline red packet
-    const handleAcceptRedPacket = (msg: ChatMessage) => {
-        const sid = currentSessionRef.current.id;
-        const amount = Number(msg.mediaData?.amount || 0);
-        const activeUser = resolveUserIdentity(character);
-        if (msg.role === "assistant" && amount > 0) {
-            creditWalletBalance(amount, `Red packet from ${character?.name || currentSession.name}: ${msg.content || "Best wishes"}`);
-        }
-        updateMessageMediaData(sid, msg.id, { ...msg.mediaData, opened: true });
-        const sysMsg: ChatMessage = {
-            id: `msg_${Date.now()}_${Math.random().toString(36).slice(2)}`,
-            sessionId: sid,
-            role: "system",
-            content: `${activeUser.name} opened ${msg.role === "user" ? "their own" : (character?.name || "character's")} red packet${amount ? ` (¥${amount.toFixed(2)})` : ""}`,
-            mediaType: "accept_red_packet",
-            createdAt: new Date().toISOString(),
-            status: "sent",
-        };
-        pushChatMessage(sid, sysMsg);
-        setMessages(loadChatMessages(sid));
-        setMediaDetailMsg(null);
-        triggerAutoReplyForAction(`[System: ${activeUser.name} opened your red packet of ¥${amount.toFixed(2)}]`);
-    };
+    const getSelectableStoredMessageId = useCallback((msg: RenderChatMessage): string | null => {
+        const id = msg.displaySourceId || msg.id;
+        if (!id || id.startsWith("vc-") || isTransientMessage(id)) return null;
+        return id;
+    }, []);
 
-    const handleDeclineRedPacket = (msg: ChatMessage) => {
-        const sid = currentSessionRef.current.id;
-        const activeUser = resolveUserIdentity(character);
-        updateMessageMediaData(sid, msg.id, { ...msg.mediaData, declined: true });
-        const sysMsg: ChatMessage = {
-            id: `msg_${Date.now()}_${Math.random().toString(36).slice(2)}`,
-            sessionId: sid,
-            role: "system",
-            content: `${activeUser.name} declined the red packet`,
-            mediaType: "decline_red_packet",
-            createdAt: new Date().toISOString(),
-            status: "sent",
-        };
-        pushChatMessage(sid, sysMsg);
-        setMessages(loadChatMessages(sid));
-        setMediaDetailMsg(null);
-        triggerAutoReplyForAction(`[System: ${activeUser.name} declined your red packet]`);
-    };
-
-    // Handle accept / decline transfer
-    const handleAcceptTransfer = (msg: ChatMessage) => {
-        const sid = currentSessionRef.current.id;
-        const amount = Number(msg.mediaData?.amount || 0);
-        const activeUser = resolveUserIdentity(character);
-        if (msg.role === "assistant" && amount > 0) {
-            creditWalletBalance(amount, `Transfer from ${character?.name || currentSession.name}: ${msg.content || "Transfer"}`);
-        }
-        updateMessageMediaData(sid, msg.id, { ...msg.mediaData, transferStatus: "accepted" });
-        const sysMsg: ChatMessage = {
-            id: `msg_${Date.now()}_${Math.random().toString(36).slice(2)}`,
-            sessionId: sid,
-            role: "system",
-            content: `${activeUser.name} accepted the transfer${amount ? ` of ¥${amount.toFixed(2)}` : ""}`,
-            mediaType: "accept_transfer",
-            createdAt: new Date().toISOString(),
-            status: "sent",
-        };
-        pushChatMessage(sid, sysMsg);
-        setMessages(loadChatMessages(sid));
-        setMediaDetailMsg(null);
-        triggerAutoReplyForAction(`[System: ${activeUser.name} accepted your transfer of ¥${amount.toFixed(2)}]`);
-    };
-
-    const handleDeclineTransfer = (msg: ChatMessage) => {
-        const sid = currentSessionRef.current.id;
-        const activeUser = resolveUserIdentity(character);
-        updateMessageMediaData(sid, msg.id, { ...msg.mediaData, transferStatus: "declined" });
-        const sysMsg: ChatMessage = {
-            id: `msg_${Date.now()}_${Math.random().toString(36).slice(2)}`,
-            sessionId: sid,
-            role: "system",
-            content: `${activeUser.name} declined the transfer`,
-            mediaType: "decline_transfer",
-            createdAt: new Date().toISOString(),
-            status: "sent",
-        };
-        pushChatMessage(sid, sysMsg);
-        setMessages(loadChatMessages(sid));
-        setMediaDetailMsg(null);
-        triggerAutoReplyForAction(`[System: ${activeUser.name} declined your transfer]`);
-    };
-
-    const handleAcceptPaymentRequest = (msg: ChatMessage) => {
-        const sid = currentSessionRef.current.id;
-        const activeUser = resolveUserIdentity(character);
-        const result = settleShoppingPaymentRequest(sid, msg, "accepted", activeUser.name);
-        if (!result.ok) {
-            showChatToast(result.error);
-            return;
-        }
-        setMessages(loadChatMessages(sid));
-        setMediaDetailMsg(null);
-        showChatToast(`Paid ¥${Number(msg.mediaData?.amount || 0).toFixed(2)}`);
-        triggerAutoReplyForAction(`[System: ${activeUser.name} accepted and paid your payment request of ¥${Number(msg.mediaData?.amount || 0).toFixed(2)}]`);
-    };
-
-    const handleDeclinePaymentRequest = (msg: ChatMessage) => {
-        const sid = currentSessionRef.current.id;
-        const activeUser = resolveUserIdentity(character);
-        const result = settleShoppingPaymentRequest(sid, msg, "declined", activeUser.name);
-        if (!result.ok) {
-            showChatToast(result.error);
-            return;
-        }
-        setMessages(loadChatMessages(sid));
-        setMediaDetailMsg(null);
-        triggerAutoReplyForAction(`[System: ${activeUser.name} declined your payment request]`);
-    };
-
-    const handleApproveMemoryRequest = async (msg: ChatMessage) => {
-        const sid = currentSessionRef.current.id;
-        const content = (msg.mediaData?.memoryContent || msg.content || "").trim();
-        if (!content) return;
-        const charId = msg.senderId || character?.id || currentSession.contactId;
-        const request: MemoryWriteRequest = {
-            characterId: charId,
-            content,
-            reason: msg.mediaData?.memoryReason,
-            importance: typeof msg.mediaData?.memoryImportance === "number" ? msg.mediaData.memoryImportance : 0.7,
-            sourceSessionId: sid,
-        };
-        const res: ToolResult = await approveMemoryWriteRequest(request);
-        updateMessageMediaData(sid, msg.id, {
-            ...msg.mediaData,
-            memoryRequestStatus: res.ok ? "approved" : "pending",
+    const visibleSelectableMessageIds = useMemo(() => {
+        const ids: string[] = [];
+        const seen = new Set<string>();
+        projectedMessages.forEach((msg, idx) => {
+            if (voiceCallGroups.memberSet.has(idx)) return;
+            const storedId = getSelectableStoredMessageId(msg);
+            if (!storedId || seen.has(storedId)) return;
+            const displayContent = getMessageDisplayContent(msg);
+            if (isHiddenChatFlowMessage(msg, displayContent)) return;
+            seen.add(storedId);
+            ids.push(storedId);
         });
-        setMessages(loadChatMessages(sid));
-        showChatToast(res.ok ? "Saved to long-term memory" : (res.error || "Failed to save memory"));
-    };
+        return ids;
+    }, [getMessageDisplayContent, getSelectableStoredMessageId, projectedMessages, voiceCallGroups.memberSet]);
 
-    const handleIgnoreMemoryRequest = (msg: ChatMessage) => {
-        const sid = currentSessionRef.current.id;
-        updateMessageMediaData(sid, msg.id, {
-            ...msg.mediaData,
-            memoryRequestStatus: "ignored",
+    const multiDeleteTargetIds = useMemo(() => {
+        if (selectedMessageIds.size === 0) return [];
+        const storedMessages = loadChatMessages(session.id);
+        const storedIndexById = new Map(storedMessages.map((msg, index) => [msg.id, index]));
+        const targets = new Set<string>();
+
+        selectedMessageIds.forEach(id => {
+            if (storedIndexById.has(id)) targets.add(id);
         });
-        setMessages(loadChatMessages(sid));
-        showChatToast("Ignored memory request");
-    };
 
-    // Handle photo send
-    const handleSendPhoto = (photoDesc: string, photoDataUrl?: string) => {
-        if (isSpectator || selfMuteUntilMs > 0) return;
-        const sid = currentSessionRef.current.id;
-        const targetSession = currentSessionRef.current;
-        const activeUser = resolveUserIdentity(character);
-        const msg: ChatMessage = {
-            id: `msg_${Date.now()}_${Math.random().toString(36).slice(2)}`,
-            sessionId: sid,
-            role: "user",
-            content: photoDesc,
-            senderId: GROUP_SELF_KEY,
-            senderName: activeUser.name,
-            mediaType: "image",
-            mediaData: { photoDesc, photoDataUrl },
-            ...(theaterMode ? { theaterMode: true } : {}),
-            createdAt: new Date().toISOString(),
-            status: "sent",
-        };
-        pushChatMessage(sid, msg);
-        const updated = loadChatMessages(sid);
-        setMessages(updated);
-        setPendingGenerate(true);
-        userScrolledUpRef.current = false;
-        updateSessionLastMsg(sid, `[Photo: ${photoDesc}]`);
-        setRichModal(null);
-        scheduleAutoReplyIfAllowed(sid, targetSession, updated);
-    };
+        for (let i = 0; i < visibleSelectableMessageIds.length - 1; i += 1) {
+            const leftId = visibleSelectableMessageIds[i];
+            const rightId = visibleSelectableMessageIds[i + 1];
+            if (!selectedMessageIds.has(leftId) || !selectedMessageIds.has(rightId)) continue;
 
-    // Handle text-as-photo send
-    const handleSendTextPhoto = (textContent: string, caption?: string) => {
-        if (isSpectator || selfMuteUntilMs > 0) return;
-        const sid = currentSessionRef.current.id;
-        const targetSession = currentSessionRef.current;
-        const activeUser = resolveUserIdentity(character);
-        const msg: ChatMessage = {
-            id: `msg_${Date.now()}_${Math.random().toString(36).slice(2)}`,
-            sessionId: sid,
-            role: "user",
-            content: caption || textContent,
-            senderId: GROUP_SELF_KEY,
-            senderName: activeUser.name,
-            mediaType: "image",
-            mediaData: { textAsPhoto: textContent, photoDesc: caption || textContent },
-            ...(theaterMode ? { theaterMode: true } : {}),
-            createdAt: new Date().toISOString(),
-            status: "sent",
-        };
-        pushChatMessage(sid, msg);
-        const updated = loadChatMessages(sid);
-        setMessages(updated);
-        setPendingGenerate(true);
-        userScrolledUpRef.current = false;
-        updateSessionLastMsg(sid, `[Text Photo: ${caption || textContent.slice(0, 20)}]`);
-        setRichModal(null);
-        scheduleAutoReplyIfAllowed(sid, targetSession, updated);
-    };
+            const leftIndex = storedIndexById.get(leftId);
+            const rightIndex = storedIndexById.get(rightId);
+            if (leftIndex === undefined || rightIndex === undefined || rightIndex <= leftIndex) continue;
 
-    // Handle system instruction message send
-    const handleSendSystemInstruction = (instructionText: string) => {
-        const trimmed = instructionText.trim();
-        if (!trimmed) return;
-        const sid = currentSessionRef.current.id;
-        const targetSession = currentSessionRef.current;
-        const msg: ChatMessage = {
-            id: `msg_${Date.now()}_${Math.random().toString(36).slice(2)}`,
-            sessionId: sid,
-            role: "system",
-            content: trimmed,
-            mediaType: "system_instruction",
-            ...(theaterMode ? { theaterMode: true } : {}),
-            createdAt: new Date().toISOString(),
-            status: "sent",
-        };
-        pushChatMessage(sid, msg);
-        const updated = loadChatMessages(sid);
-        setMessages(updated);
-        userScrolledUpRef.current = false;
-        updateSessionLastMsg(sid, `[System Instruction] ${trimmed}`);
-        setRichModal(null);
-        scheduleAutoReplyIfAllowed(sid, targetSession, updated);
-    };
+            for (let storedIndex = leftIndex + 1; storedIndex < rightIndex; storedIndex += 1) {
+                targets.add(storedMessages[storedIndex].id);
+            }
+        }
 
-    // Handle voice message send
-    const handleSendVoiceMsg = (duration: number, text: string) => {
-        if (isSpectator || selfMuteUntilMs > 0) return;
-        const sid = currentSessionRef.current.id;
-        const targetSession = currentSessionRef.current;
-        const activeUser = resolveUserIdentity(character);
-        const msg: ChatMessage = {
-            id: `msg_${Date.now()}_${Math.random().toString(36).slice(2)}`,
-            sessionId: sid,
-            role: "user",
-            content: text,
-            senderId: GROUP_SELF_KEY,
-            senderName: activeUser.name,
-            mediaType: "audio",
-            mediaData: { audioDuration: duration, audioText: text },
-            ...(theaterMode ? { theaterMode: true } : {}),
-            createdAt: new Date().toISOString(),
-            status: "sent",
-        };
-        pushChatMessage(sid, msg);
-        const updated = loadChatMessages(sid);
-        setMessages(updated);
-        setPendingGenerate(true);
-        userScrolledUpRef.current = false;
-        updateSessionLastMsg(sid, `[Voice ${duration}"]: ${text}`);
-        setRichModal(null);
-        scheduleAutoReplyIfAllowed(sid, targetSession, updated);
-    };
+        return [...targets];
+    }, [selectedMessageIds, session.id, visibleSelectableMessageIds]);
 
-    // Handle red packet send
-    const handleSendRedPacket = (amount: number, greeting: string) => {
-        if (isSpectator || selfMuteUntilMs > 0) return;
-        const sid = currentSessionRef.current.id;
-        const targetSession = currentSessionRef.current;
-        const activeUser = resolveUserIdentity(character);
-        const msg: ChatMessage = {
-            id: `msg_${Date.now()}_${Math.random().toString(36).slice(2)}`,
-            sessionId: sid,
-            role: "user",
-            content: greeting,
-            senderId: GROUP_SELF_KEY,
-            senderName: activeUser.name,
-            mediaType: "red_packet",
-            mediaData: { amount, greeting },
-            ...(theaterMode ? { theaterMode: true } : {}),
-            createdAt: new Date().toISOString(),
-            status: "sent",
-        };
-        pushChatMessage(sid, msg);
-        const updated = loadChatMessages(sid);
-        setMessages(updated);
-        userScrolledUpRef.current = false;
-        updateSessionLastMsg(sid, `[Red Packet: ¥${amount.toFixed(2)}]`);
-        setRichModal(null);
-        triggerAutoReplyForAction(`[System: ${activeUser.name} sent a red packet of ¥${amount.toFixed(2)} with greeting "${greeting}"]`);
-    };
+    const cancelMultiSelect = useCallback(() => {
+        setIsMultiSelectMode(false);
+        setSelectedMessageIds(new Set());
+        setShowConfirmMultiDelete(false);
+    }, []);
 
-    // Handle transfer send
-    const handleSendTransfer = (amount: number, note: string, recipient?: Character | null) => {
-        if (isSpectator || selfMuteUntilMs > 0) return;
-        const sid = currentSessionRef.current.id;
-        const targetSession = currentSessionRef.current;
-        const activeUser = resolveUserIdentity(character);
-        const payRes = payWithWalletBalance(amount, `Transfer to ${recipient?.name || character?.name || targetSession.name}: ${note || "Transfer"}`);
-        if (!payRes.ok) {
-            showChatToast(payRes.error || "Insufficient balance");
+    const toggleMultiSelectedMessage = useCallback((messageId: string) => {
+        setSelectedMessageIds(prev => {
+            const next = new Set(prev);
+            if (next.has(messageId)) next.delete(messageId);
+            else next.add(messageId);
+            return next;
+        });
+    }, []);
+
+    const startMultiSelectFromMessage = useCallback((msg: RenderChatMessage) => {
+        const storedId = getSelectableStoredMessageId(msg);
+        if (!storedId) return;
+        closeContextMenu();
+        setShowEmojiPanel(false);
+        setShowStickerPanel(false);
+        setShowPlusMenu(false);
+        setIsMultiSelectMode(true);
+        setSelectedMessageIds(new Set([storedId]));
+    }, [getSelectableStoredMessageId]);
+
+    const confirmMultiDelete = useCallback(() => {
+        if (multiDeleteTargetIds.length === 0) {
+            showChatToast("请选择要删除的消息");
             return;
         }
-        const msg: ChatMessage = {
-            id: `msg_${Date.now()}_${Math.random().toString(36).slice(2)}`,
-            sessionId: sid,
-            role: "user",
-            content: note,
-            senderId: GROUP_SELF_KEY,
-            senderName: activeUser.name,
-            mediaType: "transfer",
-            mediaData: {
-                amount,
-                note,
-                transferStatus: "pending",
-                ...(recipient ? { targetCharacterId: recipient.id, targetCharacterName: recipient.name } : {}),
-            },
-            ...(theaterMode ? { theaterMode: true } : {}),
-            createdAt: new Date().toISOString(),
-            status: "sent",
+        setShowConfirmMultiDelete(true);
+    }, [multiDeleteTargetIds.length]);
+
+    const handleMultiDeleteConfirmed = () => {
+        const targetIds = new Set(multiDeleteTargetIds);
+        const targetMessages = loadChatMessages(session.id).filter(msg => targetIds.has(msg.id));
+        setShowConfirmMultiDelete(false);
+        void deleteWeixinCloudBeforeLocal(targetMessages, () => {
+            const deletedCount = deleteChatMessagesByIds(session.id, multiDeleteTargetIds);
+            syncMessagesFromStorage();
+            cancelMultiSelect();
+            if (deletedCount > 0) showChatToast(`已删除 ${deletedCount} 条历史`);
+        });
+    };
+
+    /* Panel pengaturan dirender sebagai overlay (bukan early return) untuk mempertahankan posisi gulir obrolan */
+
+    const jumpToStoredMessage = useCallback((messageId: string) => {
+        const allMsgs = loadChatMessages(session.id);
+        const targetIndex = allMsgs.findIndex(msg => msg.id === messageId);
+        if (targetIndex < 0) return;
+
+        let nextCount = Math.min(INITIAL_LOAD, allMsgs.length);
+        while (allMsgs.length - nextCount > targetIndex) {
+            nextCount = Math.min(allMsgs.length, nextCount + LOAD_MORE_COUNT);
+        }
+        const computedStartIndex = Math.max(0, allMsgs.length - nextCount);
+        const currentFirstVisibleId = visibleMessagesRef.current.find(msg => !isTransientMessage(msg))?.id;
+        const currentStartIndex = currentFirstVisibleId
+            ? allMsgs.findIndex(msg => msg.id === currentFirstVisibleId)
+            : -1;
+        const startIndex = currentStartIndex >= 0
+            ? Math.min(computedStartIndex, currentStartIndex)
+            : computedStartIndex;
+        const nextMessages = allMsgs.slice(startIndex);
+        const targetMsg = allMsgs[targetIndex];
+        const batchKey = targetMsg?.role === "assistant" && targetMsg.responseBatchId && targetMsg.rawResponseText?.trim()
+            ? `${targetMsg.responseRoundId || ""}\x1f${targetMsg.responseBatchId}\x1f${targetMsg.rawResponseText}`
+            : "";
+        const fallbackMessageId = batchKey
+            ? nextMessages.find(msg => (
+                msg.role === "assistant" &&
+                msg.responseBatchId &&
+                msg.rawResponseText?.trim() &&
+                `${msg.responseRoundId || ""}\x1f${msg.responseBatchId}\x1f${msg.rawResponseText}` === batchKey
+            ))?.id
+            : undefined;
+
+        stopLoadMoreAnchorTracking();
+        loadMoreScrollRestoreRef.current = null;
+        loadingMoreRef.current = false;
+        initialScrollVersionRef.current += 1;
+        needsInitialScrollRef.current = false;
+        pendingSearchJumpRef.current = {
+            messageId,
+            ...(fallbackMessageId && fallbackMessageId !== messageId ? { fallbackMessageId } : {}),
         };
-        pushChatMessage(sid, msg);
-        const updated = loadChatMessages(sid);
-        setMessages(updated);
-        userScrolledUpRef.current = false;
-        updateSessionLastMsg(sid, `[Transfer: ¥${amount.toFixed(2)}${recipient ? ` to ${recipient.name}` : ""}]`);
-        setRichModal(null);
-        setTransferTarget(null);
-        triggerAutoReplyForAction(`[System: ${activeUser.name} transferred ¥${amount.toFixed(2)}${recipient ? ` to ${recipient.name}` : ""} with note "${note}"]`);
+
+        const nextHasMore = startIndex > 0;
+        visibleMessagesRef.current = nextMessages;
+        hasMoreRef.current = nextHasMore;
+        setHasMore(nextHasMore);
+        setMessages(nextMessages);
+    }, [session.id, stopLoadMoreAnchorTracking]);
+
+    // Handler bersama: memuat ulang pesan + memicu ulang gulir ke bawah setelah panggilan berakhir
+    const returnFromCall = (hide: () => void) => {
+        hide();
+        setCallMinimized(false);
+        needsInitialScrollRef.current = true;
+        prevMsgCountRef.current = 0;
+        syncMessagesFromStorage();
     };
 
-    const handleSendGift = (gift: ShoppingGiftCandidate, note: string) => {
-        if (isSpectator || selfMuteUntilMs > 0) return;
-        const sid = currentSessionRef.current.id;
-        const targetSession = currentSessionRef.current;
-        const activeUser = resolveUserIdentity(character);
-        const msg: ChatMessage = {
-            id: `msg_${Date.now()}_${Math.random().toString(36).slice(2)}`,
-            sessionId: sid,
-            role: "user",
-            content: note || gift.name,
-            senderId: GROUP_SELF_KEY,
-            senderName: activeUser.name,
-            mediaType: "gift",
-            mediaData: {
-                giftName: gift.name,
-                giftNote: note,
-                giftPrice: gift.price,
-                giftImage: gift.image,
-                giftOrderId: gift.orderId,
-            },
-            ...(theaterMode ? { theaterMode: true } : {}),
-            createdAt: new Date().toISOString(),
-            status: "sent",
-        };
-        pushChatMessage(sid, msg);
-        const updated = loadChatMessages(sid);
-        setMessages(updated);
-        setPendingGenerate(true);
-        userScrolledUpRef.current = false;
-        updateSessionLastMsg(sid, `[Gift: ${gift.name}]`);
-        setRichModal(null);
-        triggerAutoReplyForAction(`[System: ${activeUser.name} sent a gift "${gift.name}"${note ? ` with note "${note}"` : ""}]`);
-    };
+    // Panggilan grup: tampilkan GroupCallScreen jika session.isGroup && showVoiceCall
+    if (showVoiceCall && session.isGroup) {
+        return (
+            <GroupCallScreen
+                session={session}
+                characters={groupCharacters}
+                onClose={() => returnFromCall(() => setShowVoiceCall(false))}
+                onMessagesUpdated={() => {
+                    syncMessagesFromStorage();
+                }}
+            />
+        );
+    }
 
-    // Handle location send
-    const handleSendLocation = (locationName: string) => {
-        if (isSpectator || selfMuteUntilMs > 0) return;
-        const sid = currentSessionRef.current.id;
-        const targetSession = currentSessionRef.current;
-        const activeUser = resolveUserIdentity(character);
-        const msg: ChatMessage = {
-            id: `msg_${Date.now()}_${Math.random().toString(36).slice(2)}`,
-            sessionId: sid,
-            role: "user",
-            content: locationName,
-            senderId: GROUP_SELF_KEY,
-            senderName: activeUser.name,
-            mediaType: "location",
-            mediaData: { locationName },
-            ...(theaterMode ? { theaterMode: true } : {}),
-            createdAt: new Date().toISOString(),
-            status: "sent",
-        };
-        pushChatMessage(sid, msg);
-        const updated = loadChatMessages(sid);
-        setMessages(updated);
-        setPendingGenerate(true);
-        userScrolledUpRef.current = false;
-        updateSessionLastMsg(sid, `[Location: ${locationName}]`);
-        setRichModal(null);
-        scheduleAutoReplyIfAllowed(sid, targetSession, updated);
-    };
+    // Panggilan suara: tampilkan layar penuh jika showVoiceCall && !callMinimized
+    if (showVoiceCall && !callMinimized) {
+        return (
+            <VoiceCallScreen
+                session={session}
+                character={character}
+                initiator={callInitiator}
+                onClose={() => returnFromCall(() => setShowVoiceCall(false))}
+                onMinimize={() => setCallMinimized(true)}
+                onMessagesUpdated={(shouldReply) => {
+                    syncMessagesFromStorage();
+                    if (shouldReply) triggerReply();
+                }}
+            />
+        );
+    }
 
-    // Determine if a message is a standalone visual card (not a text bubble)
-    const isStandaloneCard = (msg: ChatMessage) => {
-        return msg.mediaType && CHAT_MEDIA_BUBBLE_TYPES.has(msg.mediaType);
-    };
-
-    // Background image style for chat room
-    const bgStyle: React.CSSProperties = currentSession.bgImage
-        ? { backgroundImage: `url(${currentSession.bgImage})`, backgroundSize: "cover", backgroundPosition: "center" }
-        : {};
-    const statusRegionStyle: React.CSSProperties | undefined = statusRegionVars
-        ? (statusRegionVars as React.CSSProperties)
-        : undefined;
-    const customPanelHeight = activeCustomChatPlus?.presentation === "panel"
-        ? normalizeCustomPanelHeight(activeCustomChatPlus.action.panelHeight)
-        : undefined;
+    // Panggilan video: tampilkan layar penuh jika showVideoCall && !callMinimized
+    if (showVideoCall && !callMinimized) {
+        return (
+            <VideoCallScreen
+                session={session}
+                character={character}
+                initiator={callInitiator}
+                initiatorName={callInitiatorName}
+                onClose={() => returnFromCall(() => { setShowVideoCall(false); setCallInitiatorName(""); })}
+                onMinimize={() => setCallMinimized(true)}
+                onMessagesUpdated={(shouldReply) => {
+                    syncMessagesFromStorage();
+                    if (shouldReply) triggerReply();
+                }}
+            />
+        );
+    }
 
     return (
-        <div ref={pageRootRef} className={`chat-room-page${theaterMode ? " chat-theater-mode" : ""}`} style={{ ...bgStyle, ...statusRegionStyle }}>
-            {activeScreenEffect && (
-                <ChatScreenEffectOverlay
-                    key={activeScreenEffect.id}
-                    effect={activeScreenEffect.rule}
-                    onDone={() => setActiveScreenEffect(null)}
+        <div
+            ref={wrapperRef}
+            className="chat-room-wrapper flex flex-col w-full h-full relative"
+            style={{
+                backgroundColor: "var(--c-bg)",
+                backgroundImage: bgImageResolved ? `url(${bgImageResolved})` : "none",
+                backgroundSize: "cover",
+                backgroundPosition: "center",
+                backgroundRepeat: "no-repeat",
+                overflow: "hidden",
+            }}
+            onClick={() => {
+                if (activeMessageId) setActiveMessageId(null);
+                if (activeOfflineTarget) setActiveOfflineTarget(null);
+                if (contextMenuAnchor) setContextMenuAnchor(null);
+                if (showPlusMenu) setShowPlusMenu(false);
+                if (showEmojiPanel) setShowEmojiPanel(false);
+                if (showStickerPanel) setShowStickerPanel(false);
+            }}
+        >
+            {/* Lapisan CSS kustom khusus sesi */}
+            {liveCSS && <SessionCustomCSS css={liveCSS} />}
+
+            {/* Lapisan foto latar belakang yang sudah dimuat: menutupi layar penuh */}
+            {bgImageResolved && (
+                <div
+                    className="chat-bg-overlay"
+                    style={{
+                        position: "absolute",
+                        inset: 0,
+                        backgroundImage: `url(${bgImageResolved})`,
+                        backgroundSize: "cover",
+                        backgroundPosition: "center",
+                        backgroundRepeat: "no-repeat",
+                        zIndex: 0,
+                        pointerEvents: "none",
+                    }}
                 />
             )}
-            {liveCSS && <SessionCustomCSS css={liveCSS} scopeSelector=".chat-room-page" />}
 
             {/* Top Header */}
-            <div className="chat-room-header" data-ui="header">
-                <button onClick={onBack} className="chat-header-btn" aria-label="Back">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
-                </button>
-                <div className="chat-header-title">
-                    <div className="chat-header-name">{currentSession.name}</div>
-                    {isGroup && Array.isArray(currentSession.memberIds) && (
-                        <div className="chat-header-sub">
-                            {isSpectator ? "Spectating" : `${currentSession.memberIds.length} members`}
-                        </div>
-                    )}
-                    {!isGroup && character?.status && (
-                        <div className="chat-header-sub">{character.status}</div>
-                    )}
-                </div>
-                <div className="chat-header-actions">
-                    <ChatPluginSlot name="chat.headerRight" slotProps={{ session: currentSession }} className="chat-plugin-header-slot" />
-                    <button
-                        onClick={() => setShowStateValuesPanel(v => !v)}
-                        className="chat-header-btn"
-                        aria-label="State values"
-                        title="State values"
-                        data-active={showStateValuesPanel ? "" : undefined}
-                    >
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                            <line x1="18" y1="20" x2="18" y2="10" />
-                            <line x1="12" y1="20" x2="12" y2="4" />
-                            <line x1="6" y1="20" x2="6" y2="14" />
-                        </svg>
-                    </button>
-                    {batchSelectMode ? (
-                        <button
-                            onClick={() => {
-                                setBatchSelectMode(false);
-                                setSelectedMsgIds(new Set());
-                            }}
-                            className="chat-header-btn text-[13px] font-medium px-2"
-                        >
-                            Cancel
-                        </button>
+            <div className="chat-header chat-room-main-pane flex items-center justify-between px-4" data-ui="header">
+                <button
+                    onClick={isMultiSelectMode ? cancelMultiSelect : onBack}
+                    className="ui-bare-btn text-[var(--c-text)] flex items-center justify-center p-1"
+                    aria-label={isMultiSelectMode ? "取消多选" : "返回"}
+                    title={isMultiSelectMode ? "取消多选" : "返回"}
+                >
+                    {isMultiSelectMode ? (
+                        <X size={20} strokeWidth={1.8} />
                     ) : (
-                        <button onClick={() => setShowSettings(true)} className="chat-header-btn" aria-label="Chat settings">
-                            <MoreHorizontal size={20} strokeWidth={1.6} />
-                        </button>
+                        <ChevronLeft size={22} strokeWidth={1.8} />
                     )}
+                </button>
+                <div className="flex flex-col items-center justify-center">
+                    <span className="chat-header-title">
+                        {isMultiSelectMode
+                            ? `已选 ${selectedMessageIds.size} 项`
+                            : session.isGroup
+                                ? `${session.groupName || "群聊"}${session.isSpectator ? "（围观）" : ""}`
+                                : (character?.name || "未知")}
+                    </span>
+                    {!isMultiSelectMode && isGenerating && <span className="ts-10 text-[var(--c-icon)] leading-[1.2]">正在输入...</span>}
                 </div>
+                {isMultiSelectMode ? (
+                    <button
+                        onClick={confirmMultiDelete}
+                        className="ui-bare-btn text-[var(--c-danger)] flex items-center justify-center p-1"
+                        aria-label="确认多选删除"
+                        title="确认多选删除"
+                    >
+                        <Trash2 size={19} strokeWidth={1.8} />
+                    </button>
+                ) : (
+                    <button
+                        onClick={() => {
+                            if (offlineMode && isOfflineGenerating) {
+                                showChatToast("线下回复生成中");
+                                return;
+                            }
+                            setShowSettings(true);
+                        }}
+                        className="ui-bare-btn text-[var(--c-text)] flex items-center justify-center p-1"
+                        aria-label="聊天设置"
+                        title="聊天设置"
+                    >
+                        <MoreHorizontal size={20} strokeWidth={1.8} />
+                    </button>
+                )}
             </div>
 
-            {customStatusActive && statusRegionConfig && (
-                <CustomStatusFrame
-                    config={statusRegionConfig}
-                    stateValues={latestStateValues}
-                    character={character}
-                    session={currentSession}
-                    userIdentity={userIdentity}
-                />
+            {/* Bilah panggilan yang diminimalkan (tampil di atas daftar pesan, tidak menutupi konten) */}
+            {(showVoiceCall || showVideoCall) && callMinimized && (
+                <div
+                    className="chat-call-minimized-bar"
+                    onClick={() => setCallMinimized(false)}
+                >
+                    <span className="chat-call-minimized-dot" />
+                    <span className="chat-call-minimized-text">
+                        {showVideoCall ? "视频通话" : "语音通话"}进行中 · 点击返回
+                    </span>
+                </div>
             )}
 
-            {/* Toast notice inside chat room */}
+            {/* Slot plugin di bawah header */}
+            <ChatPluginSlot name="chat.headerBelow" slotProps={{ isGroup, offlineMode }} />
+
+            {/* Toast di dalam ruang obrolan (status memuat persisten / petunjuk tindakan, terpisah dari notifikasi luar) */}
             {chatToast && (
-                <div className="chat-room-toast" role="status">
+                <div className="chat-room-toast" role="status" aria-live="polite">
                     {chatToast}
                 </div>
             )}
 
-            {/* State values drawer/panel */}
-            {showStateValuesPanel && (
-                <StateValuesPanel
-                    stateValues={latestStateValues}
-                    onClose={() => setShowStateValuesPanel(false)}
-                />
-            )}
+            {/* Daftar Pesan */}
+            <div className="chat-messages chat-room-main-pane" ref={scrollRef} data-ui="messages">
+                {/* Slot plugin di bagian atas daftar pesan */}
+                <ChatPluginSlot name="chat.messageListTop" slotProps={{ isGroup, offlineMode }} />
 
-            {/* Message list scroll container */}
-            <div
-                ref={scrollContainerRef}
-                onScroll={handleScroll}
-                onClick={() => {
-                    if (showPanel) closeAllPanels();
-                    if (activeMsg) {
-                        setActiveMsg(null);
-                        setContextMenuAnchor(null);
-                    }
-                    if (activeOfflineTarget) setActiveOfflineTarget(null);
-                }}
-                className="chat-messages-container"
-            >
                 {offlineMode ? (
                     <>
-                        {hasMoreOlderOfflineTurns && (
+                        {hasMoreOfflineTurns && (
                             <div className="flex justify-center py-2">
                                 <button
                                     type="button"
-                                    onClick={() => {
-                                        isLoadingMoreOfflineRef.current = true;
-                                        pendingScrollAnchorRef.current = captureScrollAnchor();
-                                        setOfflineVisibleCount(prev => Math.min(prev + OFFLINE_LOAD_MORE_COUNT, offlineTurns.length));
-                                        requestAnimationFrame(() => {
-                                            isLoadingMoreOfflineRef.current = false;
-                                        });
-                                    }}
+                                    onClick={loadMoreOfflineTurns}
                                     className="ui-btn ui-btn-outline ts-12 px-3 py-1"
                                 >
-                                    Load earlier turns ({offlineTurns.length - offlineVisibleCount} more)
+                                    加载更早线下记录
                                 </button>
                             </div>
                         )}
-                        {visibleOfflineTurns.length === 0 && !offlineStreamPreview && (
-                            <div className="chat-empty-hint">
-                                Offline Mode — write a scene or tap send to begin
-                            </div>
-                        )}
-                        {visibleOfflineTurns.map((turn, idx) => {
-                            const prevTurn = idx > 0 ? visibleOfflineTurns[idx - 1] : null;
-                            const showTime = shouldShowTimestamp(turn.createdAt, prevTurn?.createdAt || null);
-                            const isSelected = activeOfflineTarget?.turnId === turn.id;
-                            const senderInfo = turn.role === "user"
-                                ? { name: userIdentity?.name || "You", avatar: userIdentity?.avatar || "" }
-                                : { name: character?.name || currentSession.name, avatar: character?.avatar || "" };
-                            const isOfflineHtml = turn.role === "assistant" && hasOfflineHtmlPreview(turn.content);
+                        {visibleOfflineTurns.map((turn, index) => {
+                            const prevTurn = index > 0 ? visibleOfflineTurns[index - 1] : null;
+                            const showTs = shouldShowTimestamp(turn.createdAt, prevTurn?.createdAt || null);
+                            const isUserMenuOpen = activeOfflineTarget?.turnId === turn.id && activeOfflineTarget?.role === "user";
+                            const isAssistantMenuOpen = activeOfflineTarget?.turnId === turn.id && activeOfflineTarget?.role === "assistant";
+                            const isEditingUser = editingOfflineTarget?.turnId === turn.id && editingOfflineTarget?.role === "user";
+                            const isEditingAssistant = editingOfflineTarget?.turnId === turn.id && editingOfflineTarget?.role === "assistant";
+                            const displayTurn = offlineDisplayByTurnId.get(turn.id) || {
+                                userContent: turn.userContent,
+                                assistantContent: turn.assistantContent,
+                                summary: turn.summary,
+                            };
+                            const isLatestAssistantTurn = index === visibleOfflineTurns.length - 1;
+                            const hasHtmlPreview = hasOfflineHtmlPreview(displayTurn.assistantContent);
+                            const defaultHtmlExpanded = isLatestAssistantTurn || hasHtmlPreview;
 
                             return (
                                 <Fragment key={turn.id}>
-                                    {showTime && (
-                                        <div className="chat-time-divider">
-                                            {formatChatUiTime(turn.createdAt)}
+                                    {showTs && (
+                                        <div className="chat-timestamp">{formatChatUiTime(turn.createdAt)}</div>
+                                    )}
+                                    {turn.userContent && (
+                                        <div className="chat-msg-row user">
+                                            <div className="chat-msg-main user">
+                                                {isEditingUser ? (
+                                                    <div className="flex flex-col gap-2 w-full">
+                                                        <textarea
+                                                            value={editingOfflineContent}
+                                                            onChange={e => setEditingOfflineContent(e.target.value)}
+                                                            rows={3}
+                                                            className="ui-input ts-13 w-full"
+                                                        />
+                                                        <div className="flex justify-end gap-2">
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => {
+                                                                    setEditingOfflineTarget(null);
+                                                                    setEditingOfflineContent("");
+                                                                }}
+                                                                className="ui-btn ui-btn-outline ts-12 px-2.5 py-1"
+                                                            >
+                                                                取消
+                                                            </button>
+                                                            <button
+                                                                type="button"
+                                                                onClick={handleOfflineEditSave}
+                                                                className="ui-btn ui-btn-primary ts-12 px-2.5 py-1"
+                                                            >
+                                                                保存
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                ) : (
+                                                    <div
+                                                        className="chat-bubble user chat-offline-bubble-user"
+                                                        onPointerDown={e => handleOfflinePointerDown(e, { turnId: turn.id, role: "user" })}
+                                                        onPointerUp={handleMessagePointerUp}
+                                                        onPointerCancel={handleMessagePointerCancel}
+                                                        onContextMenu={e => {
+                                                            e.preventDefault();
+                                                            openOfflineContextMenu({ turnId: turn.id, role: "user" }, { x: e.clientX, y: e.clientY });
+                                                        }}
+                                                    >
+                                                        <BilingualTextBlock text={displayTurn.userContent} mode="plain" defaultExpanded={defaultHtmlExpanded} htmlFrameVariant="offline" />
+                                                    </div>
+                                                )}
+                                                {isUserMenuOpen && renderOfflineContextMenu(turn, "user")}
+                                            </div>
+                                            <div className="chat-avatar">
+                                                {userIdentity?.avatar ? (
+                                                    <img src={userIdentity.avatar} alt="" className="w-full h-full object-cover" />
+                                                ) : (
+                                                    <User size={20} strokeWidth={1.6} color="var(--c-icon)" />
+                                                )}
+                                            </div>
                                         </div>
                                     )}
-                                    <div
-                                        className={`chat-offline-turn ${turn.role === "user" ? "chat-offline-turn-user" : "chat-offline-turn-assistant"}${isOfflineHtml ? " chat-offline-turn-html" : ""}`}
-                                        onClick={e => {
-                                            e.stopPropagation();
-                                            setActiveOfflineTarget(prev => prev?.turnId === turn.id ? null : { turnId: turn.id, role: turn.role });
-                                        }}
-                                    >
-                                        {turn.role === "assistant" && (
-                                            <div className="chat-offline-header">
-                                                {senderInfo.avatar ? (
-                                                    <img src={senderInfo.avatar} alt={senderInfo.name} className="chat-offline-avatar" />
-                                                ) : (
-                                                    <ChatFallbackAvatar label={senderInfo.name} className="chat-offline-avatar" />
-                                                )}
-                                                <span className="chat-offline-name">{senderInfo.name}</span>
-                                                {turn.summary && <span className="chat-offline-summary">{turn.summary}</span>}
-                                            </div>
-                                        )}
-                                        {turn.role === "assistant" && turn.reasoningText && (
-                                            <details className="chat-reasoning-details mb-1.5" onClick={e => e.stopPropagation()}>
-                                                <summary className="chat-reasoning-summary">
-                                                    <span className="chat-reasoning-chevron" aria-hidden="true">▸</span>
-                                                    <span className="chat-reasoning-summary-text">{reasoningPreviewLine(turn.reasoningText)}</span>
-                                                </summary>
-                                                <div className="chat-reasoning-body">
-                                                    {translateReasoningText(turn.reasoningText)}
+
+                                    <div className="chat-msg-row assistant chat-offline-row-assistant">
+                                        <div className="chat-msg-main assistant chat-offline-main-assistant">
+                                            {isEditingAssistant ? (
+                                                <div className="flex flex-col gap-2 w-full">
+                                                    <textarea
+                                                        value={editingOfflineContent}
+                                                        onChange={e => setEditingOfflineContent(e.target.value)}
+                                                        rows={6}
+                                                        className="ui-input ts-13 w-full"
+                                                    />
+                                                    <div className="flex justify-end gap-2">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => {
+                                                                setEditingOfflineTarget(null);
+                                                                setEditingOfflineContent("");
+                                                            }}
+                                                            className="ui-btn ui-btn-outline ts-12 px-2.5 py-1"
+                                                        >
+                                                            取消
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            onClick={handleOfflineEditSave}
+                                                            className="ui-btn ui-btn-primary ts-12 px-2.5 py-1"
+                                                        >
+                                                            保存
+                                                        </button>
+                                                    </div>
                                                 </div>
-                                            </details>
-                                        )}
-                                        <div className="chat-offline-body">
-                                            {turn.role === "assistant"
-                                                ? <OfflineAssistantTextBlock text={turn.content} defaultExpanded={false} />
-                                                : <BilingualTextBlock text={turn.content} mode="plain" defaultExpanded={false} />}
+                                            ) : (
+                                                <>
+                                                    {(turn.reasoningText || turn.thinkingText) && (
+                                                        <div className="chat-reasoning-trigger-wrap">
+                                                            <button
+                                                                type="button"
+                                                                className="chat-reasoning-trigger"
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    setReasoningSheetText(turn.reasoningText || turn.thinkingText || "");
+                                                                }}
+                                                            >
+                                                                <span className="chat-reasoning-trigger-dot" />
+                                                                <span className="chat-reasoning-trigger-label">
+                                                                    {reasoningPreviewLine(turn.reasoningText || turn.thinkingText || "")}
+                                                                </span>
+                                                                <ChevronRight size={14} className="chat-reasoning-trigger-chevron" />
+                                                            </button>
+                                                        </div>
+                                                    )}
+                                                    <div
+                                                        className="chat-bubble assistant chat-offline-bubble-assistant"
+                                                        onPointerDown={e => handleOfflinePointerDown(e, { turnId: turn.id, role: "assistant" })}
+                                                        onPointerUp={handleMessagePointerUp}
+                                                        onPointerCancel={handleMessagePointerCancel}
+                                                        onContextMenu={e => {
+                                                            e.preventDefault();
+                                                            openOfflineContextMenu({ turnId: turn.id, role: "assistant" }, { x: e.clientX, y: e.clientY });
+                                                        }}
+                                                    >
+                                                        <OfflineAssistantTextBlock text={displayTurn.assistantContent} defaultExpanded={defaultHtmlExpanded} />
+                                                    </div>
+                                                </>
+                                            )}
+                                            {isAssistantMenuOpen && renderOfflineContextMenu(turn, "assistant")}
                                         </div>
-                                        {isSelected && (
-                                            <div className="chat-offline-action-bar" onClick={e => e.stopPropagation()}>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => copyTextToClipboard(turn.content)}
-                                                    className="chat-offline-action-btn"
-                                                >
-                                                    Copy
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => {
-                                                        const activeRegexes = loadRegexes().filter(r => r.enabled);
-                                                        setEditingOfflineTarget({ turnId: turn.id, role: turn.role });
-                                                        setEditingOfflineContent(applyEditRegex(turn.content, activeRegexes));
-                                                        setActiveOfflineTarget(null);
-                                                    }}
-                                                    className="chat-offline-action-btn"
-                                                >
-                                                    Edit
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => void handleOfflineRegenerate(turn)}
-                                                    disabled={isOfflineGenerating}
-                                                    className="chat-offline-action-btn"
-                                                >
-                                                    Regenerate
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => handleOfflineDeleteTurn(turn)}
-                                                    disabled={isOfflineGenerating}
-                                                    className="chat-offline-action-btn danger"
-                                                >
-                                                    Delete
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => handleOfflineDeleteFromTurn(turn)}
-                                                    disabled={isOfflineGenerating}
-                                                    className="chat-offline-action-btn danger"
-                                                >
-                                                    Delete From Here
-                                                </button>
-                                            </div>
-                                        )}
                                     </div>
                                 </Fragment>
                             );
                         })}
-                        {offlineStreamPreview && (
-                            <div className="chat-offline-turn chat-offline-turn-assistant chat-streaming-preview">
-                                <div className="chat-offline-header">
-                                    {character?.avatar ? (
-                                        <img src={character.avatar} alt={character.name} className="chat-offline-avatar" />
-                                    ) : (
-                                        <ChatFallbackAvatar label={character?.name || currentSession.name} className="chat-offline-avatar" />
-                                    )}
-                                    <span className="chat-offline-name">{character?.name || currentSession.name}</span>
-                                    <span className="chat-offline-summary">{offlineStreamPreview.summary}</span>
+
+                        {isOfflineGenerating && (
+                            <>
+                                {pendingOfflineUserText && (
+                                    <div className="chat-msg-row user">
+                                        <div className="chat-msg-main user">
+                                            <div className="chat-bubble user chat-offline-bubble-user">
+                                                <BilingualTextBlock text={pendingOfflineUserText} mode="plain" defaultExpanded={true} htmlFrameVariant="offline" />
+                                            </div>
+                                        </div>
+                                        <div className="chat-avatar">
+                                            {userIdentity?.avatar ? (
+                                                <img src={userIdentity.avatar} alt="" className="w-full h-full object-cover" />
+                                            ) : (
+                                                <User size={20} strokeWidth={1.6} color="var(--c-icon)" />
+                                            )}
+                                        </div>
+                                    </div>
+                                )}
+                                <div className="chat-msg-row assistant chat-offline-row-assistant">
+                                    <div className="chat-msg-main assistant chat-offline-main-assistant">
+                                        {offlineStreamPreview?.content ? (
+                                            <div className="chat-bubble assistant chat-offline-bubble-assistant chat-streaming-bubble">
+                                                <OfflineAssistantTextBlock text={offlineStreamPreview.content} defaultExpanded={true} />
+                                            </div>
+                                        ) : (
+                                            <div className="chat-bubble assistant chat-offline-bubble-assistant text-[var(--c-icon)] ts-13">
+                                                正在生成线下回复...
+                                            </div>
+                                        )}
+                                    </div>
                                 </div>
-                                <div className="chat-offline-body">
-                                    <OfflineAssistantTextBlock text={offlineStreamPreview.content} defaultExpanded={false} />
-                                </div>
-                            </div>
-                        )}
-                        {isOfflineGenerating && !offlineStreamPreview && (
-                            <div className="chat-typing-indicator">
-                                <span className="chat-typing-dot" />
-                                <span className="chat-typing-dot" />
-                                <span className="chat-typing-dot" />
-                            </div>
+                            </>
                         )}
                     </>
                 ) : (
                     <>
-                        {hasMoreOlderMessages && (
+                        {hasMore && (
                             <div className="flex justify-center py-2">
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        isLoadingMoreRef.current = true;
-                                        pendingScrollAnchorRef.current = captureScrollAnchor();
-                                        setVisibleCount(prev => Math.min(prev + CHAT_LOAD_MORE_MESSAGE_COUNT, allDisplayMessages.length));
-                                        requestAnimationFrame(() => {
-                                            isLoadingMoreRef.current = false;
-                                        });
-                                    }}
-                                    className="ui-btn ui-btn-outline ts-12 px-3 py-1"
-                                >
-                                    Load earlier messages ({allDisplayMessages.length - visibleCount} more)
-                                </button>
-                            </div>
-                        )}
-                        {visibleMessages.length === 0 && !streamPreview && (
-                            <div className="chat-empty-hint">
-                                No messages yet — say hello!
+                                <button onClick={loadMore} className="ui-btn ui-btn-outline ts-12 px-3 py-1">加载更早消息</button>
                             </div>
                         )}
 
-                        {visibleMessages.map((msg, idx) => {
-                            if (isHiddenChatFlowMessage(msg)) return null;
-                            const prevMsg = idx > 0 ? visibleMessages[idx - 1] : null;
-                            const showTime = shouldShowTimestamp(msg.createdAt, prevMsg?.createdAt || null);
+                        {projectedMessages.map((msg, idx) => {
                             const role = uiRole(msg);
-                            const isUser = role === "user";
-                            const isSystem = role === "system";
-                            const sender = getSenderInfo(msg.senderId, msg.senderName);
-                            const isJumpTarget = highlightedJumpMessageId === msg.id;
+                            const displayContent = getMessageDisplayContent(msg);
+                            const storedActionMessageId = getStoredActionMessageId(msg);
+                            const selectableStoredId = getSelectableStoredMessageId(msg);
+                            // Menyembunyikan pesan panggilan suara/video yang berurutan menjadi satu bilah yang dapat diklik
+                            if (voiceCallGroups.memberSet.has(idx)) {
+                                const group = voiceCallGroups.groups.find(g => g.startIdx === idx);
+                                if (!group) return null; // Bukan pesan pertama dalam kelompok, dilewati
+                                const isExpanded = expandedVoiceCallIds.has(group.startId);
+                                const prevMsg = idx > 0 ? projectedMessages[idx - 1] : null;
+                                const showTs = shouldShowTimestamp(msg.createdAt, prevMsg?.createdAt || null);
+                                const typeLabel = group.callType === "video" ? "视频通话" : "语音通话";
+                                const isSelected = selectableStoredId ? multiDeleteTargetIds.includes(selectableStoredId) : false;
 
-                            if (isSystem) {
-                                if (msg.mediaType === "memory_write_request") {
-                                    return (
-                                        <Fragment key={msg.id}>
-                                            {showTime && <div className="chat-time-divider">{formatChatUiTime(msg.createdAt)}</div>}
-                                            <div data-chat-msg-id={msg.id} className={`flex justify-center my-2 px-3${isJumpTarget ? " chat-msg-jump-highlight" : ""}`}>
-                                                <MemoryWriteRequestCard
-                                                    msg={msg}
-                                                    onApprove={handleApproveMemoryRequest}
-                                                    onIgnore={handleIgnoreMemoryRequest}
-                                                />
-                                            </div>
-                                        </Fragment>
-                                    );
-                                }
-                                if (msg.mediaType === "system_instruction") {
-                                    return (
-                                        <Fragment key={msg.id}>
-                                            {showTime && <div className="chat-time-divider">{formatChatUiTime(msg.createdAt)}</div>}
-                                            <div
-                                                data-chat-msg-id={msg.id}
-                                                onClick={e => {
-                                                    if (batchSelectMode) {
-                                                        e.stopPropagation();
-                                                        toggleSelectMsg(msg.id);
-                                                    } else {
-                                                        openContextMenu(msg, e);
-                                                    }
-                                                }}
-                                                className={`chat-system-instruction-msg${batchSelectMode && selectedMsgIds.has(msg.id) ? " selected" : ""}${isJumpTarget ? " chat-msg-jump-highlight" : ""}`}
-                                            >
-                                                <SystemInstructionCard content={msg.content} />
-                                            </div>
-                                        </Fragment>
-                                    );
-                                }
                                 return (
-                                    <Fragment key={msg.id}>
-                                        {showTime && <div className="chat-time-divider">{formatChatUiTime(msg.createdAt)}</div>}
+                                    <Fragment key={group.startId}>
+                                        {showTs && <div className="chat-timestamp">{formatChatUiTime(msg.createdAt)}</div>}
                                         <div
-                                            data-chat-msg-id={msg.id}
-                                            onClick={e => {
-                                                if (batchSelectMode) {
-                                                    e.stopPropagation();
-                                                    toggleSelectMsg(msg.id);
-                                                } else {
-                                                    openContextMenu(msg, e);
+                                            id={`message-${msg.id}`}
+                                            className={`chat-sys-msg flex flex-col items-center gap-1${highlightMessageId === msg.id ? " chat-msg-highlight" : ""}${isMultiSelectMode && selectableStoredId ? " chat-msg-selectable" : ""}${isSelected ? " is-selected" : ""}`}
+                                            onClick={() => {
+                                                if (isMultiSelectMode && selectableStoredId) {
+                                                    toggleMultiSelectedMessage(selectableStoredId);
+                                                    return;
                                                 }
+                                                setExpandedVoiceCallIds(prev => {
+                                                    const next = new Set(prev);
+                                                    if (next.has(group.startId)) next.delete(group.startId);
+                                                    else next.add(group.startId);
+                                                    return next;
+                                                });
                                             }}
-                                            className={`chat-system-msg${isJumpTarget ? " chat-msg-jump-highlight" : ""}`}
+                                            onPointerDown={e => {
+                                                if (isMultiSelectMode) return;
+                                                if (e.pointerType === 'mouse' && e.button !== 0) return;
+                                                e.preventDefault();
+                                                const anchor = { x: e.clientX, y: e.clientY };
+                                                startPosRef.current = anchor;
+                                                longPressTriggeredRef.current = false;
+                                                if (longPressTimerRef.current) clearTimeout(longPressTimerRef.current);
+                                                longPressTimerRef.current = setTimeout(() => {
+                                                    longPressTriggeredRef.current = true;
+                                                    openMessageContextMenu(msg.id, anchor);
+                                                    longPressTimerRef.current = null;
+                                                }, 500);
+                                            }}
+                                            onPointerUp={handleMessagePointerUp}
+                                            onPointerCancel={handleMessagePointerCancel}
+                                            onContextMenu={e => {
+                                                if (isMultiSelectMode) {
+                                                    e.preventDefault();
+                                                    return;
+                                                }
+                                                e.preventDefault();
+                                                openMessageContextMenu(msg.id, { x: e.clientX, y: e.clientY });
+                                            }}
                                         >
-                                            {msg.content}
+                                            <div className="flex items-center gap-1.5 cursor-pointer py-0.5 px-2.5 rounded-full">
+                                                {isMultiSelectMode && selectableStoredId && (
+                                                    <span className={`chat-multi-select-box${isSelected ? " is-checked" : ""}`} aria-hidden="true">
+                                                        {isSelected && <Check size={12} strokeWidth={2.5} />}
+                                                    </span>
+                                                )}
+                                                <span className="ts-12 text-[var(--c-icon)]">
+                                                    {group.duration ? `已结束${typeLabel} · ${group.duration}` : `已结束${typeLabel}`}
+                                                </span>
+                                                <span className="ts-10 text-[var(--c-icon)]">{isExpanded ? "▾" : "▸"}</span>
+                                            </div>
+                                            {isExpanded && (
+                                                <div className="flex flex-col items-center gap-0.5 ts-11 text-[var(--c-icon)] opacity-85 pt-0.5">
+                                                    {projectedMessages.slice(group.startIdx, group.endIdx + 1).map((sub, subIdx) => (
+                                                        <div key={sub.id || subIdx}>{formatSysMsgForUI(sub.content, sub)}</div>
+                                                    ))}
+                                                </div>
+                                            )}
+                                            {activeMessageId === msg.id && renderDeleteOnlyContextMenu(
+                                                () => {
+                                                    for (let k = group.startIdx; k <= group.endIdx; k++) {
+                                                        const m = projectedMessages[k];
+                                                        if (m) deleteChatMessage(getStoredActionMessageId(m));
+                                                    }
+                                                    syncMessagesFromStorage();
+                                                },
+                                                selectableStoredId ? () => startMultiSelectFromMessage(msg) : undefined,
+                                            )}
                                         </div>
                                     </Fragment>
                                 );
                             }
 
-                            const standaloneCard = isStandaloneCard(msg);
-                            const bubbleStyle: React.CSSProperties | undefined = standaloneCard
-                                ? STANDALONE_CARD_BUBBLE_STYLE
-                                : undefined;
+                            if (isHiddenChatFlowMessage(msg, displayContent)) {
+                                return null;
+                            }
+
+                            const prevMsg = idx > 0 ? projectedMessages[idx - 1] : null;
+                            const showTs = shouldShowTimestamp(msg.createdAt, prevMsg?.createdAt || null);
+
+                            if (role === "system") {
+                                if (msg.mediaType === "memory_write_request") {
+                                    const isSelected = selectableStoredId ? multiDeleteTargetIds.includes(selectableStoredId) : false;
+                                    return (
+                                        <Fragment key={msg.id}>
+                                            {showTs && <div className="chat-timestamp">{formatChatUiTime(msg.createdAt)}</div>}
+                                            <div
+                                                id={`message-${msg.id}`}
+                                                className={`chat-sys-msg flex flex-col items-center relative${highlightMessageId === msg.id ? " chat-msg-highlight" : ""}${isMultiSelectMode && selectableStoredId ? " chat-msg-selectable" : ""}${isSelected ? " is-selected" : ""}`}
+                                                onClick={() => {
+                                                    if (isMultiSelectMode && selectableStoredId) {
+                                                        toggleMultiSelectedMessage(selectableStoredId);
+                                                    }
+                                                }}
+                                                onPointerDown={e => handleMessagePointerDown(e, msg.id)}
+                                                onPointerUp={handleMessagePointerUp}
+                                                onPointerCancel={handleMessagePointerCancel}
+                                                onContextMenu={e => {
+                                                    if (isMultiSelectMode) {
+                                                        e.preventDefault();
+                                                        return;
+                                                    }
+                                                    e.preventDefault();
+                                                    openMessageContextMenu(msg.id, { x: e.clientX, y: e.clientY });
+                                                }}
+                                            >
+                                                <div className="flex items-center gap-2">
+                                                    {isMultiSelectMode && selectableStoredId && (
+                                                        <span className={`chat-multi-select-box${isSelected ? " is-checked" : ""}`} aria-hidden="true">
+                                                            {isSelected && <Check size={12} strokeWidth={2.5} />}
+                                                        </span>
+                                                    )}
+                                                    <MemoryWriteRequestCard
+                                                        msg={msg}
+                                                        onApprove={handleApproveMemoryWrite}
+                                                        onIgnore={handleIgnoreMemoryWrite}
+                                                    />
+                                                </div>
+                                                {activeMessageId === msg.id && renderSystemContextMenu(msg)}
+                                            </div>
+                                        </Fragment>
+                                    );
+                                }
+                                // Pemberitahuan tindakan sistem (kolek/pemberitahuan admin grup): notifikasi sistem kecil berwarna abu-abu di tengah, mendukung tekan lama untuk menghapus
+                                if (ACTION_MEDIA_TYPES.has(msg.mediaType || "")) {
+                                    const isSelected = selectableStoredId ? multiDeleteTargetIds.includes(selectableStoredId) : false;
+                                    return (
+                                        <Fragment key={msg.id}>
+                                            {showTs && <div className="chat-timestamp">{formatChatUiTime(msg.createdAt)}</div>}
+                                            <div
+                                                id={`message-${msg.id}`}
+                                                className={`chat-sys-msg relative${highlightMessageId === msg.id ? " chat-msg-highlight" : ""}${isMultiSelectMode && selectableStoredId ? " chat-msg-selectable" : ""}${isSelected ? " is-selected" : ""}`}
+                                                onClick={() => {
+                                                    if (isMultiSelectMode && selectableStoredId) {
+                                                        toggleMultiSelectedMessage(selectableStoredId);
+                                                    }
+                                                }}
+                                                onPointerDown={e => handleMessagePointerDown(e, msg.id)}
+                                                onPointerUp={handleMessagePointerUp}
+                                                onPointerCancel={handleMessagePointerCancel}
+                                                onContextMenu={e => {
+                                                    if (isMultiSelectMode) {
+                                                        e.preventDefault();
+                                                        return;
+                                                    }
+                                                    e.preventDefault();
+                                                    openMessageContextMenu(msg.id, { x: e.clientX, y: e.clientY });
+                                                }}
+                                            >
+                                                {isMultiSelectMode && selectableStoredId && (
+                                                    <span className={`chat-multi-select-box${isSelected ? " is-checked" : ""}`} aria-hidden="true">
+                                                        {isSelected && <Check size={12} strokeWidth={2.5} />}
+                                                    </span>
+                                                )}
+                                                {displayContent}
+                                                {activeMessageId === msg.id && renderSystemContextMenu(msg)}
+                                            </div>
+                                        </Fragment>
+                                    );
+                                }
+                                if (isSystemInstructionMessage(msg)) {
+                                    const isEditingInstruction = editingMessageId === msg.id;
+                                    const isSelected = selectableStoredId ? multiDeleteTargetIds.includes(selectableStoredId) : false;
+                                    return (
+                                        <Fragment key={msg.id}>
+                                            {showTs && <div className="chat-timestamp">{formatChatUiTime(msg.createdAt)}</div>}
+                                            <div
+                                                id={`message-${msg.id}`}
+                                                className={`chat-sys-msg flex flex-col items-center relative${highlightMessageId === msg.id ? " chat-msg-highlight" : ""}${isMultiSelectMode && selectableStoredId ? " chat-msg-selectable" : ""}${isSelected ? " is-selected" : ""}`}
+                                                onClick={() => {
+                                                    if (isMultiSelectMode && selectableStoredId) {
+                                                        toggleMultiSelectedMessage(selectableStoredId);
+                                                    }
+                                                }}
+                                                onPointerDown={e => {
+                                                    if (isEditingInstruction) return;
+                                                    handleMessagePointerDown(e, msg.id);
+                                                }}
+                                                onPointerUp={handleMessagePointerUp}
+                                                onPointerCancel={handleMessagePointerCancel}
+                                                onContextMenu={e => {
+                                                    if (isMultiSelectMode || isEditingInstruction) {
+                                                        e.preventDefault();
+                                                        return;
+                                                    }
+                                                    e.preventDefault();
+                                                    openMessageContextMenu(msg.id, { x: e.clientX, y: e.clientY });
+                                                }}
+                                            >
+                                                <div className="flex items-center gap-2 w-full justify-center">
+                                                    {isMultiSelectMode && selectableStoredId && (
+                                                        <span className={`chat-multi-select-box${isSelected ? " is-checked" : ""}`} aria-hidden="true">
+                                                            {isSelected && <Check size={12} strokeWidth={2.5} />}
+                                                        </span>
+                                                    )}
+                                                    {isEditingInstruction ? (
+                                                        <div className="chat-system-instruction-card flex flex-col gap-2 w-full">
+                                                            <SystemInstructionCard content={editingContent} />
+                                                            <textarea
+                                                                value={editingContent}
+                                                                onChange={e => setEditingContent(e.target.value)}
+                                                                rows={3}
+                                                                className="ui-input ts-13 w-full"
+                                                            />
+                                                            <div className="flex justify-end gap-2">
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => {
+                                                                        setEditingMessageId(null);
+                                                                        setEditingContent("");
+                                                                    }}
+                                                                    className="ui-btn ui-btn-outline ts-12 px-2.5 py-1"
+                                                                >
+                                                                    取消
+                                                                </button>
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={handleEditMessageSave}
+                                                                    className="ui-btn ui-btn-primary ts-12 px-2.5 py-1"
+                                                                >
+                                                                    保存
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    ) : (
+                                                        <div className="chat-system-instruction-card">
+                                                            <SystemInstructionCard content={msg.content} />
+                                                        </div>
+                                                    )}
+                                                </div>
+                                                {activeMessageId === msg.id && renderSystemContextMenu(msg)}
+                                            </div>
+                                        </Fragment>
+                                    );
+                                }
+                                const isSelected = selectableStoredId ? multiDeleteTargetIds.includes(selectableStoredId) : false;
+                                return (
+                                    <Fragment key={msg.id}>
+                                        {showTs && <div className="chat-timestamp">{formatChatUiTime(msg.createdAt)}</div>}
+                                        <div
+                                            id={`message-${msg.id}`}
+                                            className={`chat-sys-msg relative${highlightMessageId === msg.id ? " chat-msg-highlight" : ""}${isMultiSelectMode && selectableStoredId ? " chat-msg-selectable" : ""}${isSelected ? " is-selected" : ""}`}
+                                            onClick={() => {
+                                                if (isMultiSelectMode && selectableStoredId) {
+                                                    toggleMultiSelectedMessage(selectableStoredId);
+                                                }
+                                            }}
+                                            onPointerDown={e => handleMessagePointerDown(e, msg.id)}
+                                            onPointerUp={handleMessagePointerUp}
+                                            onPointerCancel={handleMessagePointerCancel}
+                                            onContextMenu={e => {
+                                                if (isMultiSelectMode) {
+                                                    e.preventDefault();
+                                                    return;
+                                                }
+                                                e.preventDefault();
+                                                openMessageContextMenu(msg.id, { x: e.clientX, y: e.clientY });
+                                            }}
+                                        >
+                                            {isMultiSelectMode && selectableStoredId && (
+                                                <span className={`chat-multi-select-box${isSelected ? " is-checked" : ""}`} aria-hidden="true">
+                                                    {isSelected && <Check size={12} strokeWidth={2.5} />}
+                                                </span>
+                                            )}
+                                            {msg.mediaType === "music_not_found" ? (
+                                                <>
+                                                    {displayContent} <span className="music-search-link" onClick={() => window.dispatchEvent(new CustomEvent("music-open-search", { detail: { q: msg.mediaData?.musicTitle || "" } }))}>去音乐库搜索</span>
+                                                </>
+                                            ) : displayContent.startsWith("没有找到这个音乐哦~") ? (
+                                                <>
+                                                    没有找到这个音乐哦~ <span className="music-search-link" onClick={() => window.dispatchEvent(new CustomEvent("music-open-search", { detail: { q: "" } }))}>去音乐库搜索</span>
+                                                </>
+                                            ) : formatSysMsgForUI(displayContent, msg)}
+                                            {activeMessageId === msg.id && renderSystemContextMenu(msg)}
+                                        </div>
+                                    </Fragment>
+                                );
+                            }
+
+                            if (msg.isRetracted) {
+                                const who = role === "user" ? "你" : (msg.senderName || character?.name || "对方");
+                                const isSelected = selectableStoredId ? multiDeleteTargetIds.includes(selectableStoredId) : false;
+                                return (
+                                    <Fragment key={msg.id}>
+                                        {showTs && <div className="chat-timestamp">{formatChatUiTime(msg.createdAt)}</div>}
+                                        <div
+                                            id={`message-${msg.id}`}
+                                            className={`chat-sys-msg relative${highlightMessageId === msg.id ? " chat-msg-highlight" : ""}${isMultiSelectMode && selectableStoredId ? " chat-msg-selectable" : ""}${isSelected ? " is-selected" : ""}`}
+                                            onClick={() => {
+                                                if (isMultiSelectMode && selectableStoredId) {
+                                                    toggleMultiSelectedMessage(selectableStoredId);
+                                                }
+                                            }}
+                                            onPointerDown={e => handleMessagePointerDown(e, msg.id)}
+                                            onPointerUp={handleMessagePointerUp}
+                                            onPointerCancel={handleMessagePointerCancel}
+                                            onContextMenu={e => {
+                                                if (isMultiSelectMode) {
+                                                    e.preventDefault();
+                                                    return;
+                                                }
+                                                e.preventDefault();
+                                                openMessageContextMenu(msg.id, { x: e.clientX, y: e.clientY });
+                                            }}
+                                        >
+                                            {isMultiSelectMode && selectableStoredId && (
+                                                <span className={`chat-multi-select-box${isSelected ? " is-checked" : ""}`} aria-hidden="true">
+                                                    {isSelected && <Check size={12} strokeWidth={2.5} />}
+                                                </span>
+                                            )}
+                                            {who}撤回了一条消息
+                                            {activeMessageId === msg.id && renderDeleteOnlyContextMenu(
+                                                () => handleDeleteMessage(storedActionMessageId),
+                                                selectableStoredId ? () => startMultiSelectFromMessage(msg) : undefined,
+                                            )}
+                                        </div>
+                                    </Fragment>
+                                );
+                            }
+
+                            // ── Pesan biasa (user / assistant) ──
+                            const isUser = role === "user";
+                            const senderChar = isUser ? null : (msg.senderCharacterId ? groupCharMap.get(msg.senderCharacterId) : character);
+                            const senderName = isUser ? (userIdentity?.name || "") : (msg.senderName || senderChar?.name || "");
+                            const isStandaloneMedia = isChatVisualMedia(msg) && !displayContent.trim();
+                            const isCardMedia = !isStandaloneMedia && !!msg.mediaType && CHAT_MEDIA_BUBBLE_TYPES.has(msg.mediaType);
+                            const hasStateValues = Boolean(msg.stateValues && msg.stateValues.length > 0);
+                            // Bilah status kustom: cap hanya dicap pada pesan baru yang dibuat saat custom aktif;
+                            // pesan historis/lama tanpa cap tetap merender bilah status bawaan secara stabil
+                            const useCustomStatus = msg.statusRegionMode === "custom" && customStatusActive;
+                            const hasStatusBlock = Boolean(msg.statusPanel) && !useCustomStatus;
+                            const isSelected = selectableStoredId ? multiDeleteTargetIds.includes(selectableStoredId) : false;
 
                             return (
                                 <Fragment key={msg.id}>
-                                    {showTime && (
-                                        <div className="chat-time-divider">
-                                            {formatChatUiTime(msg.createdAt)}
-                                        </div>
-                                    )}
+                                    {showTs && <div className="chat-timestamp">{formatChatUiTime(msg.createdAt)}</div>}
                                     <div
-                                        data-chat-msg-id={msg.id}
-                                        className={`chat-msg-row ${isUser ? "chat-msg-row-user" : "chat-msg-row-assistant"}${batchSelectMode ? " chat-msg-selectable" : ""}${isJumpTarget ? " chat-msg-jump-highlight" : ""}`}
+                                        id={`message-${msg.id}`}
+                                        className={`chat-msg-row ${role}${highlightMessageId === msg.id ? " chat-msg-highlight" : ""}${isMultiSelectMode && selectableStoredId ? " chat-msg-selectable" : ""}${isSelected ? " is-selected" : ""}`}
                                         onClick={() => {
-                                            if (batchSelectMode) toggleSelectMsg(msg.id);
+                                            if (isMultiSelectMode && selectableStoredId) {
+                                                toggleMultiSelectedMessage(selectableStoredId);
+                                            }
                                         }}
                                     >
-                                        {batchSelectMode && (
-                                            <div className={`chat-select-checkbox${selectedMsgIds.has(msg.id) ? " checked" : ""}`}>
-                                                {selectedMsgIds.has(msg.id) && <Check size={13} strokeWidth={2.5} />}
-                                            </div>
+                                        {isMultiSelectMode && selectableStoredId && (
+                                            <span className={`chat-multi-select-box${isSelected ? " is-checked" : ""}`} aria-hidden="true">
+                                                {isSelected && <Check size={12} strokeWidth={2.5} />}
+                                            </span>
                                         )}
-
                                         {!isUser && (
-                                            <div className="chat-msg-avatar-wrap">
-                                                {sender.avatar ? (
-                                                    <img src={sender.avatar} alt={sender.name} className="chat-msg-avatar" />
+                                            <div className="chat-avatar">
+                                                {senderChar?.avatar ? (
+                                                    <img src={senderChar.avatar} alt="" className="w-full h-full object-cover" />
                                                 ) : (
-                                                    <ChatFallbackAvatar label={sender.name} className="chat-msg-avatar" />
+                                                    <ChatFallbackAvatar
+                                                        name={senderName}
+                                                        characterId={msg.senderCharacterId || session.contactId}
+                                                        size={38}
+                                                    />
                                                 )}
                                             </div>
                                         )}
+                                        <div className={`chat-msg-main ${role}`}>
+                                            {!isUser && session.isGroup && senderName && (
+                                                <div className="chat-group-sender-name">
+                                                    <span>{senderName}</span>
+                                                    {renderGroupRoleBadge(msg.senderCharacterId)}
+                                                </div>
+                                            )}
 
-                                        <div className={`chat-msg-content-col ${isUser ? "items-end" : "items-start"}`}>
-                                            {isGroup && !isUser && (
-                                                <div className="chat-msg-sender-row">
-                                                    <span className="chat-msg-sender-name">{sender.name}</span>
-                                                    {sender.role && (
-                                                        <span className={`chat-group-role-badge role-${sender.role}`}>
-                                                            {sender.role === "owner" ? "Owner" : "Admin"}
+                                            {/* Rantai penalaran asisten (pintu masuk ringkas satu baris, diklik untuk membuka lembar bawah) */}
+                                            {!isUser && msg.reasoningText && (
+                                                <div className="chat-reasoning-trigger-wrap">
+                                                    <button
+                                                        type="button"
+                                                        className="chat-reasoning-trigger"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            setReasoningSheetText(msg.reasoningText!);
+                                                        }}
+                                                    >
+                                                        <span className="chat-reasoning-trigger-dot" />
+                                                        <span className="chat-reasoning-trigger-label">
+                                                            {reasoningPreviewLine(msg.reasoningText)}
                                                         </span>
+                                                        <ChevronRight size={14} className="chat-reasoning-trigger-chevron" />
+                                                    </button>
+                                                </div>
+                                            )}
+
+                                            {/* Area lipat asisten: bilah status / monolog batin / nilai status / bilah status kustom */}
+                                            {!isUser && (hasStatusBlock || msg.innerMonologue || hasStateValues || (useCustomStatus && msg.statusPanel)) && (
+                                                <div className="chat-folded-bar">
+                                                    <div className="flex flex-wrap gap-1.5">
+                                                        {hasStatusBlock && (
+                                                            <button
+                                                                onClick={(e) => { e.stopPropagation(); setExpandedThinkingId(prev => prev === `${msg.id}_status` ? null : `${msg.id}_status`); }}
+                                                                className={`chat-folded-pill${expandedMonologueId === `${msg.id}_status` ? " is-active" : ""}`}
+                                                            >
+                                                                <span>✦</span>
+                                                                <span>状态栏</span>
+                                                            </button>
+                                                        )}
+                                                        {msg.innerMonologue && (
+                                                            <button
+                                                                onClick={(e) => { e.stopPropagation(); setExpandedThinkingId(prev => prev === `${msg.id}_mono` ? null : `${msg.id}_mono`); }}
+                                                                className={`chat-folded-pill${expandedMonologueId === `${msg.id}_mono` ? " is-active" : ""}`}
+                                                            >
+                                                                <span>💭</span>
+                                                                <span>内心独白</span>
+                                                            </button>
+                                                        )}
+                                                        {hasStateValues && (
+                                                            <button
+                                                                onClick={(e) => { e.stopPropagation(); setExpandedThinkingId(prev => prev === `${msg.id}_state` ? null : `${msg.id}_state`); }}
+                                                                className={`chat-folded-pill${expandedMonologueId === `${msg.id}_state` ? " is-active" : ""}`}
+                                                            >
+                                                                <span>📊</span>
+                                                                <span>状态值</span>
+                                                            </button>
+                                                        )}
+                                                    </div>
+                                                    {hasStatusBlock && expandedMonologueId === `${msg.id}_status` && (
+                                                        <div className="chat-folded-content">
+                                                            <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>
+                                                                {msg.statusPanel!}
+                                                            </ReactMarkdown>
+                                                        </div>
+                                                    )}
+                                                    {msg.innerMonologue && expandedMonologueId === `${msg.id}_mono` && (
+                                                        <div className="chat-folded-content">
+                                                            {msg.innerMonologue}
+                                                        </div>
+                                                    )}
+                                                    {hasStateValues && expandedMonologueId === `${msg.id}_state` && (
+                                                        <div className="chat-folded-content">
+                                                            <StateValuesPanel values={msg.stateValues!} />
+                                                        </div>
+                                                    )}
+                                                    {useCustomStatus && msg.statusPanel && (
+                                                        <CustomStatusFrame
+                                                            config={statusRegionCfg}
+                                                            statusPanel={msg.statusPanel}
+                                                            innerMonologue={msg.innerMonologue}
+                                                            stateValues={msg.stateValues}
+                                                            rawResponseText={msg.rawResponseText}
+                                                            sessionId={session.id}
+                                                            characterId={msg.senderCharacterId || session.contactId}
+                                                            messageId={msg.id}
+                                                        />
                                                     )}
                                                 </div>
                                             )}
 
-                                            {!isUser && msg.reasoningText && (
-                                                <details className="chat-reasoning-details mb-1">
-                                                    <summary className="chat-reasoning-summary">
-                                                        <span className="chat-reasoning-chevron" aria-hidden="true">▸</span>
-                                                        <span className="chat-reasoning-summary-text">{reasoningPreviewLine(msg.reasoningText)}</span>
-                                                    </summary>
-                                                    <div className="chat-reasoning-body">
-                                                        {translateReasoningText(msg.reasoningText)}
+                                            {/* Edit mode vs normal display */}
+                                            {editingMessageId === msg.id ? (
+                                                <div className="flex flex-col gap-1.5 w-full max-w-[260px]">
+                                                    <textarea
+                                                        value={editingContent}
+                                                        onChange={e => setEditingContent(e.target.value)}
+                                                        onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleEditMessageSave(); } }}
+                                                        className="ui-input ts-13 py-1.5 px-2.5 w-full"
+                                                        rows={2}
+                                                        autoFocus
+                                                    />
+                                                    <div className="flex gap-1.5 justify-end">
+                                                        <button onClick={() => setEditingMessageId(null)} className="ui-btn ui-btn-outline ts-11 py-[3px] px-2">取消</button>
+                                                        <button onClick={handleEditMessageSave} className="ui-btn ui-btn-primary ts-11 py-[3px] px-2">保存</button>
                                                     </div>
-                                                </details>
+                                                </div>
+                                            ) : (
+                                                <div
+                                                    onPointerDown={e => handleMessagePointerDown(e, msg.id)}
+                                                    onPointerUp={handleMessagePointerUp}
+                                                    onPointerCancel={handleMessagePointerCancel}
+                                                    onContextMenu={e => {
+                                                        if (isMultiSelectMode) {
+                                                            e.preventDefault();
+                                                            return;
+                                                        }
+                                                        e.preventDefault();
+                                                        openMessageContextMenu(msg.id, { x: e.clientX, y: e.clientY });
+                                                    }}
+                                                    className={`chat-bubble ${role}${isStandaloneMedia || isCardMedia ? " chat-bubble-media" : ""}`}
+                                                    style={isStandaloneMedia ? STANDALONE_CARD_BUBBLE_STYLE : undefined}
+                                                    data-media-type={msg.mediaType || undefined}
+                                                >
+                                                    <MessageBubble
+                                                        msg={msg}
+                                                        displayContent={displayContent}
+                                                        stickerReady={stickerReady}
+                                                        isUser={isUser}
+                                                        characterId={session.contactId}
+                                                        characterIds={session.isGroup ? session.participantIds : [session.contactId]}
+                                                        characterName={senderName || character?.name || "对方"}
+                                                        userName={userIdentity?.name || "你"}
+                                                        showVoiceText={voiceTextIds.has(msg.id)}
+                                                        onToggleVoiceText={() => setVoiceTextIds(prev => { const next = new Set(prev); if (next.has(msg.id)) next.delete(msg.id); else next.add(msg.id); return next; })}
+                                                        onJumpToQuote={jumpToStoredMessage}
+                                                        onPlayMusic={handleMusicCardPlay}
+                                                        onMediaDetail={setMediaDetailMsg}
+                                                        onSendMessage={(content) => handleSendText(content)}
+                                                        onOpenCustomApp={(targetSessionId, payload) => {
+                                                            window.dispatchEvent(new CustomEvent("open-app", {
+                                                                detail: {
+                                                                    appId: toCustomAppIconId(payload.appId),
+                                                                    launchContext: {
+                                                                        source: "chat_app_card",
+                                                                        sessionId: targetSessionId,
+                                                                        characterId: session.contactId,
+                                                                        isGroup: Boolean(session.isGroup),
+                                                                        ...payload,
+                                                                    },
+                                                                },
+                                                            }));
+                                                        }}
+                                                        onRedPacketAction={(actionType, targetMsg) => {
+                                                            const charN = senderName || character?.name || "对方";
+                                                            const userN = userIdentity?.name || "你";
+                                                            const sysText = actionType === "accept_red_packet"
+                                                                ? `${userN}领取了${charN}的红包`
+                                                                : actionType === "accept_transfer"
+                                                                    ? `${userN}领取了${charN}的转账`
+                                                                    : actionType === "accept_payment_request"
+                                                                        ? `${userN}接受了${charN}的代付请求`
+                                                                        : actionType === "decline_payment_request"
+                                                                            ? `${userN}拒绝了${charN}的代付请求`
+                                                                            : `${userN}退回了${charN}的转账`;
+                                                            let updatedMediaData = {
+                                                                ...targetMsg.mediaData,
+                                                                status: actionType === "accept_red_packet"
+                                                                    ? ("opened" as const)
+                                                                    : actionType === "accept_transfer"
+                                                                        ? ("received" as const)
+                                                                        : actionType === "accept_payment_request"
+                                                                            ? ("paid" as const)
+                                                                            : ("declined" as const),
+                                                            };
+                                                            if (actionType === "accept_payment_request" || actionType === "decline_payment_request") {
+                                                                settleShoppingPaymentRequest({
+                                                                    orderId: targetMsg.mediaData?.shoppingOrderId,
+                                                                    requestId: targetMsg.mediaData?.paymentRequestId,
+                                                                    accepted: actionType === "accept_payment_request",
+                                                                    payerCharacterId: GROUP_SELF_KEY,
+                                                                    payerCharacterName: userN,
+                                                                });
+                                                                updatedMediaData = {
+                                                                    ...updatedMediaData,
+                                                                    paymentResolvedAt: new Date().toISOString(),
+                                                                    paymentPayerId: GROUP_SELF_KEY,
+                                                                    paymentPayerName: userN,
+                                                                };
+                                                            }
+                                                            updateMessageMediaData(targetMsg.id, updatedMediaData);
+                                                            let creditedMsg: ChatMessage = { ...targetMsg, mediaData: updatedMediaData };
+                                                            if (actionType === "accept_red_packet" || actionType === "accept_transfer") {
+                                                                creditedMsg = creditIncomingMoneyMessage(creditedMsg, actionType);
+                                                            }
+                                                            setMessages(prev => prev.map(m => m.id === targetMsg.id ? creditedMsg : m));
+                                                            // Memasukkan pemberitahuan tindakan ke riwayat agar AI mengetahuinya
+                                                            const sysMsg = pushChatMessage({
+                                                                sessionId: session.id,
+                                                                role: "user",
+                                                                content: sysText,
+                                                                mediaType: actionType as ChatMessage["mediaType"],
+                                                            });
+                                                            setMessages(prev => [...prev, sysMsg]);
+                                                            setPendingGenerate(true);
+                                                        }}
+                                                    />
+                                                </div>
                                             )}
 
-                                            <div
-                                                style={bubbleStyle}
-                                                onContextMenu={e => {
-                                                    if (batchSelectMode) return;
-                                                    e.preventDefault();
-                                                    openContextMenu(msg, e);
-                                                }}
-                                                onClick={e => {
-                                                    if (batchSelectMode) return;
-                                                    if (standaloneCard || msg.mediaType === "audio" || msg.mediaType === "video_call" || msg.mediaType === "quote") {
-                                                        openContextMenu(msg, e);
-                                                    }
-                                                }}
-                                            >
-                                                <MessageBubble
-                                                    message={msg}
-                                                    characterName={sender.name}
-                                                    onAcceptRedPacket={handleAcceptRedPacket}
-                                                    onDeclineRedPacket={handleDeclineRedPacket}
-                                                    onAcceptTransfer={handleAcceptTransfer}
-                                                    onDeclineTransfer={handleDeclineTransfer}
-                                                    onAcceptPaymentRequest={handleAcceptPaymentRequest}
-                                                    onDeclinePaymentRequest={handleDeclinePaymentRequest}
-                                                    onRetryGeneratedImage={handleRetryGeneratedImage}
-                                                    onOpenMediaDetail={setMediaDetailMsg}
-                                                    onJumpToMessage={jumpToMessageInChat}
-                                                    onContextMenu={e => openContextMenu(msg, e)}
-                                                />
-                                            </div>
+                                            {/* Menu konteks melayang */}
+                                            {activeMessageId === msg.id && renderBubbleContextMenu(msg)}
                                         </div>
-
-                                        {isUser && (
-                                            <div className="chat-msg-avatar-wrap">
-                                                {sender.avatar ? (
-                                                    <img src={sender.avatar} alt={sender.name} className="chat-msg-avatar" />
-                                                ) : (
-                                                    <ChatFallbackAvatar label={sender.name} className="chat-msg-avatar" />
-                                                )}
-                                            </div>
-                                        )}
                                     </div>
                                 </Fragment>
                             );
                         })}
 
-                        {/* Streaming preview bubbles while online generation is in progress */}
-                        {streamPreview?.texts && streamPreview.texts.map((t, i) => (
-                            <div key={`stream-single-${i}`} className="chat-msg-row chat-msg-row-assistant chat-streaming-preview">
-                                <div className="chat-msg-avatar-wrap">
-                                    {character?.avatar ? (
-                                        <img src={character.avatar} alt={character.name} className="chat-msg-avatar" />
-                                    ) : (
-                                        <ChatFallbackAvatar label={character?.name || currentSession.name} className="chat-msg-avatar" />
-                                    )}
-                                </div>
-                                <div className="chat-msg-content-col items-start">
-                                    <div className="chat-bubble chat-bubble-assistant">
-                                        <BilingualTextBlock text={t} mode="markdown" defaultExpanded={false} />
-                                    </div>
-                                </div>
-                            </div>
-                        ))}
-
-                        {streamPreview?.parts && streamPreview.parts.map((part, pIdx) => {
-                            const memberSender = getSenderInfo(part.characterId, part.characterName);
-                            return part.texts.map((t, tIdx) => (
-                                <div key={`stream-grp-${pIdx}-${tIdx}`} className="chat-msg-row chat-msg-row-assistant chat-streaming-preview">
-                                    <div className="chat-msg-avatar-wrap">
-                                        {memberSender.avatar ? (
-                                            <img src={memberSender.avatar} alt={memberSender.name} className="chat-msg-avatar" />
-                                        ) : (
-                                            <ChatFallbackAvatar label={memberSender.name} className="chat-msg-avatar" />
-                                        )}
-                                    </div>
-                                    <div className="chat-msg-content-col items-start">
-                                        {isGroup && tIdx === 0 && (
-                                            <div className="chat-msg-sender-row">
-                                                <span className="chat-msg-sender-name">{memberSender.name}</span>
+                        {/* Gelembung pratinjau pembuatan streaming online (chat pribadi / grup): langsung menghilang saat teks penuh tiba, digantikan oleh pesan asli di atas */}
+                        {streamPreview && !isMultiSelectMode && (
+                            streamPreview.parts ? (
+                                streamPreview.parts.map((part, pIdx) => {
+                                    const senderChar = groupCharMap.get(part.characterId);
+                                    const lastIdx = part.texts.length - 1;
+                                    return part.texts.map((seg, sIdx) => {
+                                        const isTypingSeg = sIdx === lastIdx;
+                                        return (
+                                            <div key={`stream-${pIdx}-${sIdx}`} className="chat-msg-row assistant">
+                                                <div className="chat-avatar">
+                                                    {senderChar?.avatar ? (
+                                                        <img src={senderChar.avatar} alt="" className="w-full h-full object-cover" />
+                                                    ) : (
+                                                        <ChatFallbackAvatar name={part.characterName} characterId={part.characterId} size={38} />
+                                                    )}
+                                                </div>
+                                                <div className="chat-msg-main assistant">
+                                                    {sIdx === 0 && part.characterName && (
+                                                        <div className="chat-group-sender-name">
+                                                            <span>{part.characterName}</span>
+                                                            {renderGroupRoleBadge(part.characterId)}
+                                                        </div>
+                                                    )}
+                                                    <div className={`chat-bubble assistant chat-streaming-bubble${isTypingSeg ? " is-typing" : ""}`}>
+                                                        <BilingualTextBlock text={seg} mode="plain" defaultExpanded={true} />
+                                                    </div>
+                                                </div>
                                             </div>
-                                        )}
-                                        <div className="chat-bubble chat-bubble-assistant">
-                                            <BilingualTextBlock text={t} mode="markdown" defaultExpanded={false} />
+                                        );
+                                    });
+                                })
+                            ) : (
+                                (streamPreview.texts || []).map((seg, sIdx, arr) => {
+                                    const isTypingSeg = sIdx === arr.length - 1;
+                                    return (
+                                        <div key={`stream-${sIdx}`} className="chat-msg-row assistant">
+                                            <div className="chat-avatar">
+                                                {character?.avatar ? (
+                                                    <img src={character.avatar} alt="" className="w-full h-full object-cover" />
+                                                ) : (
+                                                    <ChatFallbackAvatar name={character?.name || "对方"} characterId={session.contactId} size={38} />
+                                                )}
+                                            </div>
+                                            <div className="chat-msg-main assistant">
+                                                <div className={`chat-bubble assistant chat-streaming-bubble${isTypingSeg ? " is-typing" : ""}`}>
+                                                    <BilingualTextBlock text={seg} mode="plain" defaultExpanded={true} />
+                                                </div>
+                                            </div>
                                         </div>
-                                    </div>
-                                </div>
-                            ));
-                        })}
-
-                        {isGenerating && !streamPreview && (
-                            <div className="chat-typing-indicator">
-                                <span className="chat-typing-dot" />
-                                <span className="chat-typing-dot" />
-                                <span className="chat-typing-dot" />
-                            </div>
+                                    );
+                                })
+                            )
                         )}
                     </>
                 )}
-                <div ref={listEndRef} />
+
+                {/* Slot plugin di bagian bawah daftar pesan */}
+                <ChatPluginSlot name="chat.messageListBottom" slotProps={{ isGroup, offlineMode }} />
             </div>
 
-            {/* Batch delete bottom bar */}
-            {batchSelectMode && (
-                <div className="chat-batch-bar">
-                    <span className="ts-13 text-[var(--c-text)]">
-                        {selectedMsgIds.size} selected
-                    </span>
+            {/* Efek layar penuh (hujan emoji / kembang api / dadu), tidak mengganggu klik tombol di bawah */}
+            <ChatScreenEffectOverlay
+                effect={activeScreenEffect}
+                onDone={() => setActiveScreenEffect(null)}
+            />
+
+            {/* Panel bawah: bilah aksi multi-pilih atau bilah input normal */}
+            {isMultiSelectMode ? (
+                <div className="chat-multi-select-bar chat-room-main-pane" data-ui="multi-select-bar">
                     <button
-                        onClick={handleBatchDelete}
-                        disabled={selectedMsgIds.size === 0}
-                        className="ui-btn ui-btn-danger ts-13 px-4 py-1.5"
+                        onClick={cancelMultiSelect}
+                        className="ui-btn ui-btn-outline"
                     >
-                        Delete ({selectedMsgIds.size})
+                        取消
+                    </button>
+                    <button
+                        onClick={confirmMultiDelete}
+                        className="ui-btn ui-btn-danger"
+                    >
+                        删除 ({multiDeleteTargetIds.length})
                     </button>
                 </div>
+            ) : offlineMode ? (
+                <OfflineTextInputBar
+                    ref={offlineTextInputRef}
+                    isOfflineGenerating={isOfflineGenerating}
+                    isSpectator={Boolean(session.isGroup && session.isSpectator)}
+                    showEmojiPanel={showEmojiPanel}
+                    enterToSendEnabled={enterToSendEnabled}
+                    onToggleOfflineMode={toggleOfflineMode}
+                    onCloseEmojiPanel={() => setShowEmojiPanel(false)}
+                    onToggleEmojiPanel={() => setShowEmojiPanel(prev => !prev)}
+                    onSendText={handleOfflineSend}
+                    onStopGeneration={clearOfflineGeneration}
+                />
+            ) : (
+                <ChatTextInputBar
+                    ref={chatTextInputRef}
+                    characterName={character?.name || "对方"}
+                    characterId={session.contactId}
+                    stickerCharacterIds={session.isGroup ? session.participantIds : undefined}
+                    isGroup={Boolean(session.isGroup)}
+                    isSpectator={Boolean(session.isGroup && session.isSpectator)}
+                    muteUntilMs={session.isGroup ? (session.groupMutes?.[GROUP_SELF_KEY] || 0) : 0}
+                    isGenerating={isGenerating}
+                    theaterMode={theaterMode}
+                    enterToSendEnabled={enterToSendEnabled}
+                    quotingMessage={quotingMessage}
+                    showEmojiPanel={showEmojiPanel}
+                    showStickerPanel={showStickerPanel}
+                    showPlusMenu={showPlusMenu}
+                    customPlusActions={customPlusActions}
+                    onClearQuote={() => setQuotingMessage(null)}
+                    onToggleOfflineMode={toggleOfflineMode}
+                    onClosePanels={() => {
+                        setShowPlusMenu(false);
+                        setShowEmojiPanel(false);
+                        setShowStickerPanel(false);
+                    }}
+                    onToggleEmojiPanel={() => {
+                        setShowEmojiPanel(prev => !prev);
+                        setShowStickerPanel(false);
+                        setShowPlusMenu(false);
+                    }}
+                    onToggleStickerPanel={() => {
+                        setShowStickerPanel(prev => !prev);
+                        setShowEmojiPanel(false);
+                        setShowPlusMenu(false);
+                    }}
+                    onTogglePlusMenu={() => {
+                        setShowPlusMenu(prev => !prev);
+                        setShowEmojiPanel(false);
+                        setShowStickerPanel(false);
+                    }}
+                    onToggleTheaterMode={toggleTheaterMode}
+                    onCloseTheaterMode={closeTheaterMode}
+                    onOpenRichModal={(modal) => {
+                        setRichModal(modal);
+                        setShowPlusMenu(false);
+                    }}
+                    onOpenCustomPlusAction={handleOpenCustomPlusAction}
+                    onStartVideoCall={() => {
+                        setCallInitiator("user");
+                        setShowVideoCall(true);
+                        setShowPlusMenu(false);
+                    }}
+                    onStartVoiceCall={() => {
+                        setCallInitiator("user");
+                        setShowVoiceCall(true);
+                        setShowPlusMenu(false);
+                    }}
+                    onSendText={handleSendText}
+                    onStopGeneration={clearStuckGeneration}
+                    onTriggerAIResponse={() => void triggerAIResponse()}
+                    onSendSticker={(name, url) => sendRichMessage("sticker", { label: name, ...(url ? { stickerUrl: url } : {}) }, "", url)}
+                />
             )}
 
-            {/* Embedded custom app panel from Plus menu */}
-            {!batchSelectMode && activeCustomChatPlus && activeCustomChatPlus.presentation === "panel" && (
+            {/* Modal media kaya */}
+            {richModal === "photo" && (
+                <PhotoInputModal
+                    onClose={() => setRichModal(null)}
+                    onSend={(desc, dataUrl) => sendRichMessage("image", { label: desc }, "", dataUrl)}
+                />
+            )}
+            {richModal === "text_photo" && (
+                <TextPhotoModal
+                    onClose={() => setRichModal(null)}
+                    onSend={(text) => sendRichMessage("image", { label: text, textPhoto: true }, text)}
+                />
+            )}
+            {richModal === "system_instruction" && (
+                <SystemInstructionModal
+                    onClose={() => setRichModal(null)}
+                    onSend={(text) => sendSystemInstruction(text)}
+                />
+            )}
+            {richModal === "red_packet" && (
+                <RedPacketModal
+                    type="red_packet"
+                    isGroup={Boolean(session.isGroup)}
+                    onClose={() => setRichModal(null)}
+                    onSend={(amount, note, count) => {
+                        if (isGenerating) {
+                            showChatToast("请先等待对方回复");
+                            return false;
+                        }
+                        return sendRichMessage("red_packet", {
+                            amount,
+                            label: note || "恭喜发财",
+                            status: "pending",
+                            senderName: userIdentity?.name || "你",
+                            ...(count ? { count, claimedBy: [] } : {}),
+                        });
+                    }}
+                />
+            )}
+            {richModal === "transfer_target" && (
+                <TransferTargetModal
+                    title="选择转账对象"
+                    characters={groupCharacters}
+                    onClose={() => setRichModal(null)}
+                    onSelect={(char) => {
+                        setTransferTarget(char);
+                        setRichModal("transfer");
+                    }}
+                />
+            )}
+            {richModal === "transfer" && (
+                <RedPacketModal
+                    type="transfer"
+                    targetName={transferTarget?.name}
+                    onClose={() => { setRichModal(null); setTransferTarget(null); }}
+                    onSend={(amount, note) => {
+                        if (isGenerating) {
+                            showChatToast("请先等待对方回复");
+                            return false;
+                        }
+                        const sent = sendRichMessage("transfer", {
+                            amount,
+                            label: note || "转账",
+                            status: "pending",
+                            senderName: userIdentity?.name || "你",
+                            ...(transferTarget ? { recipientId: transferTarget.id, recipientName: transferTarget.name } : {}),
+                        });
+                        if (sent) setTransferTarget(null);
+                        return sent;
+                    }}
+                />
+            )}
+            {richModal === "gift" && (
+                <GiftPickerModal
+                    isGroup={Boolean(session.isGroup)}
+                    characters={groupCharacters}
+                    deliveredGifts={availableShoppingGifts}
+                    onClose={() => setRichModal(null)}
+                    onSend={sendShoppingGiftMessage}
+                    onOpenShop={() => {
+                        setRichModal(null);
+                        window.dispatchEvent(new CustomEvent("open-app", { detail: { appId: "shopping" } }));
+                    }}
+                />
+            )}
+            {richModal === "location" && (
+                <LocationInputModal
+                    onClose={() => setRichModal(null)}
+                    onSend={(place, address) => sendRichMessage("location", { label: place, address })}
+                />
+            )}
+            {richModal === "voice_msg" && (
+                <VoiceRecordModal
+                    onClose={() => setRichModal(null)}
+                    onSend={(text, duration) => sendRichMessage("audio", { label: text, duration })}
+                />
+            )}
+
+            {/* Modal detail amplop merah / transfer */}
+            {mediaDetailMsg && (
+                <MediaDetailModal
+                    msg={mediaDetailMsg}
+                    characterName={character?.name || "对方"}
+                    userName={userIdentity?.name || "你"}
+                    onClose={() => setMediaDetailMsg(null)}
+                />
+            )}
+
+            {/* Modal dialog konfirmasi hapus multi-pilih */}
+            {showConfirmMultiDelete && (
+                <ConfirmDialog
+                    title="确认删除"
+                    message={`确定要删除选中的 ${multiDeleteTargetIds.length} 条历史记录吗？`}
+                    confirmText="确认删除"
+                    cancelText="取消"
+                    danger
+                    onConfirm={handleMultiDeleteConfirmed}
+                    onCancel={() => setShowConfirmMultiDelete(false)}
+                />
+            )}
+
+            {/* Modal dialog gagal pembuatan gambar otomatis */}
+            <GeneratedImageErrorDialog
+                message={imageGenerationFailure}
+                onClose={() => setImageGenerationFailure(null)}
+            />
+
+            {/* Lembar bawah proses berpikir (rantai penalaran) */}
+            {reasoningSheetText !== null && (
                 <div
-                    className="chat-custom-plus-panel"
-                    style={customPanelHeight ? { height: customPanelHeight, maxHeight: customPanelHeight } : undefined}
+                    className="chat-reasoning-sheet-backdrop"
+                    onClick={() => setReasoningSheetText(null)}
                 >
-                    <div className="chat-custom-plus-panel-head">
-                        <span className="chat-custom-plus-panel-title">
-                            {activeCustomChatPlus.action.label || activeCustomChatPlus.app.title}
-                        </span>
-                        <button
-                            type="button"
-                            onClick={() => setActiveCustomChatPlus(null)}
-                            className="ui-bare-btn text-[var(--c-icon)] p-1"
-                            aria-label="Close panel"
-                        >
-                            <X size={16} />
-                        </button>
-                    </div>
-                    <div className="chat-custom-plus-panel-body">
-                        <CustomAppForegroundBoundary app={activeCustomChatPlus.app}>
-                            <CustomAppRunner app={activeCustomChatPlus.app} launchContext={activeCustomChatPlus.launchContext} />
-                        </CustomAppForegroundBoundary>
+                    <div
+                        className="chat-reasoning-sheet"
+                        onClick={e => e.stopPropagation()}
+                    >
+                        <div className="chat-reasoning-sheet-header">
+                            <span className="chat-reasoning-sheet-title">思考过程</span>
+                            <div className="chat-reasoning-sheet-actions">
+                                <button
+                                    type="button"
+                                    className={`chat-reasoning-sheet-translate${reasoningTranslation ? " is-translated" : ""}`}
+                                    onClick={() => void handleTranslateReasoning()}
+                                    disabled={reasoningTranslating}
+                                >
+                                    {reasoningTranslating ? (
+                                        <Loader2 size={14} className="animate-spin" />
+                                    ) : (
+                                        <Languages size={14} />
+                                    )}
+                                    <span>{reasoningTranslating ? "翻译中" : reasoningTranslation ? "取消翻译" : "翻译"}</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    className="chat-reasoning-sheet-close"
+                                    onClick={() => setReasoningSheetText(null)}
+                                    aria-label="关闭"
+                                >
+                                    <X size={18} />
+                                </button>
+                            </div>
+                        </div>
+                        {reasoningTranslation && (
+                            <div className="chat-reasoning-mode-bar">
+                                {(["both", "zh", "orig"] as const).map(mode => (
+                                    <button
+                                        key={mode}
+                                        type="button"
+                                        className={`chat-reasoning-mode-btn${reasoningViewMode === mode ? " is-active" : ""}`}
+                                        onClick={() => setReasoningViewMode(mode)}
+                                    >
+                                        {mode === "both" ? "中英对照" : mode === "zh" ? "仅中文" : "仅原文"}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                        <div className="chat-reasoning-sheet-body">
+                            {reasoningTranslateError && (
+                                <div className="chat-reasoning-translate-error">{reasoningTranslateError}</div>
+                            )}
+                            {reasoningTranslation ? (
+                                <>
+                                    {reasoningViewMode !== "orig" && (
+                                        <div className="chat-reasoning-translated-block">{reasoningTranslation}</div>
+                                    )}
+                                    {reasoningViewMode === "both" && <div className="chat-reasoning-divider" />}
+                                    {reasoningViewMode !== "zh" && reasoningSheetText}
+                                </>
+                            ) : (
+                                reasoningSheetText
+                            )}
+                        </div>
                     </div>
                 </div>
             )}
 
-            {/* Bottom input bar */}
-            {!batchSelectMode && (
-                offlineMode ? (
-                    <OfflineTextInputBar
-                        ref={offlineTextInputRef}
-                        isOfflineGenerating={isOfflineGenerating}
-                        isSpectator={isSpectator}
-                        showEmojiPanel={showEmojiPanel}
-                        enterToSendEnabled={enterToSendEnabled}
-                        onToggleOfflineMode={() => applyOfflineMode(false)}
-                        onCloseEmojiPanel={() => setShowEmojiPanel(false)}
-                        onToggleEmojiPanel={toggleEmojiPanel}
-                        onSendText={handleSendOfflineText}
-                        onStopGeneration={handleStopOfflineGeneration}
-                    />
-                ) : (
-                    <ChatTextInputBar
-                        ref={chatTextInputRef}
-                        characterName={character?.name || currentSession.name}
-                        characterId={character?.id || currentSession.contactId || ""}
-                        stickerCharacterIds={stickerCharacterIds}
-                        isGroup={isGroup}
-                        isSpectator={isSpectator}
-                        muteUntilMs={selfMuteUntilMs}
-                        isGenerating={isGenerating}
-                        theaterMode={theaterMode}
-                        enterToSendEnabled={enterToSendEnabled}
-                        quotingMessage={quotingMessage}
-                        showEmojiPanel={showEmojiPanel}
-                        showStickerPanel={showStickerPanel}
-                        showPlusMenu={showPlusMenu}
-                        customPlusActions={customPlusActions}
-                        onClearQuote={() => setQuotingMessage(null)}
-                        onToggleOfflineMode={() => applyOfflineMode(true)}
-                        onClosePanels={closeAllPanels}
-                        onToggleEmojiPanel={toggleEmojiPanel}
-                        onToggleStickerPanel={toggleStickerPanel}
-                        onTogglePlusMenu={togglePlusMenu}
-                        onToggleTheaterMode={() => applyTheaterMode(!theaterMode)}
-                        onCloseTheaterMode={() => applyTheaterMode(false)}
-                        onOpenRichModal={modal => {
-                            if (modal === "transfer_target") {
-                                const members = (currentSession.memberIds || [])
-                                    .map(id => allCharactersMap.get(id))
-                                    .filter((c): c is Character => Boolean(c));
-                                setTransferTarget(null);
-                                setRichModal(members.length > 0 ? "transfer_target" : "transfer");
-                            } else {
-                                setRichModal(modal);
-                            }
-                            setShowPlusMenu(false);
-                        }}
-                        onOpenCustomPlusAction={handleOpenCustomPlusAction}
-                        onStartVideoCall={() => {
-                            setShowPlusMenu(false);
-                            setCallInitiator("user");
-                            setCallInitiatorName("");
-                            setShowVideoCall(true);
-                        }}
-                        onStartVoiceCall={() => {
-                            setShowPlusMenu(false);
-                            setCallInitiator("user");
-                            setCallInitiatorName("");
-                            setShowVoiceCall(true);
-                        }}
-                        onSendText={handleSendText}
-                        onStopGeneration={handleStopGeneration}
-                        onTriggerAIResponse={handleTriggerAIResponse}
-                        onSendSticker={handleSendSticker}
-                    />
-                )
-            )}
-
-            {/* Modal custom app from Plus menu */}
-            {activeCustomChatPlus && activeCustomChatPlus.presentation === "modal" && (
-                <div className="modal-backdrop" onClick={() => setActiveCustomChatPlus(null)}>
+            {/* Modal / panel aksi tambah (+) aplikasi kustom */}
+            {activeCustomChatPlus && (
+                <div
+                    className={`chat-custom-plus-backdrop${activeCustomChatPlus.presentation === "modal" ? " is-modal" : " is-panel"}`}
+                    onClick={() => setActiveCustomChatPlus(null)}
+                >
                     <div
-                        className="modal-card chat-custom-plus-modal-card"
+                        className={`chat-custom-plus-sheet${activeCustomChatPlus.presentation === "modal" ? " is-modal" : " is-panel"}`}
+                        style={
+                            activeCustomChatPlus.presentation === "panel" && normalizeCustomPanelHeight(activeCustomChatPlus.action.panelHeight)
+                                ? { height: normalizeCustomPanelHeight(activeCustomChatPlus.action.panelHeight) }
+                                : undefined
+                        }
                         onClick={e => e.stopPropagation()}
                     >
-                        <div className="modal-header">
-                            <span className="modal-title">{activeCustomChatPlus.action.label || activeCustomChatPlus.app.title}</span>
+                        <div className="chat-custom-plus-header">
+                            <span className="chat-custom-plus-title">
+                                {activeCustomChatPlus.action.label || activeCustomChatPlus.app.name}
+                            </span>
                             <button
                                 type="button"
+                                className="chat-custom-plus-close"
                                 onClick={() => setActiveCustomChatPlus(null)}
-                                className="ui-bare-btn text-[var(--c-icon)] p-1"
-                                aria-label="Close modal"
+                                aria-label="关闭"
                             >
                                 <X size={18} />
                             </button>
                         </div>
-                        <div className="chat-custom-plus-modal-body">
+                        <div className="chat-custom-plus-body">
                             <CustomAppForegroundBoundary app={activeCustomChatPlus.app}>
-                                <CustomAppRunner app={activeCustomChatPlus.app} launchContext={activeCustomChatPlus.launchContext} />
+                                <CustomAppRunner
+                                    app={activeCustomChatPlus.app}
+                                    launchContext={activeCustomChatPlus.launchContext}
+                                />
                             </CustomAppForegroundBoundary>
                         </div>
                     </div>
                 </div>
             )}
 
-            {/* Fullscreen custom app from Plus menu */}
-            {activeCustomChatPlus && activeCustomChatPlus.presentation === "fullscreen" && (
-                <div className="chat-custom-plus-fullscreen" role="dialog" aria-modal="true" aria-label={activeCustomChatPlus.action.label || activeCustomChatPlus.app.title}>
-                    <div className="chat-custom-plus-fullscreen-head">
-                        <span className="chat-custom-plus-fullscreen-title">
-                            {activeCustomChatPlus.action.label || activeCustomChatPlus.app.title}
-                        </span>
-                        <button
-                            type="button"
-                            onClick={() => setActiveCustomChatPlus(null)}
-                            className="chat-header-btn"
-                            aria-label="Close app"
-                        >
-                            <X size={20} />
-                        </button>
-                    </div>
-                    <div className="chat-custom-plus-fullscreen-body">
-                        <CustomAppForegroundBoundary app={activeCustomChatPlus.app}>
-                            <CustomAppRunner app={activeCustomChatPlus.app} launchContext={activeCustomChatPlus.launchContext} />
-                        </CustomAppForegroundBoundary>
-                    </div>
-                </div>
-            )}
-
-            {/* Message Context Menu */}
-            {activeMsg && contextMenuAnchor && (
-                <div
-                    className="chat-context-menu-backdrop"
-                    onClick={() => {
-                        setActiveMsg(null);
-                        setContextMenuAnchor(null);
-                    }}
-                >
-                    <div
-                        className="chat-context-menu"
-                        style={{
-                            left: Math.min(Math.max(12, contextMenuAnchor.x - 85), window.innerWidth - 182),
-                            top: Math.min(Math.max(12, contextMenuAnchor.y - 12), window.innerHeight - 280),
-                        }}
-                        onClick={e => e.stopPropagation()}
-                    >
-                        {activeMsg.content && (
-                            <button
-                                onClick={() => {
-                                    copyTextToClipboard(activeMsg.content);
-                                    setActiveMsg(null);
-                                    setContextMenuAnchor(null);
-                                    showChatToast("Copied");
-                                }}
-                                className="chat-context-menu-item"
-                            >
-                                Copy
-                            </button>
-                        )}
-                        <button
-                            onClick={() => {
-                                setQuotingMessage(activeMsg);
-                                setActiveMsg(null);
-                                setContextMenuAnchor(null);
-                            }}
-                            className="chat-context-menu-item"
-                        >
-                            Quote
-                        </button>
-                        {!isTransientMessage(activeMsg) && (
-                            <button
-                                onClick={() => handleStartEdit(activeMsg)}
-                                className="chat-context-menu-item"
-                            >
-                                Edit
-                            </button>
-                        )}
-                        {activeMsg.role === "assistant" && !isTransientMessage(activeMsg) && !isGenerating && (
-                            <button
-                                onClick={() => void handleRegenerateMessage(activeMsg)}
-                                className="chat-context-menu-item"
-                            >
-                                Regenerate
-                            </button>
-                        )}
-                        {!isTransientMessage(activeMsg) && (
-                            <button
-                                onClick={() => handleRetractMessage(activeMsg)}
-                                className="chat-context-menu-item"
-                            >
-                                Retract
-                            </button>
-                        )}
-                        <button
-                            onClick={() => {
-                                setBatchSelectMode(true);
-                                setSelectedMsgIds(new Set([activeMsg.id]));
-                                setActiveMsg(null);
-                                setContextMenuAnchor(null);
-                            }}
-                            className="chat-context-menu-item"
-                        >
-                            Select More
-                        </button>
-                        <button
-                            onClick={() => handleDeleteFromMessage(activeMsg)}
-                            className="chat-context-menu-item danger"
-                        >
-                            Delete From Here
-                        </button>
-                        <button
-                            onClick={() => handleDeleteMessage(activeMsg)}
-                            className="chat-context-menu-item danger"
-                        >
-                            Delete
-                        </button>
-                    </div>
-                </div>
-            )}
-
-            {/* Edit Message Modal */}
-            {editingMsg && (
-                <div className="modal-backdrop" onClick={() => setEditingMsg(null)}>
-                    <div className="modal-card" onClick={e => e.stopPropagation()}>
-                        <div className="modal-header">
-                            <span className="modal-title">Edit Message</span>
-                            <button onClick={() => setEditingMsg(null)} className="ui-bare-btn text-[var(--c-icon)] p-1">✕</button>
-                        </div>
-                        <textarea
-                            rows={4}
-                            value={editContent}
-                            onChange={e => setEditContent(e.target.value)}
-                            className="ui-input mb-3"
-                        />
-                        <div className="flex justify-end gap-2">
-                            <button onClick={() => setEditingMsg(null)} className="ui-btn ui-btn-outline">Cancel</button>
-                            <button onClick={handleSaveEdit} className="ui-btn ui-btn-primary">Save</button>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {/* Edit Offline Turn Modal */}
-            {editingOfflineTarget && (
-                <div className="modal-backdrop" onClick={() => setEditingOfflineTarget(null)}>
-                    <div className="modal-card" onClick={e => e.stopPropagation()}>
-                        <div className="modal-header">
-                            <span className="modal-title">Edit Offline Scene</span>
-                            <button onClick={() => setEditingOfflineTarget(null)} className="ui-bare-btn text-[var(--c-icon)] p-1">✕</button>
-                        </div>
-                        <textarea
-                            rows={6}
-                            value={editingOfflineContent}
-                            onChange={e => setEditingOfflineContent(e.target.value)}
-                            className="ui-input mb-3"
-                        />
-                        <div className="flex justify-end gap-2">
-                            <button onClick={() => setEditingOfflineTarget(null)} className="ui-btn ui-btn-outline">Cancel</button>
-                            <button onClick={handleSaveOfflineEdit} className="ui-btn ui-btn-primary">Save</button>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {/* Rich Input Modals */}
-            {richModal === "photo" && (
-                <PhotoInputModal
-                    onSend={handleSendPhoto}
-                    onClose={() => setRichModal(null)}
-                />
-            )}
-            {richModal === "text_photo" && (
-                <TextPhotoModal
-                    onSend={handleSendTextPhoto}
-                    onClose={() => setRichModal(null)}
-                />
-            )}
-            {richModal === "system_instruction" && (
-                <SystemInstructionModal
-                    onSend={handleSendSystemInstruction}
-                    onClose={() => setRichModal(null)}
-                />
-            )}
-            {richModal === "voice_msg" && (
-                <VoiceRecordModal
-                    onSend={handleSendVoiceMsg}
-                    onClose={() => setRichModal(null)}
-                />
-            )}
-            {richModal === "red_packet" && (
-                <RedPacketModal
-                    mode="red_packet"
-                    onSend={(amount, text) => handleSendRedPacket(amount, text)}
-                    onClose={() => setRichModal(null)}
-                />
-            )}
-            {richModal === "transfer_target" && (
-                <TransferTargetModal
-                    members={(currentSession.memberIds || [])
-                        .map(id => allCharactersMap.get(id))
-                        .filter((c): c is Character => Boolean(c))}
-                    onSelect={member => {
-                        setTransferTarget(member);
-                        setRichModal("transfer");
-                    }}
-                    onClose={() => {
-                        setTransferTarget(null);
-                        setRichModal(null);
-                    }}
-                />
-            )}
-            {richModal === "transfer" && (
-                <RedPacketModal
-                    mode="transfer"
-                    recipientName={transferTarget?.name}
-                    onSend={(amount, text) => handleSendTransfer(amount, text, transferTarget)}
-                    onClose={() => {
-                        setTransferTarget(null);
-                        setRichModal(null);
-                    }}
-                />
-            )}
-            {richModal === "gift" && (
-                <GiftPickerModal
-                    recipientName={character?.name || currentSession.name}
-                    onSend={handleSendGift}
-                    onClose={() => setRichModal(null)}
-                />
-            )}
-            {richModal === "location" && (
-                <LocationInputModal
-                    onSend={handleSendLocation}
-                    onClose={() => setRichModal(null)}
-                />
-            )}
-
-            {/* Media Detail Modal (Red Packet / Transfer) */}
-            {mediaDetailMsg && (
-                <MediaDetailModal
-                    message={mediaDetailMsg}
-                    characterName={character?.name || currentSession.name}
-                    onClose={() => setMediaDetailMsg(null)}
-                    onAcceptRedPacket={handleAcceptRedPacket}
-                    onDeclineRedPacket={handleDeclineRedPacket}
-                    onAcceptTransfer={handleAcceptTransfer}
-                    onDeclineTransfer={handleDeclineTransfer}
-                    onAcceptPaymentRequest={handleAcceptPaymentRequest}
-                    onDeclinePaymentRequest={handleDeclinePaymentRequest}
-                />
-            )}
-
-            {/* Auto Image Generation Failure Dialog */}
-            <GeneratedImageErrorDialog
-                error={imageGenerationFailure}
-                onClose={() => setImageGenerationFailure(null)}
-            />
-
-            {/* Voice Call Screen */}
-            {showVoiceCall && (
-                isGroup ? (
-                    <GroupCallScreen
-                        session={currentSession}
-                        members={(currentSession.memberIds || []).map(id => allCharactersMap.get(id)).filter((c): c is Character => Boolean(c))}
-                        mode="voice"
-                        onClose={() => { setShowVoiceCall(false); setCallMinimized(false); }}
-                        onAppendCallLog={appendCallLogMessage}
-                    />
-                ) : (
-                    <VoiceCallScreen
-                        session={currentSession}
-                        character={character}
-                        initiator={callInitiator}
-                        onClose={() => { setShowVoiceCall(false); setCallMinimized(false); }}
-                        onAppendCallLog={appendCallLogMessage}
-                    />
-                )
-            )}
-
-            {/* Video Call Screen */}
-            {showVideoCall && (
-                isGroup ? (
-                    <GroupCallScreen
-                        session={currentSession}
-                        members={(currentSession.memberIds || []).map(id => allCharactersMap.get(id)).filter((c): c is Character => Boolean(c))}
-                        mode="video"
-                        onClose={() => { setShowVideoCall(false); setCallMinimized(false); }}
-                        onAppendCallLog={appendCallLogMessage}
-                    />
-                ) : (
-                    <VideoCallScreen
-                        session={currentSession}
-                        character={character}
-                        initiator={callInitiator}
-                        onClose={() => { setShowVideoCall(false); setCallMinimized(false); }}
-                        onAppendCallLog={appendCallLogMessage}
-                    />
-                )
-            )}
-
-            {/* Chat Settings Panel */}
+            {/* Panel Pengaturan Obrolan: overlay di dalam ruang obrolan, mempertahankan posisi gulir daftar pesan */}
             {showSettings && (
-                <ChatSettingsPanel
-                    session={currentSession}
-                    onClose={() => setShowSettings(false)}
-                    onSessionUpdated={updated => {
-                        setCurrentSession(updated);
-                        if (updated.customCSS !== undefined) setLiveCSS(updated.customCSS || "");
-                        notifySessionsChanged();
-                    }}
-                    onClearMessages={handleClearAll}
-                    onSessionDeleted={() => {
-                        setShowSettings(false);
-                        notifySessionsChanged();
-                        onDeleted?.();
-                    }}
-                    onJumpToMessage={jumpToMessageInChat}
-                />
+                <div className="chat-settings-overlay">
+                    <ChatSettingsPanel
+                        session={session}
+                        character={character}
+                        onClose={() => {
+                            setShowSettings(false);
+                            setCharacter(loadCharacters().find(c => c.id === session.contactId) || null);
+                        }}
+                        onMessagesCleared={() => {
+                            setMessages([]);
+                            setTransientMessages([]);
+                            setHasMore(false);
+                            hasMoreRef.current = false;
+                            visibleMessagesRef.current = [];
+                            setOfflineTurns([]);
+                            setOfflineVisibleCount(OFFLINE_INITIAL_LOAD);
+                            setPendingOfflineUserText("");
+                            offlineGenerationInputRef.current = "";
+                            setIsOfflineGenerating(false);
+                            setActiveOfflineTarget(null);
+                            setContextMenuAnchor(null);
+                            setEditingOfflineTarget(null);
+                            setEditingOfflineContent("");
+                        }}
+                        onBackgroundChanged={(bgId) => {
+                            session.backgroundImage = bgId;
+                            if (!bgId) setBgImageResolved(null);
+                        }}
+                        onDeleted={() => {
+                            setShowSettings(false);
+                            onDeleted?.();
+                        }}
+                    />
+                </div>
             )}
-
-            {/* Confirm Delete Dialogs */}
-            <ConfirmDialog
-                open={confirmDeleteMode === "batch"}
-                title="Delete Selected Messages"
-                message={`Are you sure you want to delete ${selectedMsgIds.size} selected message(s)?`}
-                confirmText="Delete"
-                danger
-                onConfirm={executeBatchDelete}
-                onCancel={() => setConfirmDeleteMode("none")}
-            />
-            <ConfirmDialog
-                open={confirmDeleteMode === "clear"}
-                title="Clear Chat History"
-                message="Are you sure you want to delete all messages in this conversation? This cannot be undone."
-                confirmText="Clear All"
-                danger
-                onConfirm={executeClearAll}
-                onCancel={() => setConfirmDeleteMode("none")}
-            />
-            <ConfirmDialog
-                open={Boolean(cloudDeletePending)}
-                title="Delete WeChat Cloud Messages"
-                message={`Delete ${cloudDeletePending?.count || 0} synced message(s) from WeChat Cloud?`}
-                confirmText="Delete"
-                danger
-                onConfirm={() => {
-                    if (!cloudDeletePending) return;
-                    if (confirmDeleteMode === "batch") {
-                        void executeCloudDeleteAndLocal(executeBatchDelete);
-                    } else if (confirmDeleteMode === "clear") {
-                        void executeCloudDeleteAndLocal(executeClearAll);
-                    } else if (activeMsg) {
-                        const target = activeMsg;
-                        void executeCloudDeleteAndLocal(() => executeDeleteSingleMessage(target));
-                    } else {
-                        setCloudDeletePending(null);
-                    }
-                }}
-                onCancel={() => setCloudDeletePending(null)}
-            />
         </div>
     );
 }
