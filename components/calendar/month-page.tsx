@@ -7,26 +7,26 @@ import type { MenstrualDayState } from "@/lib/menstrual-storage";
 import { formatIsoDate } from "@/lib/calendar-utils";
 import { getLunarInfoByIso } from "@/lib/lunar";
 
-const MONTH_CN = ["一月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "十一月", "十二月"];
-const WEEKDAY_CN = ["日", "一", "二", "三", "四", "五", "六"];
+const MONTH_CN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+const WEEKDAY_CN = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
 
 type MonthCell = {
   iso: string;
   day: number;
-  weekday: number;      // 0 = 周日
+  weekday: number;      // 0 = Minggu
   lunarLabel: string;
   lunarFirst: boolean;
 };
 
 type MonthBlock = {
-  ym: string;           // "2026-7"（月份为 0 基）
+  ym: string;           // "2026-7" (bulan berbasis 0)
   year: number;
-  month: number;        // 0 基
+  month: number;        // berbasis 0
   firstWeekday: number;
   weeks: MonthCell[][];
 };
 
-/** 构建 today ±12 个月的月历数据（农历只算一次） */
+/** Membangun data kalender bulanan today ±12 bulan (kalender lunar hanya dihitung sekali) */
 function buildMonths(todayIso: string): MonthBlock[] {
   const today = new Date(`${todayIso}T00:00:00`);
   const blocks: MonthBlock[] = [];
@@ -88,7 +88,7 @@ export function CalendarMonthPage({
   headerHRef.current = headerH;
   const tickingRef = useRef(false);
 
-  // 顶部玻璃悬浮层高度 → 滚动区 padding-top
+  // Tinggi lapisan kaca mengambang di atas → padding-top area gulir
   useEffect(() => {
     const header = headerRef.current;
     if (!header) return;
@@ -108,7 +108,7 @@ export function CalendarMonthPage({
     setTitleYm(ym);
   };
 
-  // 首次定位到当前月（等 header 量高后）
+  // Memposisikan ke bulan saat ini pada pemuatan pertama (setelah tinggi header terukur)
   const didInitRef = useRef(false);
   useEffect(() => {
     if (didInitRef.current || headerH === 0) return;
@@ -147,7 +147,7 @@ export function CalendarMonthPage({
               className="calendar-month-label"
               style={{ "--label-offset": `${(block.firstWeekday / 7) * 100}%` } as CSSProperties}
             >
-              <strong data-current={block.ym === todayYm ? "true" : undefined}>{block.month + 1}月</strong>
+              <strong data-current={block.ym === todayYm ? "true" : undefined}>Bulan {block.month + 1}</strong>
             </div>
             {block.weeks.map((week, wi) => (
               <div key={wi} className="calendar-month-week">
@@ -161,7 +161,7 @@ export function CalendarMonthPage({
                       className="calendar-month-cell"
                       data-today={cell.iso === todayIso ? "true" : undefined}
                       style={{ gridColumnStart: cell.weekday + 1 }}
-                      aria-label={`${block.month + 1}月${cell.day}日${items?.length ? `，${items.length}个日程` : ""}`}
+                      aria-label={`Bulan ${block.month + 1} Tanggal ${cell.day}${items?.length ? `, ${items.length} jadwal` : ""}`}
                       onClick={() => onPickDay(cell.iso)}
                     >
                       <span className="calendar-month-num">{cell.day}</span>
@@ -179,15 +179,15 @@ export function CalendarMonthPage({
         ))}
       </div>
 
-      {/* 顶部玻璃悬浮层：周几及以上区域，日历内容从下方透出 */}
+      {/* Lapisan kaca mengambang di atas: area hari ke atas, konten kalender terlihat samar dari bawah */}
       <div className="calendar-month-header" ref={headerRef}>
         <div className="calendar-apple-topbar">
-          <button type="button" className="calendar-pill-btn calendar-back-btn" onClick={onClose} aria-label="返回桌面">
+          <button type="button" className="calendar-pill-btn calendar-back-btn" onClick={onClose} aria-label="Kembali ke layar utama">
             <ChevronLeft size={19} />
-            {titleYear}年
+            Tahun {titleYear}
           </button>
           <span className="calendar-topbar-space" />
-          <button type="button" className="calendar-icon-btn" onClick={onOpenTheme} aria-label="主题与自定义">
+          <button type="button" className="calendar-icon-btn" onClick={onOpenTheme} aria-label="Tema dan kustomisasi">
             <Palette size={17} />
           </button>
         </div>
@@ -204,12 +204,12 @@ export function CalendarMonthPage({
         </div>
       </div>
 
-      {/* 底部渐隐模糊 */}
+      {/* Efek memudar buram di bagian bawah */}
       <div className="calendar-bottom-fade" aria-hidden="true" />
 
       <div className="calendar-float-bar">
         <button type="button" className="calendar-pill-btn" onClick={() => scrollToYm(todayYm, true)}>
-          今天
+          Hari Ini
         </button>
       </div>
     </div>
