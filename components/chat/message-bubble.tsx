@@ -16,8 +16,8 @@ import { isInvisibleOrWhitespaceOnly } from "@/lib/rich-message-parser";
 import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import remarkGfm from "remark-gfm";
-// CommonMark's flanking rules cause **「加粗」** adjacent to full-width punctuation to fail parsing
-// (** followed by punctuation requires a space/punctuation before it; in Chinese it is usually a CJK character before it), hitting Chinese messages frequently.
+// CommonMark 的 flanking 规则会让 **「加粗」** 这类紧贴全角标点的写法解析失败
+// （** 后跟标点时要求前面是空格/标点，中文里前面通常是汉字），中文消息大量中招。
 import remarkCjkFriendly from "remark-cjk-friendly";
 import remarkBreaks from "remark-breaks";
 import { createPortal } from "react-dom";
@@ -47,7 +47,7 @@ interface MessageBubbleProps {
     defaultTranslationExpanded?: boolean;
 }
 
-/** Custom chat plugin message bubble: hands the raw DOM container to the plugin that registered that kind */
+/** 聊天插件自定义消息气泡：把裸 DOM 容器交给注册了该 kind 的插件渲染 */
 function PluginKindBubble({ msg, kind }: { msg: ChatMessage; kind: string }) {
     const containerRef = useRef<HTMLDivElement>(null);
     const [slotVersion, setSlotVersion] = useState(0);
@@ -66,7 +66,7 @@ function PluginKindBubble({ msg, kind }: { msg: ChatMessage; kind: string }) {
         let cleanup: (() => void) | void;
         try {
             cleanup = registration.renderer(el, msg);
-        } catch { /* Treat failed render as placeholder */ }
+        } catch { /* 渲染失败按占位处理 */ }
         return () => {
             try { if (typeof cleanup === "function") cleanup(); } catch { /* ignore */ }
             el.replaceChildren();
@@ -77,7 +77,7 @@ function PluginKindBubble({ msg, kind }: { msg: ChatMessage; kind: string }) {
     if (!registration) {
         return (
             <div className="bubble bubble-text opacity-60">
-                <span className="ts-12">[Plugin message: {kind}] (corresponding plugin is not enabled)</span>
+                <span className="ts-12">[插件消息：{kind}]（对应插件未启用）</span>
             </div>
         );
     }
@@ -123,7 +123,7 @@ export const MessageBubble = memo(function MessageBubble({ msg, onUpdate, charNa
         case "audio":
             return <VoiceMessageBubble msg={msg} characterId={characterId} onUpdate={onUpdate} defaultTranslationExpanded={defaultTranslationExpanded} />;
         default: {
-            // Custom chat plugin message type: mediaType = "plugin:<kind>", rendered by registered plugin
+            // 聊天插件自定义消息类型：mediaType = "plugin:<kind>"，由注册插件渲染
             if (msg.mediaType?.startsWith("plugin:")) {
                 return <PluginKindBubble msg={msg} kind={msg.mediaType.slice("plugin:".length)} />;
             }
@@ -202,8 +202,8 @@ export function normalizeTextBubbleContent(content: string): string {
         .replace(/\[[^\]]*?(?:执行动作|工具调用)[:：][^\]]*?[（(][\s\S]*?[)）]\]/g, "")
         .replace(/\n{3,}/g, "\n\n")
         .trim();
-    // Treat as empty when only invisible characters like zero-width chars/BOM remain; otherwise an empty bubble would render
-    // (also hides historical dirty data directly at the display layer)
+    // 只剩零宽字符/BOM 等不可见内容时按空处理，否则会渲染出一个空气泡
+    //（也让历史脏数据在显示层直接被隐藏）
     return isInvisibleOrWhitespaceOnly(cleaned) ? "" : cleaned;
 }
 
@@ -286,9 +286,9 @@ function buildChatHtmlDocument(html: string, inline = false): string {
                 var t=e.target.closest("[data-action]");
                 if(t){e.preventDefault();window.parent.postMessage({type:"_chat_action",text:t.getAttribute("data-action")},"*")}
             },true);`;
-    // Measure body only, never mix in documentElement.scrollHeight: the latter is at least the iframe viewport height,
-    // which is the iframe height the parent just set — so it measures itself, causing height to only grow and never shrink,
-    // leaving a large blank space at the bottom of the card after content collapses. body height is driven by content and can grow or shrink.
+    // 只量 body，绝不掺 documentElement.scrollHeight：后者至少等于 iframe 视口高，
+    // 而视口高就是父层刚设下去的 iframe 高度——量到的是自己，于是高度只涨不缩，
+    // 内容收起后卡片底下会留一大片空白。body 的高度是内容撑出来的，可涨可缩。
     const resize = inline ? `
             var n=0;
             var send=function(){
@@ -352,7 +352,7 @@ function ChatHtmlInlineFrame({
                 ref={iframeRef}
                 className="chat-html-inline-frame"
                 srcDoc={srcDoc}
-                title="AI-generated interactive content"
+                title="AI 生成互动内容"
                 style={{ height }}
             />
             {allowFullscreen ? (
@@ -364,8 +364,8 @@ function ChatHtmlInlineFrame({
                         e.stopPropagation();
                         setExpanded(true);
                     }}
-                    aria-label="Fullscreen view"
-                    title="Fullscreen view"
+                    aria-label="全屏查看"
+                    title="全屏查看"
                 >
                     <Maximize2 size={14} aria-hidden="true" />
                 </button>
@@ -391,7 +391,7 @@ function HtmlPreviewCard({
     onActionSelect?: (text: string) => void;
     htmlFrameVariant?: ChatHtmlFrameVariant;
 }) {
-    return <ChatHtmlInlineFrame html="{html}" onActionSelect="{onActionSelect}" variant="{htmlFrameVariant}"/>;
+    return <ChatHtmlInlineFrame html={html} onActionSelect={onActionSelect} variant={htmlFrameVariant} />;
 }
 
 function mapMarkdownOutsideCode(text: string, mapper: (segment: string) => string): string {
@@ -400,8 +400,8 @@ function mapMarkdownOutsideCode(text: string, mapper: (segment: string) => strin
 }
 
 /**
- * Payment schemes that cannot be opened directly in a browser (WeChat Native QR payment, Alipay, etc.).
- * When matched, renders a ScanPayCard (QR code + open in wallet + copy) inside the bubble and strips the raw string from the body.
+ * 浏览器无法直接打开的支付类 scheme（微信 Native 扫码付、支付宝等）。
+ * 命中后在气泡里渲染 ScanPayCard（二维码 + 在钱包中打开 + 复制），并从正文里剥掉这串。
  */
 const PAY_SCHEME_RE = /(?:weixin|wechat|alipays|alipay):\/\/[^\s<>"'`)\]，。！？、；]+/gi;
 
@@ -415,19 +415,19 @@ function extractPaySchemeUrls(text: string): string[] {
 }
 
 function stripPaySchemeUrls(text: string): string {
-    // Strip wrapping backticks (inline code) along with it to avoid leaving stray ``
+    // 连同包裹的反引号（行内代码）一起剥掉，避免残留 ``
     return text
         .replace(/`*\s*(?:weixin|wechat|alipays|alipay):\/\/[^\s<>"'`)\]，。！？、；]+\s*`*/gi, "")
         .replace(/[ \t]{2,}/g, " ");
 }
 
 /**
- * Dialogue wrapper: wraps quoted dialogue in <q> tags before rendering,
- * so custom CSS can style dialogue separately with `q { ... }`.
- * - Only processes text outside code blocks / inline code
- * - Skips inside HTML tags to avoid matching quotes in attributes
- * - Supports Chinese curly quotes “...”, corner quotes 「...」, and English straight quotes "..." (only when paired on the same line)
- * - No visual change by default (default browser quotes on <q> are disabled in chat.css); takes effect only when user CSS defines `q {}`
+ * 台词包裹：渲染前把引号内的对话包进 <q> 标签，
+ * 让自定义 CSS 可以用 `q { ... }` 单独给台词上样式。
+ * - 只处理代码块/行内代码之外的文本
+ * - 跳过 HTML 标签内部，避免命中属性里的引号
+ * - 支持中文弯引号 “…”、直角引号 「…」、英文直引号 "…"（同一行内成对才包）
+ * - 默认无视觉变化（chat.css 已关掉 q 的浏览器默认引号），仅当用户 CSS 写了 q {} 才生效
  */
 function wrapQuotedDialogue(text: string): string {
     return mapMarkdownOutsideCode(text, segment =>
@@ -513,7 +513,7 @@ function MarkdownTextContent({
     const cleaned = normalizeTextBubbleContent(content);
     if (!cleaned) return null;
 
-    // Payment schemes (WeChat QR pay / Alipay, etc.) -> render as payment card and strip raw string from body
+    // 支付类 scheme（微信扫码付 / 支付宝等）→ 渲染成支付卡片，从正文剥离原始串
     const payUrls = extractPaySchemeUrls(cleaned);
 
     // Auto-detect rich HTML (with <script> + <style>) that wasn't wrapped in ```html
@@ -534,7 +534,7 @@ function MarkdownTextContent({
         const mdCleaned = wrapQuotedDialogue(linkifyBareUrls(stripPaySchemeUrls(body.trim())));
         if (!mdCleaned && !styles && payUrls.length === 0) return null;
         return (
-             <div className="chat-markdown hide-scrollbar break-words" ref={containerRef}>
+            <div className="chat-markdown hide-scrollbar break-words" ref={containerRef}>
                 {styles && <style dangerouslySetInnerHTML={{ __html: styles }} />}
                 {mdCleaned && (
                     <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks, remarkCjkFriendly]} rehypePlugins={[rehypeRaw]} components={MARKDOWN_COMPONENTS}>
@@ -551,13 +551,13 @@ function MarkdownTextContent({
         <div className="chat-markdown hide-scrollbar break-words" ref={containerRef}>
             {segments.map((seg, i) => {
                 if (seg.type === "html") {
-                    return <HtmlPreviewCard html="{seg.content}" htmlFrameVariant="{htmlFrameVariant}" key="{`html-${i}`}" onActionSelect="{onActionSelect}"/>;
+                    return <HtmlPreviewCard key={`html-${i}`} html={seg.content} onActionSelect={onActionSelect} htmlFrameVariant={htmlFrameVariant} />;
                 }
                 // Extract styles only from markdown segments (not from html blocks)
                 const { styles, body } = extractStyles(seg.content);
                 const mdContent = wrapQuotedDialogue(linkifyBareUrls(stripPaySchemeUrls(body.trim())));
                 return (
-                   <div key={`md-${i}`}>
+                    <div key={`md-${i}`}>
                         {styles && <style dangerouslySetInnerHTML={{ __html: styles }} />}
                         {mdContent && (
                             <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks, remarkCjkFriendly]} rehypePlugins={[rehypeRaw]} components={MARKDOWN_COMPONENTS}>
@@ -567,7 +567,7 @@ function MarkdownTextContent({
                     </div>
                 );
             })}
-            {payUrls.map((u, i) => <ScanPayCard key="{`pay-${i}`}" url="{u}"/>)}
+            {payUrls.map((u, i) => <ScanPayCard key={`pay-${i}`} url={u} />)}
         </div>
     );
 }
@@ -604,10 +604,10 @@ export const BilingualTextBlock = memo(function BilingualTextBlock({
         setExpanded(defaultExpanded);
     }, [text, defaultExpanded]);
     const renderContent = (content: string, extraClass?: string) => {
-        if (mode === "plain") return <PlainTextContent className="{extraClass}" content="{content}"/>;
+        if (mode === "plain") return <PlainTextContent content={content} className={extraClass} />;
         return (
             <div className={extraClass}>
-                <MarkdownTextContent content="{content}" htmlFrameVariant="{htmlFrameVariant}" onActionSelect="{onActionSelect}"/>
+                <MarkdownTextContent content={content} onActionSelect={onActionSelect} htmlFrameVariant={htmlFrameVariant} />
             </div>
         );
     };
@@ -630,7 +630,7 @@ export const BilingualTextBlock = memo(function BilingualTextBlock({
                 }}
                 aria-expanded={expanded}
             >
-                {expanded ? "Collapse Chinese" : "Chinese"}
+                {expanded ? "收起中文" : "中文"}
             </button>
             {expanded && (
                 <>
@@ -645,7 +645,7 @@ export const BilingualTextBlock = memo(function BilingualTextBlock({
 });
 
 function TextBubble({ content, onActionSelect, defaultTranslationExpanded = false }: { content: string; onActionSelect?: (text: string) => void; defaultTranslationExpanded?: boolean }) {
-    return <BilingualTextBlock defaultExpanded="{defaultTranslationExpanded}" mode="markdown" onActionSelect="{onActionSelect}" text="{content}"/>;
+    return <BilingualTextBlock text={content} onActionSelect={onActionSelect} mode="markdown" defaultExpanded={defaultTranslationExpanded} />;
 }
 
 // ── Red Packet ─────────────────────────────
@@ -676,18 +676,18 @@ function RedPacketBubble({ msg, charName, userName, groupSize, onShowDetail }: {
                 <div className="ts-32 shrink-0">🧧</div>
                 <div className="flex-1 min-w-0">
                     <div className="text-white ts-15 font-medium">
-                        {d?.label || "Wishing you wealth and good fortune"}
+                        {d?.label || "恭喜发财，大吉大利"}
                     </div>
                     {userShare != null && (
                         <div className="ts-20 font-bold mt-1 ui-text-white-85">¥{userShare.toFixed(2)}</div>
                     )}
-                    {isDeclined && <div className="ts-12 mt-1 ui-text-white-70">Returned</div>}
+                    {isDeclined && <div className="ts-12 mt-1 ui-text-white-70">已退回</div>}
                 </div>
             </div>
             <div className="ui-media-footer px-4 py-1.5 ts-11" {...(isDeclined ? { "data-status": "declined" } : {})}>
-                <span>WeChat Red Packet</span>
+                <span>微信红包</span>
                 {totalRecipients > 1 && claimedBy.length > 0 && (
-                    <span className="ml-1 opacity-70">· {claimedBy.length}/{totalRecipients} claimed</span>
+                    <span className="ml-1 opacity-70">· {claimedBy.length}/{totalRecipients}已领取</span>
                 )}
             </div>
         </div>
@@ -717,19 +717,19 @@ function TransferBubble({ msg, charName, userName, onShowDetail }: {
                 <div className="ts-28 shrink-0">💰</div>
                 <div className="flex-1">
                     <div className="text-white ts-24 font-bold">¥{d?.amount?.toFixed(2)}</div>
-                    <div className="ts-13 mt-0.5 ui-text-white-85">{d?.label || "Transfer"}</div>
+                    <div className="ts-13 mt-0.5 ui-text-white-85">{d?.label || "转账"}</div>
                 </div>
             </div>
             {d?.recipientName && (
-                <div className={`px-4 py-1 ts-12 ui-text-white-70 ${bgClass}`}>Transfer to {d.recipientName}</div>
+                <div className={`px-4 py-1 ts-12 ui-text-white-70 ${bgClass}`}>转给 {d.recipientName}</div>
             )}
             <div
                 className="ui-media-footer px-4 py-2 ts-12 flex justify-between items-center"
                 {...(isDeclined ? { "data-status": "declined" } : {})}
             >
-                <span>WeChat Transfer</span>
-                {isReceived && <span>Received</span>}
-                {isDeclined && <span>Returned</span>}
+                <span>微信转账</span>
+                {isReceived && <span>已收款</span>}
+                {isDeclined && <span>已退回</span>}
             </div>
         </div>
     );
@@ -745,12 +745,12 @@ function PaymentRequestBubble({ msg, charName, userName, onShowDetail }: {
     const status = d?.status;
     const isPaid = status === "paid";
     const isDeclined = status === "declined";
-    const requester = msg.role === "user" ? (userName || "You") : (msg.senderName || charName || "Other party");
+    const requester = msg.role === "user" ? (userName || "你") : (msg.senderName || charName || "对方");
     const amount = typeof d?.amount === "number" ? d.amount.toFixed(2) : d?.paymentRequestAmountLabel || "0.00";
     const itemsText = d?.paymentRequestItemsText || (d?.paymentRequestItems || [])
         .map(item => `${item.title}/${item.detail}/${item.priceLabel}/${item.quantityLabel}`)
         .join("; ");
-    const statusText = isPaid ? "Paid" : isDeclined ? "Declined" : "Pending payment";
+    const statusText = isPaid ? "已代付" : isDeclined ? "已拒绝" : "待代付";
 
     return (
         <div
@@ -759,19 +759,19 @@ function PaymentRequestBubble({ msg, charName, userName, onShowDetail }: {
         >
             <div className={`chat-payment-request-body p-4 flex items-start gap-3 ${isDeclined ? "bg-declined-gradient" : isPaid ? "bg-opened-gradient" : "bg-transfer-gradient"}`}>
                 <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center shrink-0 text-white">
-                    <ReceiptText size="{22}" strokeWidth="{2.2}"/>
+                    <ReceiptText size={22} strokeWidth={2.2} />
                 </div>
                 <div className="flex-1 min-w-0">
-                    <div className="text-white ts-12 ui-text-white-85">{requester} sent a payment request</div>
+                    <div className="text-white ts-12 ui-text-white-85">{requester}发起代付请求</div>
                     <div className="text-white ts-24 font-bold mt-1">¥{amount}</div>
-                    <div className="ts-12 mt-1 ui-text-white-85 line-clamp-2">{itemsText || "Product order"}</div>
+                    <div className="ts-12 mt-1 ui-text-white-85 line-clamp-2">{itemsText || "商品订单"}</div>
                 </div>
             </div>
             <div
                 className="ui-media-footer px-4 py-2 ts-12 flex justify-between items-center"
                 {...(isDeclined ? { "data-status": "declined" } : {})}
             >
-                <span>Payment request</span>
+                <span>代付请求</span>
                 <span>{statusText}</span>
             </div>
         </div>
@@ -842,7 +842,7 @@ function AppCardBubble({ msg, characterId, characterName }: { msg: ChatMessage; 
         <div className={`chat-app-card${toneClass}`} data-disabled={cardOpenDisabled || undefined} style={style} onClick={openApp}>
             <div className="chat-app-card-head">
                 <span className="chat-app-card-icon" aria-hidden>
-                    <Blocks size="{18}" strokeWidth="{2}"/>
+                    <Blocks size={18} strokeWidth={2} />
                 </span>
                 <span className="chat-app-card-name">{layout.appLabel || appName}</span>
                 {layout.status ? <span className="chat-app-card-status">{layout.status}</span> : null}
@@ -951,7 +951,7 @@ function buildAppCardSrcDoc(html: string): string {
     const safeHtml = stripAppCardExecutableHtml(html);
     if (/<html[\s>]/i.test(safeHtml)) return safeHtml;
     return `<!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
@@ -1009,10 +1009,10 @@ function normalizeAppCardLayout(value: unknown): NormalizedAppCardLayout {
     };
 }
 
-// ── Contact card (recommended contact card) ─────────────────────────────
-// Three states: already a friend (badge, click to open chat) / profile exists but not added (click to go to add page) /
-// no profile yet (click to enter on-the-spot profile generation flow — turning AI hallucination into a profile).
-// Name is resolved in real time within the recommender's world; after creating a profile, all old cards with the same name automatically become addable.
+// ── Contact card（推荐联系人名片） ─────────────────────────────
+// 三态：已好友（角标，点击开会话）/ 已建档未添加（点击跳添加页）/
+// 未建档（点击进入现场生成档案流程——AI 幻觉转建档）。
+// 名字实时按推荐人同世界解析，建档后所有同名旧名片自动可添加。
 
 function ContactCardBubble({ msg, characterId }: { msg: ChatMessage; characterId?: string }) {
     const contactName = msg.mediaData?.contactCardName || msg.mediaData?.label || "";
@@ -1021,12 +1021,12 @@ function ContactCardBubble({ msg, characterId }: { msg: ChatMessage; characterId
 
     const resolved = useMemo(
         () => (characterId && contactName ? resolveContactCard(characterId, contactName) : { character: null, isContact: false }),
-        // resolveTick: force re-resolve after profile creation completes
+        // resolveTick：建档完成后强制重新解析
         // eslint-disable-next-line react-hooks/exhaustive-deps
         [characterId, contactName, resolveTick],
     );
     const recommenderName = useMemo(
-        () => loadCharacters().find(c => c.id === characterId)?.name || "Other party",
+        () => loadCharacters().find(c => c.id === characterId)?.name || "对方",
         [characterId],
     );
 
@@ -1034,13 +1034,13 @@ function ContactCardBubble({ msg, characterId }: { msg: ChatMessage; characterId
         e.stopPropagation();
         if (!contactName) return;
         if (resolved.character && resolved.isContact) {
-            // Already a friend: open chat session with them directly
+            // 已是好友：直接打开与 TA 的会话
             const session = createOrGetSession(resolved.character.id);
             window.dispatchEvent(new CustomEvent(CHAT_OPEN_SESSION_EVENT, { detail: { sessionId: session.id } }));
             return;
         }
         if (resolved.character) {
-            // Profile exists but not added: jump to "Add Friend" page and preload details
+            // 已建档未添加：跳「添加朋友」页并预载资料
             dispatchOpenAddContact(resolved.character.id);
             return;
         }
@@ -1054,19 +1054,19 @@ function ContactCardBubble({ msg, characterId }: { msg: ChatMessage; characterId
                     <div className="chat-contact-card-avatar">
                         {resolved.character?.avatar
                             ? <img src={resolved.character.avatar} alt="" />
-                            : <CharAvatarFallbackInline name="{contactName}"/>}
+                            : <CharAvatarFallbackInline name={contactName} />}
                     </div>
                     <div className="chat-contact-card-info">
-                        <div className="chat-contact-card-name">{contactName || "Contact"}</div>
+                        <div className="chat-contact-card-name">{contactName || "联系人"}</div>
                         <div className="chat-contact-card-sub">
                             {resolved.character
-                                ? `WeChat ID: ${resolved.character.wechatID || resolved.character.id.slice(0, 10)}`
-                                : "Tap to view"}
+                                ? `微信号: ${resolved.character.wechatID || resolved.character.id.slice(0, 10)}`
+                                : "点击查看"}
                         </div>
                     </div>
-                    {resolved.isContact && <span className="chat-contact-card-badge">Added</span>}
+                    {resolved.isContact && <span className="chat-contact-card-badge">已添加</span>}
                 </div>
-                <div className="chat-contact-card-footer">Contact card</div>
+                <div className="chat-contact-card-footer">个人名片</div>
             </div>
             {showGenerateFlow && characterId && typeof document !== "undefined" && createPortal(
                 <ContactCardGenerateFlow
@@ -1084,7 +1084,7 @@ function ContactCardBubble({ msg, characterId }: { msg: ChatMessage; characterId
     );
 }
 
-/** First-letter placeholder when there is no avatar (dedicated to contact cards to avoid depending on other bubbles' fallback components) */
+/** 无头像时的首字占位（名片专用，避免依赖其它气泡的 fallback 组件） */
 function CharAvatarFallbackInline({ name }: { name: string }) {
     return (
         <div className="chat-contact-card-avatar-fallback">
@@ -1097,15 +1097,15 @@ function CharAvatarFallbackInline({ name }: { name: string }) {
 
 function GiftBubble({ msg }: { msg: ChatMessage }) {
     const d = msg.mediaData;
-    const title = d?.giftName || d?.label || "Gift";
+    const title = d?.giftName || d?.label || "礼物";
     const recipient = d?.recipientName;
-    const merchant = d?.giftMerchantLabel || "Shopping order";
+    const merchant = d?.giftMerchantLabel || "购物订单";
     const serial = (d?.shoppingGiftId || d?.giftOrderId || msg.id || "gift")
         .replace(/[^a-z0-9]/gi, "")
         .slice(-6)
         .toUpperCase() || "GIFT01";
     const sentLabel = d?.giftSentAt
-        ? new Date(d.giftSentAt).toLocaleString("en-US", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })
+        ? new Date(d.giftSentAt).toLocaleString("zh-CN", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })
         : "";
 
     return (
@@ -1122,7 +1122,7 @@ function GiftBubble({ msg }: { msg: ChatMessage }) {
                             <div className="chat-gift-card-source ts-12 text-[var(--c-text)] mt-1 truncate">{merchant}</div>
                         </div>
                         <div className="chat-gift-card-status ts-11 font-semibold px-2 py-1 shrink-0">
-                            Sent
+                            已送出
                         </div>
                     </div>
 
@@ -1139,12 +1139,12 @@ function GiftBubble({ msg }: { msg: ChatMessage }) {
 
                     <div className="chat-gift-card-grid mt-5 grid grid-cols-2 gap-x-4 gap-y-3">
                         {recipient && (
-                            <GiftInfoCell label="Penerima" value={recipient} strong />
+                            <GiftInfoCell label="收礼人" value={recipient} strong />
                         )}
-                        <GiftInfoCell label="No. seri" value={`G-${serial}`} />
-                        <GiftInfoCell label="Sumber" value={merchant} />
-                        <GiftInfoCell label="Nilai hadiah" value={d?.giftPriceLabel || "心意礼物"} />
-                        {sentLabel && <GiftInfoCell label="Dikirim" value={sentLabel} />}
+                        <GiftInfoCell label="编号" value={`G-${serial}`} />
+                        <GiftInfoCell label="来源" value={merchant} />
+                        <GiftInfoCell label="礼物值" value={d?.giftPriceLabel || "心意礼物"} />
+                        {sentLabel && <GiftInfoCell label="送出" value={sentLabel} />}
                     </div>
 
                     <div className="flex-1" />
@@ -1209,14 +1209,14 @@ function GeneratedImagePromptDialog({
         >
             <div className="modal-dialog chat-generated-image-prompt-dialog" data-ui="modal-dialog" onClick={e => e.stopPropagation()}>
                 <div className="modal-header" data-ui="modal-header">
-                    <h3 className="modal-title">Regenerate image</h3>
+                    <h3 className="modal-title">重新生成图片</h3>
                 </div>
                 <div className="modal-body chat-generated-image-prompt-body" data-ui="modal-body">
                     <textarea
                         className="ui-textarea chat-generated-image-prompt-textarea"
                         value={value}
                         onChange={e => onChange(e.target.value)}
-                        placeholder="Enter image prompt"
+                        placeholder="输入图片提示词"
                         disabled={busy}
                     />
                     {hasReferenceImage ? (
@@ -1227,21 +1227,21 @@ function GeneratedImagePromptDialog({
                                 disabled={busy}
                             onChange={e => onUseReferenceImageChange(e.target.checked)}
                             />
-                            <span>Use character reference image (character appears)</span>
+                            <span>使用角色参考图（角色出镜）</span>
                         </label>
                     ) : (
-                        <div className="chat-generated-image-prompt-empty-hint">No reference image configured for this character</div>
+                        <div className="chat-generated-image-prompt-empty-hint">该角色未配置参考图</div>
                     )}
                     {error && <div className="chat-generated-image-retry-error">{error}</div>}
                 </div>
                 <div className="modal-footer" data-ui="modal-footer">
-                    <button className="ui-btn ui-btn-ghost" onClick={onCancel}>Cancel</button>
+                    <button className="ui-btn ui-btn-ghost" onClick={onCancel}>取消</button>
                     <button
                         className="ui-btn ui-btn-action"
                         disabled={busy || !value.trim()}
                         onClick={onConfirm}
                     >
-                        Generate
+                        生成
                     </button>
                 </div>
             </div>
@@ -1259,16 +1259,16 @@ function ImageBubble({
     characterId?: string;
 }) {
     const d = msg.mediaData;
-    const label = d?.label || "Photo";
+    const label = d?.label || "照片";
     const rawUrl = msg.mediaUrl || "";
-    // After media maintenance compression, mediaUrl is a media-store:// reference; using it directly as <img src> would break the image,
-    // so resolve it to an object URL before rendering, just like MediaFileBubble.
+    // 媒体维护压缩后 mediaUrl 是 media-store:// 引用，直接当 <img src> 会裂图，
+    // 与 MediaFileBubble 相同：先解析为 object URL 再渲染。
     const [resolvedUrl, setResolvedUrl] = useState<string>(isMediaStoreRef(rawUrl) ? "" : rawUrl);
     const [refExpired, setRefExpired] = useState(false);
     const [showPromptEditor, setShowPromptEditor] = useState(false);
     const [promptDraft, setPromptDraft] = useState("");
     const [regenerating, setRegenerating] = useState(false);
-    // retryError is only for inline validation inside the prompt modal; generation failures use a one-time modal instead of persistent red text
+    // retryError 只用于提示词弹窗内的即时校验；生成失败改用一次性弹窗，不再挂红字
     const [retryError, setRetryError] = useState("");
     const [failureNotice, setFailureNotice] = useState("");
     const isPending = regenerating || (!resolvedUrl && d?.imageGenerationStatus === "pending");
@@ -1304,7 +1304,7 @@ function ImageBubble({
     const handleRetry = useCallback(() => {
         const nextDescription = promptDraft.trim();
         if (!nextDescription) {
-            setRetryError("Prompt cannot be empty");
+            setRetryError("提示词不能为空");
             return;
         }
         const latestHasRef = hasCharacterReferenceImage(characterId);
@@ -1332,8 +1332,8 @@ function ImageBubble({
             });
     }, [characterId, msg, onUpdate, promptDraft, useReferenceDraft]);
 
-    // Preview overlay and prompt dialog: shared by both normal image and failed placeholder states (action buttons are consolidated inside the preview layer after opening)
- const previewAndDialog = (
+    // 预览层与提示词对话框：图片正常/失败占位两种形态共用（操作按钮统一收在点开后的预览层里）
+    const previewAndDialog = (
         <>
             {showPreview && (
                 <MediaPreviewOverlay
@@ -1345,7 +1345,7 @@ function ImageBubble({
                     onClose={() => setShowPreview(false)}
                 />
             )}
-           {showPromptEditor && typeof document !== "undefined" && createPortal(
+            {showPromptEditor && typeof document !== "undefined" && createPortal(
                 <GeneratedImagePromptDialog
                     value={promptDraft}
                     onChange={setPromptDraft}
@@ -1356,7 +1356,7 @@ function ImageBubble({
                     onCancel={() => setShowPromptEditor(false)}
                     busy={regenerating}
                     error={retryError}
-               />,
+                />,
                 document.body,
             )}
             {failureNotice && (
@@ -1364,7 +1364,7 @@ function ImageBubble({
             )}
         </>
     );
-    
+
     if (resolvedUrl) {
         return (
             <>
@@ -1383,7 +1383,7 @@ function ImageBubble({
             </>
         );
     }
-    // While resolving media-store reference: reserve space to avoid flashing a retry card
+    // media-store 引用解析中：占个位，避免闪一下重试卡
     if (isMediaStoreRef(rawUrl) && !refExpired) {
         return <div className="chat-photo-card w-[180px] aspect-square rounded-none" />;
     }
@@ -1395,7 +1395,7 @@ function ImageBubble({
                         <span className="chat-photo-card-loader-orbit" />
                         <span className="chat-photo-card-loader-core" />
                     </div>
-                    <div className="chat-photo-card-pending-text">Receiving image...</div>
+                    <div className="chat-photo-card-pending-text">图片接收中...</div>
                 </div>
             </div>
         );
@@ -1439,7 +1439,7 @@ function LocationBubble({ msg }: { msg: ChatMessage }) {
                     <circle cx="12" cy="10" r="3" />
                 </svg>
                 <span className="ts-13 text-[var(--c-text)] font-medium">
-                    {d?.label || "Location"}
+                    {d?.label || "位置"}
                 </span>
             </div>
         </div>
@@ -1448,7 +1448,7 @@ function LocationBubble({ msg }: { msg: ChatMessage }) {
 
 // ── Poke ─────────────────────────────
 
-// Dice pip layout: which cells in a 3x3 grid (0-8) light up for each face value
+// 骰子点位：3x3 宫格（0-8）中每个点数要点亮的格子
 const DICE_BUBBLE_PIPS: Record<number, number[]> = {
     1: [4],
     2: [0, 8],
@@ -1458,7 +1458,7 @@ const DICE_BUBBLE_PIPS: Record<number, number[]> = {
     6: [0, 2, 3, 5, 6, 8],
 };
 
-// Final cube rotation needed to face a given pip value toward the screen (matching each face's placement transform)
+// 让指定点数朝向屏幕所需的立方体末态旋转（配合各面的摆放变换）
 const DICE_BUBBLE_ORIENTATIONS: Record<number, [number, number]> = {
     1: [0, 0],
     2: [-90, 0],
@@ -1468,15 +1468,15 @@ const DICE_BUBBLE_ORIENTATIONS: Record<number, [number, number]> = {
     6: [0, 180],
 };
 
-/** Dice message: 3D die. New messages tumble for ~1.4s and settle on the rolled value; historical messages settle immediately */
+/** 骰子消息：3D 实骰。新消息立方体翻滚约 1.4 秒后定格在掷出的点数；历史消息直接定格 */
 function DiceBubble({ msg }: { msg: ChatMessage }) {
     const face = Math.min(6, Math.max(1, Number(msg.mediaData?.diceFace) || 1));
-    // Evaluate once on mount: only freshly sent messages play the roll animation
+    // 挂载瞬间判定一次：只有刚发出的消息播翻滚动画
     const rollingRef = useRef(Date.now() - new Date(msg.createdAt).getTime() < 6000);
     const [rx, ry] = DICE_BUBBLE_ORIENTATIONS[face];
 
     return (
-        <div className="dice-bubble3d" aria-label={`Dice ${face}`}>
+        <div className="dice-bubble3d" aria-label={`骰子 ${face} 点`}>
             <div className="dice-bubble3d-tilt">
                 <div
                     className="dice-bubble3d-cube"
@@ -1502,16 +1502,16 @@ function DiceBubble({ msg }: { msg: ChatMessage }) {
 
 function PokeBubble({ msg, charName, userName }: { msg: ChatMessage; charName?: string; userName?: string }) {
     // Prefer mediaData fields (group chat aware), fallback to old role-based logic
-    const sender = msg.mediaData?.pokeSender || (msg.role === "user" ? (userName || "You") : (charName || "Other party"));
-    const target = msg.mediaData?.pokeTarget || (msg.role === "user" ? (charName || "Other party") : (userName || "You"));
-    // Replace user's own name with "You" for display
-    const displaySender = sender === userName ? "You" : sender;
-    const displayTarget = target === userName ? "You" : target;
+    const sender = msg.mediaData?.pokeSender || (msg.role === "user" ? (userName || "你") : (charName || "对方"));
+    const target = msg.mediaData?.pokeTarget || (msg.role === "user" ? (charName || "对方") : (userName || "你"));
+    // Replace user's own name with "你" for display
+    const displaySender = sender === userName ? "你" : sender;
+    const displayTarget = target === userName ? "你" : target;
     return (
         <div
             className="chat-sys-msg ts-12 mx-auto text-center"
         >
-            {displaySender} poked {displayTarget}
+            {displaySender} 拍了拍 {displayTarget}
         </div>
     );
 }
@@ -1569,7 +1569,7 @@ function StickerBubble({ msg, characterId }: { msg: ChatMessage; characterId?: s
             <div className="chat-sticker chat-sticker-image sticker-bounce p-1">
                 <img
                     src={imgUrl}
-                    alt={label || "Sticker"}
+                    alt={label || "表情包"}
                     className="w-[120px] h-[120px] object-contain"
                     style={{ WebkitTouchCallout: 'none', userSelect: 'none', pointerEvents: 'none' }}
                 />
@@ -1588,7 +1588,7 @@ function StickerBubble({ msg, characterId }: { msg: ChatMessage; characterId?: s
     // 3. No match — show label as styled tag
     return (
         <div className="chat-sticker chat-sticker-fallback px-4 py-2 ts-14 text-[var(--c-text)] bg-black/5 rounded-lg text-center">
-            [{label || "Sticker"}]
+            [{label || "表情包"}]
         </div>
     );
 }
@@ -1629,7 +1629,7 @@ export function MediaDetailModal({ msg, userName, groupSize, onAccept, onClose }
     if (!isRedPacket && !isTransfer && !isPaymentRequest) return null;
 
     const isFromUser = msg.role === "user";
-    const senderDisplay = isFromUser ? userName : (d?.senderName || msg.senderName || "Other party");
+    const senderDisplay = isFromUser ? userName : (d?.senderName || msg.senderName || "对方");
 
     // ── Red packet state ──
     const claimedBy = d?.claimedBy || [];
@@ -1652,7 +1652,7 @@ export function MediaDetailModal({ msg, userName, groupSize, onAccept, onClose }
     const canActTransfer = isTransfer && !isFromUser && !transferDone && isRecipient;
     const canActPaymentRequest = isPaymentRequest && !isFromUser && !paymentDone;
 
-    // Lucky red packet: random split (double-average method)
+    // 拼手气：随机分配（二倍均值法）
     const calcShare = (): number => {
         const total = d?.amount || 0;
         const claimedTotal = Object.values(claimedAmounts).reduce((s, v) => s + v, 0);
@@ -1672,48 +1672,48 @@ export function MediaDetailModal({ msg, userName, groupSize, onAccept, onClose }
         const newStatus = newAllClaimed ? "opened" as const : "pending" as const;
         const updatedData = { ...d, status: newStatus, claimedBy: newClaimedBy, claimedAmounts: newClaimedAmounts };
         updateMessageMediaData(msg.id, updatedData);
-        onAccept({ ...msg, mediaData: updatedData }, `${userName} claimed ${senderDisplay}'s red packet, amount: ${share} yuan`, "accept_red_packet");
+        onAccept({ ...msg, mediaData: updatedData }, `${userName}领取了${senderDisplay}的红包，金额:${share}元`, "accept_red_packet");
     };
 
     const handleRedPacketDecline = () => {
         const updatedData = { ...d, status: "declined" as const };
         updateMessageMediaStatus(msg.id, "declined");
-        onAccept({ ...msg, mediaData: updatedData }, `${userName} returned ${senderDisplay}'s red packet`, "decline_red_packet");
+        onAccept({ ...msg, mediaData: updatedData }, `${userName}退回了${senderDisplay}的红包`, "decline_red_packet");
     };
 
     const handleTransferAccept = () => {
         updateMessageMediaStatus(msg.id, "received");
         const updatedData = { ...d, status: "received" as const };
-        onAccept({ ...msg, mediaData: updatedData }, `${userName} received ${senderDisplay}'s transfer`, "accept_transfer");
+        onAccept({ ...msg, mediaData: updatedData }, `${userName}领取了${senderDisplay}的转账`, "accept_transfer");
     };
 
     const handleTransferDecline = () => {
         updateMessageMediaStatus(msg.id, "declined");
         const updatedData = { ...d, status: "declined" as const };
-        onAccept({ ...msg, mediaData: updatedData }, `${userName} declined ${senderDisplay}'s transfer`, "decline_transfer");
+        onAccept({ ...msg, mediaData: updatedData }, `${userName}拒收了${senderDisplay}的转账`, "decline_transfer");
     };
 
     const handlePaymentRequestAccept = () => {
         const amount = Number(d?.amount ?? d?.paymentRequestAmountLabel ?? 0);
         const safeAmount = Number.isFinite(amount) ? Math.max(0, Math.round(amount * 100) / 100) : 0;
         if (safeAmount <= 0) {
-            setPaymentError("Invalid amount; cannot pay on behalf.");
+            setPaymentError("金额无效，无法代付。");
             return;
         }
         const result = payWithWalletBalance({
             amount: safeAmount,
-            title: "Pay on behalf",
+            title: "代付",
             detail: formatShoppingPaymentRequestHistory({
                 amount: safeAmount,
                 amountLabel: d?.paymentRequestAmountLabel,
                 items: d?.paymentRequestItems,
                 itemsText: d?.paymentRequestItemsText,
             }),
-            category: "Pay on behalf",
+            category: "代付",
             relatedOrderId: d?.shoppingOrderId,
         });
         if (!result.ok || !result.transaction) {
-            setPaymentError(result.error ?? "Insufficient balance; cannot pay on behalf.");
+            setPaymentError(result.error ?? "余额不足，无法代付。");
             return;
         }
         const updatedData = {
@@ -1724,7 +1724,7 @@ export function MediaDetailModal({ msg, userName, groupSize, onAccept, onClose }
             paymentWalletTransactionId: result.transaction.id,
         };
         updateMessageMediaData(msg.id, updatedData);
-        onAccept({ ...msg, mediaData: updatedData }, `${userName} accepted ${senderDisplay}'s payment request`, "accept_payment_request");
+        onAccept({ ...msg, mediaData: updatedData }, `${userName}接受了${senderDisplay}的代付请求`, "accept_payment_request");
     };
 
     const handlePaymentRequestDecline = () => {
@@ -1735,7 +1735,7 @@ export function MediaDetailModal({ msg, userName, groupSize, onAccept, onClose }
             paymentPayerName: userName,
         };
         updateMessageMediaData(msg.id, updatedData);
-        onAccept({ ...msg, mediaData: updatedData }, `${userName} declined ${senderDisplay}'s payment request`, "decline_payment_request");
+        onAccept({ ...msg, mediaData: updatedData }, `${userName}拒绝了${senderDisplay}的代付请求`, "decline_payment_request");
     };
 
     // Gradient class
@@ -1744,20 +1744,20 @@ export function MediaDetailModal({ msg, userName, groupSize, onAccept, onClose }
     // Status label
     let statusText = "";
     if (isRedPacket) {
-        if (isDeclined) statusText = "Returned";
-        else if (alreadyClaimed && userShare != null) statusText = `You claimed ¥${userShare.toFixed(2)}`;
-        else if (allClaimed) statusText = "Red packet fully claimed";
-        else if (isFromUser) statusText = "Red packet sent by you";
+        if (isDeclined) statusText = "已退回";
+        else if (alreadyClaimed && userShare != null) statusText = `你领取了 ¥${userShare.toFixed(2)}`;
+        else if (allClaimed) statusText = "红包已领完";
+        else if (isFromUser) statusText = "你发出的红包";
     } else {
         if (isTransfer) {
-            if (isReceived) statusText = "Received";
-            else if (isDeclined) statusText = "Returned";
-            else if (isFromUser) statusText = "Transfer sent by you";
-            else if (!isRecipient) statusText = `Transfer to ${d?.recipientName}`;
+            if (isReceived) statusText = "已收款";
+            else if (isDeclined) statusText = "已退回";
+            else if (isFromUser) statusText = "你发出的转账";
+            else if (!isRecipient) statusText = `转给 ${d?.recipientName}`;
         } else if (isPaymentRequest) {
-            if (isPaid) statusText = "Paid";
-            else if (isDeclined) statusText = "Declined";
-            else if (isFromUser) statusText = "Payment request sent by you";
+            if (isPaid) statusText = "已代付";
+            else if (isDeclined) statusText = "已拒绝";
+            else if (isFromUser) statusText = "你发出的代付请求";
         }
     }
 
@@ -1776,14 +1776,14 @@ export function MediaDetailModal({ msg, userName, groupSize, onAccept, onClose }
                     <div className="media-modal-emoji">{isRedPacket ? "🧧" : isTransfer ? "💰" : "🧾"}</div>
                     <div className="media-modal-amount">¥{modalAmountText}</div>
                     <div className="media-modal-label">
-                        {isRedPacket ? (d?.label || "Wishing you wealth and good fortune") : isTransfer ? (d?.label || "Transfer") : "Payment request"}
+                        {isRedPacket ? (d?.label || "恭喜发财，大吉大利") : isTransfer ? (d?.label || "转账") : "代付请求"}
                     </div>
-                    <div className="media-modal-sub">From {senderDisplay}</div>
+                    <div className="media-modal-sub">来自 {senderDisplay}</div>
                     {isTransfer && d?.recipientName && (
-                        <div className="media-modal-sub">Transfer to {d.recipientName}</div>
+                        <div className="media-modal-sub">转给 {d.recipientName}</div>
                     )}
                     {isRedPacket && totalRecipients > 1 && (
-                        <div className="media-modal-sub">{totalRecipients} total · Lucky red packet · {claimedBy.length}/{totalRecipients} claimed</div>
+                        <div className="media-modal-sub">共{totalRecipients}个 · 拼手气红包 · {claimedBy.length}/{totalRecipients}已领取</div>
                     )}
                 </div>
 
@@ -1813,18 +1813,18 @@ export function MediaDetailModal({ msg, userName, groupSize, onAccept, onClose }
                     {/* Action buttons or status */}
                     {canClaimRedPacket ? (
                         <div className="media-modal-actions">
-                            <button onClick={handleRedPacketAccept} className="ui-btn ui-btn-redpacket">Claim</button>
-                            <button onClick={handleRedPacketDecline} className="ui-btn ui-btn-outline">Return</button>
+                            <button onClick={handleRedPacketAccept} className="ui-btn ui-btn-redpacket">领取</button>
+                            <button onClick={handleRedPacketDecline} className="ui-btn ui-btn-outline">退回</button>
                         </div>
                     ) : canActTransfer ? (
                         <div className="media-modal-actions">
-                            <button onClick={handleTransferAccept} className="ui-btn ui-btn-transfer">Receive</button>
-                            <button onClick={handleTransferDecline} className="ui-btn ui-btn-outline">Return</button>
+                            <button onClick={handleTransferAccept} className="ui-btn ui-btn-transfer">收款</button>
+                            <button onClick={handleTransferDecline} className="ui-btn ui-btn-outline">退回</button>
                         </div>
                     ) : canActPaymentRequest ? (
                         <div className="media-modal-actions">
-                            <button onClick={handlePaymentRequestAccept} className="ui-btn ui-btn-transfer">Pay for them</button>
-                            <button onClick={handlePaymentRequestDecline} className="ui-btn ui-btn-outline">Decline</button>
+                            <button onClick={handlePaymentRequestAccept} className="ui-btn ui-btn-transfer">帮TA代付</button>
+                            <button onClick={handlePaymentRequestDecline} className="ui-btn ui-btn-outline">拒绝</button>
                         </div>
                     ) : statusText ? (
                         <div className="media-modal-status">{statusText}</div>
@@ -1881,7 +1881,7 @@ function MediaSaveButton({ url, filename }: { url: string; filename: string }) {
     return (
         <button
             className="chat-media-file-save"
-            aria-label="Save file"
+            aria-label="保存文件"
             onPointerDown={(e) => e.stopPropagation()}
             onClick={async (e) => {
                 e.stopPropagation();
@@ -1924,7 +1924,7 @@ function MediaFileBubble({
     const [showImagePromptEditor, setShowImagePromptEditor] = useState(false);
     const [imagePromptDraft, setImagePromptDraft] = useState("");
     const [imageRegenerating, setImageRegenerating] = useState(false);
-    // Same as ImageBubble: imageRetryError is for inline modal validation; generation failures use a one-time modal
+    // 同 ImageBubble：弹窗内校验用 imageRetryError，生成失败走一次性弹窗
     const [imageRetryError, setImageRetryError] = useState("");
     const [imageFailureNotice, setImageFailureNotice] = useState("");
 
@@ -1974,7 +1974,7 @@ function MediaFileBubble({
     const handleRegenerateImage = useCallback(() => {
         const nextDescription = imagePromptDraft.trim();
         if (!nextDescription) {
-            setImageRetryError("Prompt cannot be empty");
+            setImageRetryError("提示词不能为空");
             return;
         }
         const latestHasRef = hasCharacterReferenceImage(characterId);
@@ -2016,16 +2016,16 @@ function MediaFileBubble({
     if (expired) {
         return (
             <div className="chat-media-file-card chat-media-file-generic">
-                <span className="chat-media-file-title" style={{ opacity: 0.5 }}>File expired</span>
+                <span className="chat-media-file-title" style={{ opacity: 0.5 }}>文件已过期</span>
             </div>
         );
     }
 
-    // Storage cleanup clears mediaUrl and sets mediaCleanedAt: show a placeholder notice instead of an unclickable file card.
+    // 存储空间清理会置空 mediaUrl 并打上 mediaCleanedAt：占位说明而不是一张点不动的文件卡。
     if (!rawUrl && msg.mediaData?.mediaCleanedAt) {
         return (
             <div className="chat-media-file-card chat-media-file-generic">
-                <span className="chat-media-file-title" style={{ opacity: 0.5 }}>{title ? `${title} · Cleaned` : "File cleaned"}</span>
+                <span className="chat-media-file-title" style={{ opacity: 0.5 }}>{title ? `${title} · 已清理` : "文件已清理"}</span>
             </div>
         );
     }
@@ -2033,13 +2033,13 @@ function MediaFileBubble({
     if (!url && isMediaStoreRef(rawUrl)) {
         return (
             <div className="chat-media-file-card chat-media-file-generic">
-                <span className="chat-media-file-title" style={{ opacity: 0.5 }}>Loading...</span>
+                <span className="chat-media-file-title" style={{ opacity: 0.5 }}>加载中...</span>
             </div>
         );
     }
 
     if (fileType === "image" && !url) {
-        const fallbackTitle = msg.mediaData?.label?.trim() || title || "Image";
+        const fallbackTitle = msg.mediaData?.label?.trim() || title || "图片";
         return (
             <div className="chat-media-file-card chat-media-file-generic">
                 <span className="chat-media-file-title">{fallbackTitle}</span>
@@ -2078,11 +2078,11 @@ function MediaFileBubble({
                         <div className="chat-media-file-info">
                             <div className="chat-media-file-title">{title}</div>
                             <div className="chat-media-file-time">
-                                {duration > 0 ? `${formatTime(progress * duration)} / ${formatTime(duration)}` : "Loading..."}
+                                {duration > 0 ? `${formatTime(progress * duration)} / ${formatTime(duration)}` : "加载中..."}
                             </div>
                         </div>
                     </div>
-                     <div className="chat-media-file-progress" onClick={handleSeek}>
+                    <div className="chat-media-file-progress" onClick={handleSeek}>
                         <div className="chat-media-file-progress-fill" style={{ width: `${progress * 100}%` }} />
                     </div>
                 </div>
@@ -2093,9 +2093,9 @@ function MediaFileBubble({
 
     if (fileType === "image" && url) {
         const displayTitle = msg.mediaData?.imageGenerationPrompt ? "" : title;
-        // Retries persist status as pending (see generated-image-retry.ts), so the badge follows that status —
-        // more reliable than local imageRegenerating: when scrolled far away, unmounted, and scrolled back, the badge is still there.
-         const imageRegenPending = imageRegenerating;
+        // 重试把状态落库为 pending（见 generated-image-retry.ts），角标据此显示——
+        // 比组件内的 imageRegenerating 可靠：滚远了卸载再回来，角标还在。
+        const imageRegenPending = imageRegenerating;
         const canRegenerateImage = Boolean(msg.mediaData?.label?.trim());
         return (
             <div className="chat-generated-image-retry-stack">
@@ -2127,7 +2127,7 @@ function MediaFileBubble({
                         error={imageRetryError}
                     />,
                     document.body,
-               )}
+                )}
                 {imageFailureNotice && (
                     <GeneratedImageErrorDialog
                         message={imageFailureNotice}
@@ -2137,8 +2137,8 @@ function MediaFileBubble({
             </div>
         );
     }
-    
-if (fileType === "video" && url) {
+
+    if (fileType === "video" && url) {
         return (
             <div className="chat-media-file-wrap">
                 <div className="chat-media-file-card chat-media-file-video">
@@ -2155,7 +2155,7 @@ if (fileType === "video" && url) {
             <div className="chat-media-file-card chat-media-file-generic" onClick={(e) => {
                 e.stopPropagation();
                 if (!url) return;
-                // Same path as the save button on the right: system share sheet on iOS, regular download elsewhere (window.open opens an external browser on iOS)
+                // 与右侧保存按钮同路：iOS 走系统分享卡，其余平台常规下载（window.open 在 iOS 上会跳浏览器）
                 void (async () => {
                     const { downloadUrl } = await import("@/lib/download-utils");
                     await downloadUrl(url, ensureExtension(title, "file"));
@@ -2172,7 +2172,7 @@ if (fileType === "video" && url) {
 }
 
 function MusicShareBubble({ msg, onPlay }: { msg: ChatMessage; onPlay?: (title: string, artist?: string) => void }) {
-    const title = msg.mediaData?.musicTitle || "Unknown song";
+    const title = msg.mediaData?.musicTitle || "未知歌曲";
     const artist = msg.mediaData?.musicArtist || "";
     return (
         <div
@@ -2193,7 +2193,7 @@ function MusicShareBubble({ msg, onPlay }: { msg: ChatMessage; onPlay?: (title: 
             </div>
             <div className="chat-music-share-footer">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" /></svg>
-                <span>Music</span>
+                <span>音乐</span>
             </div>
         </div>
     );
@@ -2203,8 +2203,8 @@ function MusicShareBubble({ msg, onPlay }: { msg: ChatMessage; onPlay?: (title: 
 
 function XiaohongshuShareBubble({ msg }: { msg: ChatMessage }) {
     const data = msg.mediaData;
-    const title = data?.xiaohongshuTitle || "Xiaohongshu post";
-    const author = data?.xiaohongshuAuthor || "Xiaohongshu user";
+    const title = data?.xiaohongshuTitle || "小红书帖子";
+    const author = data?.xiaohongshuAuthor || "小红书用户";
     const body = data?.xiaohongshuBody || "";
     const description = data?.xiaohongshuDescription || "";
     const tags = data?.xiaohongshuTags || [];
@@ -2234,7 +2234,7 @@ function XiaohongshuShareBubble({ msg }: { msg: ChatMessage }) {
         <div className="chat-xhs-share-card">
             <div className="chat-xhs-share-head">
                 <span className="chat-xhs-share-mark">RED</span>
-                <span>{data?.xiaohongshuNoteType === "video" ? "Video post" : "Xiaohongshu post"}</span>
+                <span>{data?.xiaohongshuNoteType === "video" ? "视频帖子" : "小红书帖子"}</span>
             </div>
             <div className="chat-xhs-share-body">
                 <div className={`chat-xhs-share-cover chat-xhs-share-cover--${data?.xiaohongshuTone || "blush"}`}>
@@ -2257,10 +2257,9 @@ function XiaohongshuShareBubble({ msg }: { msg: ChatMessage }) {
 
 // ── Voice Message ───────────────────────────────
 
-// Module-level in-flight map: only one synthesis request is allowed globally per message.
-// Component re-renders or unmount/remount reuse the same Promise — previously "synthesize on mount + cancellation race"
-// would send the same voice message for billing repeatedly and leave unclickable dead bubbles (reported by users);
-// triggering on click + global deduplication cuts that off at the root.
+// 模块级在途表：同一条消息全局只允许一个合成请求。组件重渲染/卸载重挂都
+// 复用同一个 Promise——之前"挂载即合成 + 取消竞态"会把同一条语音反复送去
+// 计费还留下点不动的死气泡（用户实报），点击触发 + 全局去重从根上断掉。
 const _voiceSynthInFlight = new Map<string, Promise<string>>();
 
 function synthesizeVoiceForMessage(msgId: string, characterId: string, speechText: string): Promise<string> {
@@ -2269,16 +2268,16 @@ function synthesizeVoiceForMessage(msgId: string, characterId: string, speechTex
     const task = (async () => {
         const { resolveVoiceConfig, synthesizeSpeech } = await import("@/lib/tts-service");
         const vc = resolveVoiceConfig(characterId);
-        if (!vc) throw new Error("Voice configuration not bound");
+        if (!vc) throw new Error("未绑定语音配置");
         const blob = await synthesizeSpeech(speechText, vc);
-        if (!blob) throw new Error("Synthesis failed");
+        if (!blob) throw new Error("合成失败");
         const dataUrl = await new Promise<string>((resolve, reject) => {
             const reader = new FileReader();
             reader.onload = () => resolve(reader.result as string);
-            reader.onerror = () => reject(new Error("Audio encoding failed"));
+            reader.onerror = () => reject(new Error("音频编码失败"));
             reader.readAsDataURL(blob);
         });
-        // Persist directly to storage (without relying on session cache) — synthesized audio is saved permanently and never billed again
+        // 直接落库（不依赖会话缓存）——合成一次的音频永久保存，绝不重复计费
         const { persistMessageVoiceAudio } = await import("@/lib/chat-storage");
         await persistMessageVoiceAudio(msgId, dataUrl, speechText);
         return dataUrl;
@@ -2303,9 +2302,9 @@ function VoiceMessageBubble({ msg, characterId, onUpdate, defaultTranslationExpa
     const duration = msg.mediaData?.voiceDuration || Math.max(2, Math.ceil(speechText.length / 4));
 
     const playSrc = (src: string) => {
-        // Must use an <audio> element: the iOS mute switch cuts off Web Audio output (appearing completely silent),
-        // whereas media elements are unaffected. The element belongs to the host page, the lock screen media card points to the site itself,
-        // clicking it just returns to the App; clearing src after playback dismisses the card immediately.
+        // 必须用 <audio> 元素:iOS 静音拨键会掐掉 Web Audio 的输出(表现为全线
+        // 无声),媒体元素不受影响。元素属于宿主页面,锁屏媒体卡片指向站点本身,
+        // 点了只会回到 App;播完清 src 让卡片立即撤下。
         const audio = new Audio(src);
         audioRef.current = audio;
         setPlaying(true);
@@ -2319,8 +2318,8 @@ function VoiceMessageBubble({ msg, characterId, onUpdate, defaultTranslationExpa
         audio.play().catch(finalize);
     };
 
-    // Synthesize only on click (no longer on mount): if audio already exists, play directly; if not, synthesize once on demand,
-    // and since the result is persisted inside the task, clicking any time later plays directly without consuming quota.
+    // 点击才合成（不再挂载即合成）：已有音频直接播；没有就现场合成一次，
+    // 合成结果已在任务内落库，之后任何时候点都是直接播放，不再消耗额度。
     const handlePlay = () => {
         if (synthesizing) return;
         if (playing && audioRef.current) {
@@ -2388,7 +2387,7 @@ function VoiceMessageBubble({ msg, characterId, onUpdate, defaultTranslationExpa
                     />
                 ))}
             </div>
-            <span className="voice-msg-dur">{synthFailed ? "Synthesis failed·Tap to retry" : `${duration}"`}</span>
+            <span className="voice-msg-dur">{synthFailed ? "合成失败·点击重试" : `${duration}"`}</span>
         </div>
     );
 }
