@@ -1,7 +1,7 @@
 "use client";
 
-// 独家特调 · 酒单/大厅客户端：走站内 /api/mixology/*（官网专用；
-// 自部署没配 Supabase 时接口返回 503/setupRequired，界面按未开张处理）。
+// Racikan Eksklusif · Klien Daftar Minuman/Lobi: melalui jalur internal /api/mixology/* (khusus situs resmi;
+// saat self-hosted belum mengonfigurasi Supabase, endpoint mengembalikan 503/setupRequired dan antarmuka menanganinya sebagai belum dibuka).
 
 import { loadMixProfile } from "./storage";
 import type { MixCondition, MixMaterial, MixMaterialKind } from "./types";
@@ -9,17 +9,17 @@ import { captureMixMatThumb } from "./mat-thumb";
 
 function stripLocalOnly(material: MixMaterial): MixMaterial {
     const { publishedId: _publishedId, publishedAt: _publishedAt, ...rest } = material;
-    // 只有角色卡收封面：小票/装饰/尾调早改成渲染缩样当海报了，
-    // 老材料身上残留的 cover 字段不跟着上架（不清这里的话删掉重传都还带着旧图）
+    // Hanya kartu karakter yang menerima sampul: tiket/dekorasi/tail sudah lama diubah menjadi hasil render mini sebagai poster,
+    // field cover yang tersisa pada bahan lama tidak ikut diunggah (jika tidak dihapus di sini, dihapus lalu diunggah ulang pun masih membawa gambar lama)
     if (material.kind !== "character") delete (rest as { cover?: string }).cover;
     return rest as MixMaterial;
 }
 
 /**
- * 上架条目的封面字段。
- * 角色卡用作者自己配的图；小票/尾调没有配图这回事，改为把渲染结果现拍一张
- * 很小的 WebP 缩略图——大厅列表不下发 payload，渲染不出样子，只能靠这张图。
- * 拍不成就退回空串：条目照常上架，列表退回图标占位。
+ * Field sampul untuk item yang diunggah.
+ * Kartu karakter memakai gambar yang diatur sendiri oleh penulis; tiket/tail tidak memiliki pengaturan gambar, diganti dengan memotret langsung hasil render menjadi
+ * thumbnail WebP berukuran sangat kecil — daftar lobi tidak mengirimkan payload, tidak bisa merender tampilannya, hanya bisa mengandalkan gambar ini.
+ * Jika gagal dipotret maka kembali ke string kosong: item tetap diunggah seperti biasa, daftar kembali ke ikon placeholder.
  */
 async function hallCover(material: MixMaterial): Promise<string> {
     if (material.kind === "character") return material.cover ?? "";
@@ -61,7 +61,7 @@ async function fetchJson<T>(input: RequestInfo | URL, init?: RequestInit): Promi
         if (!response.ok || data?.ok === false) throw new Error(data?.error || `HTTP ${response.status}`);
         return data as T;
     } catch (err) {
-        if (err instanceof DOMException && err.name === "AbortError") throw new Error("请求超时，请稍后再试。");
+        if (err instanceof DOMException && err.name === "AbortError") throw new Error("Permintaan habis waktu, silakan coba lagi nanti.");
         throw err;
     } finally {
         window.clearTimeout(timeout);
@@ -79,7 +79,7 @@ export async function fetchHallMaterials(kind?: MixMaterialKind, mine?: boolean)
 
 export async function fetchHallMaterial(id: string): Promise<MixHallMaterial> {
     const data = await fetchJson<HallEntryResponse>(`/api/mixology/hall?type=material&id=${encodeURIComponent(id)}`, { cache: "no-store" });
-    if (!data.entry) throw new Error("材料详情加载失败");
+    if (!data.entry) throw new Error("Gagal memuat detail bahan");
     return data.entry as MixHallMaterial;
 }
 
@@ -93,7 +93,7 @@ export async function fetchHallRecipes(mine?: boolean): Promise<{ entries: MixHa
 
 export async function fetchHallRecipe(id: string): Promise<MixHallRecipe> {
     const data = await fetchJson<HallEntryResponse>(`/api/mixology/hall?type=recipe&id=${encodeURIComponent(id)}`, { cache: "no-store" });
-    if (!data.entry) throw new Error("配方详情加载失败");
+    if (!data.entry) throw new Error("Gagal memuat detail resep");
     return data.entry as MixHallRecipe;
 }
 
@@ -102,7 +102,7 @@ export async function shareHallMaterial(material: MixMaterial): Promise<MixHallM
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type: "material", kind: material.kind, name: material.name, hook: material.hook ?? "", cover: await hallCover(material), tags: material.tags ?? [], payload: stripLocalOnly(material), ...authorFields() }),
     });
-    if (!data.entry) throw new Error("分享失败");
+    if (!data.entry) throw new Error("Gagal membagikan");
     return data.entry as MixHallMaterial;
 }
 
@@ -115,7 +115,7 @@ export async function shareHallRecipe(input: MixHallRecipeShareInput): Promise<M
     const data = await fetchJson<HallEntryResponse>("/api/mixology/hall", {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "recipe", ...input, ...authorFields() }),
     });
-    if (!data.entry) throw new Error("分享失败");
+    if (!data.entry) throw new Error("Gagal membagikan");
     return data.entry as MixHallRecipe;
 }
 
@@ -130,12 +130,12 @@ async function putHall(body: Record<string, unknown>): Promise<unknown> {
         });
         const data = await response.json().catch(() => ({}));
         if (!response.ok || data?.ok === false) {
-            if (data?.gone) throw new MixHallGoneError(data?.error || "内容已下架");
+            if (data?.gone) throw new MixHallGoneError(data?.error || "Konten sudah ditarik");
             throw new Error(data?.error || `HTTP ${response.status}`);
         }
         return (data as { entry?: unknown }).entry;
     } catch (err) {
-        if (err instanceof DOMException && err.name === "AbortError") throw new Error("请求超时，请稍后再试。");
+        if (err instanceof DOMException && err.name === "AbortError") throw new Error("Permintaan habis waktu, silakan coba lagi nanti.");
         throw err;
     } finally { window.clearTimeout(timeout); }
 }
@@ -147,9 +147,9 @@ export async function updateHallRecipe(publishedId: string, input: MixHallRecipe
     return await putHall({ type: "recipe", id: publishedId, ...input, ...authorFields() }) as MixHallRecipe;
 }
 /**
- * 给已上架的条目补一张缩略图（存量条目上架时还没有拍图这回事）。
- * 只写封面、不动更新时间，所以补封面不会把老条目顶到大厅最前面。
- * 拍不出来就不发请求，返回空串。
+ * Melengkapi satu thumbnail untuk item yang sudah diunggah (saat item lama diunggah dulu belum ada fitur pemotretan gambar ini).
+ * Hanya mengisi sampul dan tidak mengubah waktu pembaruan, sehingga melengkapi sampul tidak mendorong item lama ke urutan paling atas lobi.
+ * Jika gagal dipotret maka tidak mengirim permintaan dan mengembalikan string kosong.
  */
 export async function backfillHallThumb(publishedId: string, material: MixMaterial): Promise<string> {
     const cover = await captureMixMatThumb(material);
@@ -159,7 +159,7 @@ export async function backfillHallThumb(publishedId: string, material: MixMateri
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type: "material", id: publishedId, action: "thumb", cover }),
     });
-    if (!res.ok) throw new Error(res.error || "补封面失败");
+    if (!res.ok) throw new Error(res.error || "Gagal melengkapi sampul");
     return res.cover ?? "";
 }
 
@@ -180,7 +180,7 @@ export async function fetchHallComments(type: MixHallType, targetId: string): Pr
 }
 export async function postHallComment(type: MixHallType, targetId: string, content: string, parentId?: string): Promise<MixHallComment> {
     const data = await fetchJson<HallCommentsResponse>("/api/mixology/comments", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type, targetId, content, parentId }) });
-    if (!data.comment) throw new Error("评论失败");
+    if (!data.comment) throw new Error("Gagal mengirim komentar");
     return data.comment;
 }
 export async function deleteHallComment(commentId: string): Promise<string[]> {
