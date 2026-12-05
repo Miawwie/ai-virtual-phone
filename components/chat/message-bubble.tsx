@@ -2292,10 +2292,10 @@ function VoiceMessageBubble({ msg, characterId, onUpdate, defaultTranslationExpa
     const [playing, setPlaying] = useState(false);
     const [synthesizing, setSynthesizing] = useState(false);
     const [synthFailed, setSynthFailed] = useState(false);
-    const audioRef = useRef<HTMLAudioElement null |>(null);
+    const audioRef = useRef<HTMLAudioElement | null>(null);
     const mountedRef = useRef(true);
     useEffect(() => { mountedRef.current = true; return () => { mountedRef.current = false; }; }, []);
-    const text = msg.mediaData?.label || "Voice message";
+    const text = msg.mediaData?.label || "语音消息";
     const bilingual = splitBilingualText(text);
     const speechText = bilingual?.original || text;
     const synthesizedFromText = msg.mediaData?.synthesizedFromText;
@@ -2388,8 +2388,7 @@ function VoiceMessageBubble({ msg, characterId, onUpdate, defaultTranslationExpa
                     />
                 ))}
             </div>
-            <span className="voice-msg-dur">{synthFailed ? "Synthesis failed · Tap to retry" : `${duration}"`}</span>
+            <span className="voice-msg-dur">{synthFailed ? "Synthesis failed·Tap to retry" : `${duration}"`}</span>
         </div>
     );
 }
-```[cite: 5]
