@@ -2095,34 +2095,48 @@ function MediaFileBubble({
         const displayTitle = msg.mediaData?.imageGenerationPrompt ? "" : title;
         // Retries persist status as pending (see generated-image-retry.ts), so the badge follows that status —
         // more reliable than local imageRegenerating: when scrolled far away, unmounted, and scrolled back, the badge is still there.
-        const imageRegenPending = imageRegenerating;
+         const imageRegenPending = imageRegenerating;
         const canRegenerateImage = Boolean(msg.mediaData?.label?.trim());
         return (
             <div className="chat-generated-image-retry-stack">
                 <div className="chat-generated-image-regen-wrap">
-                    <MediaImageWithPreview : ? filename="{title}" onRegenerate="{canRegenerateImage" openImagePromptEditor regenerating="{imageRegenerating}" title="{displayTitle}" undefined} url="{url}"/>
+                    <MediaImageWithPreview
+                        url={url}
+                        title={displayTitle}
+                        filename={title}
+                        onRegenerate={canRegenerateImage ? openImagePromptEditor : undefined}
+                        regenerating={imageRegenerating}
+                    />
                     {imageRegenPending && (
                         <div className="chat-generated-image-regen-badge" aria-hidden="true">
                             <span className="chat-generated-image-regen-spinner" />
-                            Generating
+                            生成中
                         </div>
                     )}
                 </div>
                 {showImagePromptEditor && typeof document !== "undefined" && createPortal(
-                    <GeneratedImagePromptDialog hasReferenceImage="{hasRef}" onCancel="{()" onChange="{setImagePromptDraft}" onConfirm="{handleRegenerateImage}" onUseReferenceImageChange="{setImageUseReferenceDraft}" useReferenceImage="{imageUseReferenceDraft}" value="{imagePromptDraft}"> setShowImagePromptEditor(false)}
+                    <GeneratedImagePromptDialog
+                        value={imagePromptDraft}
+                        onChange={setImagePromptDraft}
+                        useReferenceImage={imageUseReferenceDraft}
+                        onUseReferenceImageChange={setImageUseReferenceDraft}
+                        hasReferenceImage={hasRef}
+                        onConfirm={handleRegenerateImage}
+                        onCancel={() => setShowImagePromptEditor(false)}
                         busy={imageRegenerating}
                         error={imageRetryError}
                     />,
                     document.body,
-                )}
+               )}
                 {imageFailureNotice && (
-                    <GeneratedImageErrorDialog message="{imageFailureNotice}" onClose="{()"> setImageFailureNotice("")}
+                    <GeneratedImageErrorDialog
+                        message={imageFailureNotice}
+                        onClose={() => setImageFailureNotice("")}
                     />
                 )}
             </div>
         );
     }
-
     if (fileType === "video" && url) {
         return (
             <div className="chat-media-file-wrap">
