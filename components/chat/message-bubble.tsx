@@ -1139,12 +1139,12 @@ function GiftBubble({ msg }: { msg: ChatMessage }) {
 
                     <div className="chat-gift-card-grid mt-5 grid grid-cols-2 gap-x-4 gap-y-3">
                         {recipient && (
-                            <GiftInfoCell label="Recipient" strong value="{recipient}"/>
+                            <GiftInfoCell label="Penerima" value={recipient} strong />
                         )}
-                        <GiftInfoCell label="No." value="{`G-${serial}`}"/>
-                        <GiftInfoCell label="Source" value="{merchant}"/>
-                        <GiftInfoCell "Thoughtful gift"} label="Gift value" value="{d?.giftPriceLabel" ||/>
-                        {sentLabel && <GiftInfoCell label="Sent" value="{sentLabel}"/>}
+                        <GiftInfoCell label="No. seri" value={`G-${serial}`} />
+                        <GiftInfoCell label="Sumber" value={merchant} />
+                        <GiftInfoCell label="Nilai hadiah" value={d?.giftPriceLabel || "心意礼物"} />
+                        {sentLabel && <GiftInfoCell label="Dikirim" value={sentLabel} />}
                     </div>
 
                     <div className="flex-1" />
