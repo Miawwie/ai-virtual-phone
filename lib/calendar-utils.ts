@@ -1,8 +1,8 @@
 import type { CalendarColorKey, CalendarScheduleItem } from "./calendar-types";
 
-const WEEKDAY_LABELS = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"] as const;
+const WEEKDAY_LABELS = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"] as const;
 
-/** 时间轴视图默认展示范围（仅影响显示，不再限制数据） */
+/** Rentang tampilan default tampilan sumbu waktu (hanya memengaruhi tampilan, tidak lagi membatasi data) */
 export const CALENDAR_HOUR_START = 0;
 export const CALENDAR_HOUR_END = 24;
 
@@ -23,7 +23,7 @@ export function isCalendarColorKey(value: unknown): value is CalendarColorKey {
 
 const EMOJI_SEQUENCE_RE = /\p{Extended_Pictographic}\uFE0F?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*/u;
 
-/** 事项 emoji：从输入中提取第一个 emoji 序列；没有 emoji 时返回空串。 */
+/** Emoji agenda: mengekstrak urutan emoji pertama dari input; mengembalikan string kosong jika tidak ada emoji. */
 export function sanitizeScheduleEmoji(value: unknown): string {
   if (typeof value !== "string") return "";
   const trimmed = value.trim();
@@ -115,8 +115,8 @@ export function normalizeTime(value: string): string | null {
 }
 
 /**
- * 时间段是否有效。历史版本曾把日程限制在 08:00-23:00 并在读取时静默丢弃越界数据；
- * 现已放开为全天可安排，只校验格式合法且开始早于结束。
+ * Apakah rentang waktu valid. Versi lama pernah membatasi jadwal pada 08:00-23:00 dan membuang data di luar batas secara diam-diam saat dibaca;
+ * kini dibuka untuk dijadwalkan sepanjang hari, hanya memvalidasi format yang sah dan waktu mulai lebih awal dari waktu selesai.
  */
 export function isCalendarTimeRangeAllowed(startTime: string, endTime: string): boolean {
   const start = timeToMinutes(startTime);
