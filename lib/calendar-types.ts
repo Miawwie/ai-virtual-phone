@@ -13,12 +13,12 @@ export type CalendarColorKey =
 export type CalendarScheduleItem = {
   id: string;
   date: string;       // YYYY-MM-DD
-  weekday: string;    // 周一 ~ 周日
+  weekday: string;    // Senin ~ Minggu
   startTime: string;  // HH:MM
   endTime: string;    // HH:MM
   location: string;
   title: string;
-  /** 事项 emoji 图标（可选，一个 emoji） */
+  /** Ikon emoji agenda (opsional, satu emoji) */
   emoji?: string;
   colorKey: CalendarColorKey;
   source: "manual" | "generated";
