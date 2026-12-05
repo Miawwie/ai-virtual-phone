@@ -95,7 +95,7 @@ function getInitial(name: string): string {
 }
 
 function isRealDirectConversation(item: Pick<CheckPhoneChatConversation, "id" | "tagLabel">): boolean {
-  return item.id.startsWith("real_conv_") || item.tagLabel === "真实会话";
+  return item.id.startsWith("real_conv_") || item.tagLabel === "Obrolan asli";
 }
 
 function parseCheckPhoneChatText(text: string): ChatTextPart[] {
@@ -127,7 +127,7 @@ function isCheckPhoneImageStickerOnly(text: string, characterId: string): boolea
 }
 
 function formatCheckPhonePreviewText(text: string): string {
-  return text.replace(CHECKPHONE_STICKER_RE, (_, label: string) => `[${label.trim() || "表情包"}]`);
+  return text.replace(CHECKPHONE_STICKER_RE, (_, label: string) => `[${label.trim() || "Stiker"}]`);
 }
 
 function getChatListPlainText(text: string): string {
@@ -153,7 +153,7 @@ function formatGroupMemberCountLabel(label: string): string {
 
 function formatGroupMemberCountWithUnit(label: string): string {
   const count = formatGroupMemberCountLabel(label);
-  return /^\d+$/.test(count) ? `${count}人` : count;
+  return /^\d+$/.test(count) ? `${count} orang` : count;
 }
 
 function formatMomentCountLabel(label: string): string {
@@ -291,15 +291,15 @@ function formatCheckPhoneDisplayTime(timeLabel: string): string {
   const hhmm = `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
 
   if (timestamp >= todayStart.getTime()) return hhmm;
-  if (timestamp >= todayStart.getTime() - dayMs) return `昨天 ${hhmm}`;
+  if (timestamp >= todayStart.getTime() - dayMs) return `Kemarin ${hhmm}`;
   if (timestamp >= todayStart.getTime() - 6 * dayMs) {
-    const names = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+    const names = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
     return `${names[date.getDay()]} ${hhmm}`;
   }
   if (date.getFullYear() === now.getFullYear()) {
-    return `${date.getMonth() + 1}月${date.getDate()}日 ${hhmm}`;
+    return `${date.getMonth() + 1} bln ${date.getDate()} tgl ${hhmm}`;
   }
-  return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日 ${hhmm}`;
+  return `${date.getFullYear()} thn ${date.getMonth() + 1} bln ${date.getDate()} tgl ${hhmm}`;
 }
 
 function formatCheckPhoneRelativeTime(timeLabel: string): string {
@@ -316,10 +316,10 @@ function formatCheckPhoneRelativeTime(timeLabel: string): string {
   const dayMs = 86_400_000;
 
   if (diffMs < hourMs) {
-    return `${Math.max(1, Math.floor(diffMs / minuteMs))}分钟前`;
+    return `${Math.max(1, Math.floor(diffMs / minuteMs))} menit lalu`;
   }
   if (diffMs < dayMs) {
-    return `${Math.floor(diffMs / hourMs)}小时前`;
+    return `${Math.floor(diffMs / hourMs)} jam lalu`;
   }
 
   const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
@@ -327,12 +327,12 @@ function formatCheckPhoneRelativeTime(timeLabel: string): string {
   const activeDayStart = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
   const dayDiff = Math.max(1, Math.round((todayStart - activeDayStart) / dayMs));
 
-  return dayDiff === 1 ? "昨天" : `${dayDiff}天前`;
+  return dayDiff === 1 ? "Kemarin" : `${dayDiff} hari lalu`;
 }
 
 function formatCheckPhoneGroupActivityLabel(activityLabel: string): string {
   const relativeTime = formatCheckPhoneRelativeTime(activityLabel);
-  return relativeTime ? `最近活跃 ${relativeTime}` : "最近活跃";
+  return relativeTime ? `Aktif terakhir ${relativeTime}` : "Aktif terakhir";
 }
 
 function formatCheckPhoneDisplayDate(dateLabel: string): string {
@@ -346,10 +346,10 @@ function formatCheckPhoneDisplayDate(dateLabel: string): string {
   const dayStart = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
   const dayMs = 86_400_000;
 
-  if (dayStart === todayStart.getTime()) return "今天";
-  if (dayStart === todayStart.getTime() - dayMs) return "昨天";
-  if (date.getFullYear() === now.getFullYear()) return `${date.getMonth() + 1}月${date.getDate()}日`;
-  return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`;
+  if (dayStart === todayStart.getTime()) return "Hari ini";
+  if (dayStart === todayStart.getTime() - dayMs) return "Kemarin";
+  if (date.getFullYear() === now.getFullYear()) return `${date.getMonth() + 1} bln ${date.getDate()} tgl`;
+  return `${date.getFullYear()} thn ${date.getMonth() + 1} bln ${date.getDate()} tgl`;
 }
 
 function sortCheckPhoneItemsByRecent<T extends { timeLabel: string }>(items: T[]): T[] {
@@ -426,7 +426,7 @@ function CheckPhoneSticker({
     return (
       <img
         src={resolvedUrl}
-        alt={normalizedLabel || "表情包"}
+        alt={normalizedLabel || "Stiker"}
         style={{
           width: "92px",
           height: "92px",
@@ -452,7 +452,7 @@ function CheckPhoneSticker({
     );
   }
 
-  return <span>{`[${normalizedLabel || "表情包"}]`}</span>;
+  return <span>{`[${normalizedLabel || "Stiker"}]`}</span>;
 }
 
 function CheckPhoneMessageContent({
@@ -787,7 +787,7 @@ export function CheckPhoneChatPage({
 
   const payload = snapshot?.payload ?? null;
   const checkPhoneUserDisplayName = useMemo(
-    () => resolveUserIdentity(character.id, "checkphone")?.name?.trim() || "用户",
+    () => resolveUserIdentity(character.id, "checkphone")?.name?.trim() || "Pengguna",
     [character.id],
   );
   const getConversationDisplayName = (item: CheckPhoneChatConversation | null | undefined): string => {
@@ -821,7 +821,7 @@ export function CheckPhoneChatPage({
 
   const subtitle = activeGroup
     ? formatCheckPhoneGroupActivityLabel(activeGroup.activityLabel)
-    : payload?.headerSubtitle || "会话、群聊与朋友圈";
+    : payload?.headerSubtitle || "Obrolan, Grup & Momen";
   const homeTitle =
     CHAT_TABS.find((tab) => tab.id === selectedTab)?.title ?? "Chats";
   const homeDescription =
@@ -1044,7 +1044,7 @@ export function CheckPhoneChatPage({
           className="cp-refresh-indicator cp-refresh-indicator--floating"
           aria-live="polite"
         >
-          <span className="cp-refresh-indicator-text">正在刷新聊天</span>
+          <span className="cp-refresh-indicator-text">Sedang menyegarkan obrolan</span>
           <span className="cp-refresh-indicator-dots" aria-hidden="true">
             <i></i>
             <i></i>
@@ -1060,8 +1060,8 @@ export function CheckPhoneChatPage({
 
         {loaded && !payload && !loading && (
           <div className="cp-chat-status cp-empty-copy">
-            <p>暂无聊天内容</p>
-            <span className="cp-chat-hint">点刷新同步会话群聊朋友圈与联系人</span>
+            <p>Belum ada konten obrolan</p>
+            <span className="cp-chat-hint">Ketuk segarkan untuk menyinkronkan obrolan, grup, momen, dan kontak</span>
           </div>
         )}
 
@@ -1264,7 +1264,7 @@ export function CheckPhoneChatPage({
                                   flexShrink: 0,
                                 }}
                               >
-                                置顶
+                                Sematkan
                               </span>
                             ) : null}
                             {item.muted ? (
@@ -1279,7 +1279,7 @@ export function CheckPhoneChatPage({
                                   flexShrink: 0,
                                 }}
                               >
-                                静音
+                                Bisukan
                               </span>
                             ) : null}
                           </div>
@@ -1954,7 +1954,7 @@ export function CheckPhoneChatPage({
                         }}
                       >
                         <CheckPhoneBubbleAvatar
-                          label={outgoing ? "我" : getInitial(activeConversationDisplayName)}
+                          label={outgoing ? "Saya" : getInitial(activeConversationDisplayName)}
                           outgoing={outgoing}
                           visible={!outgoing && !groupedWithPrevious}
                           reserveSpace={!outgoing}
@@ -2066,7 +2066,7 @@ export function CheckPhoneChatPage({
                   const stickerOnly = isCheckPhoneStickerOnly(message.text);
                   const imageStickerOnly = isCheckPhoneImageStickerOnly(message.text, character.id);
                   const outgoing = message.direction === "outgoing";
-                  const speakerLabel = outgoing ? "我" : message.authorLabel;
+                  const speakerLabel = outgoing ? "Saya" : message.authorLabel;
                   const groupedWithPrevious = isSameBubbleSender(
                     message,
                     messages[index - 1],
@@ -2097,7 +2097,7 @@ export function CheckPhoneChatPage({
                         }}
                       >
                         <CheckPhoneBubbleAvatar
-                          label={outgoing ? "我" : getInitial(message.authorLabel || activeGroup.name)}
+                          label={outgoing ? "Saya" : getInitial(message.authorLabel || activeGroup.name)}
                           outgoing={outgoing}
                           visible={!outgoing && !groupedWithPrevious}
                           reserveSpace={!outgoing}
@@ -2183,11 +2183,11 @@ export function CheckPhoneChatPage({
       </div>
       {confirmClearOpen && (
         <ConfirmDialog
-          title="清空聊天内容？"
-          message="确认后会清空当前聊天缓存。之后重新刷新时，不会再带入旧聊天内容。"
+          title="Hapus konten obrolan?"
+          message="Setelah dikonfirmasi, cache obrolan saat ini akan dihapus. Saat disegarkan kembali nanti, konten obrolan lama tidak akan dibawa masuk lagi."
           variant="danger"
-          confirmLabel="确认清空"
-          cancelLabel="取消"
+          confirmLabel="Konfirmasi Hapus"
+          cancelLabel="Batal"
           onConfirm={handleClear}
           onCancel={() => setConfirmClearOpen(false)}
         />
