@@ -1604,7 +1604,7 @@ function QuoteBubble({ msg, displayContent, defaultTranslationExpanded = false }
                     {d.quotePreview}
                 </div>
             )}
-            {msg.content && <TextBubble ?? content="{displayContent" defaultTranslationExpanded="{defaultTranslationExpanded}" msg.content}/>}
+            {msg.content && <TextBubble content={displayContent ?? msg.content} defaultTranslationExpanded={defaultTranslationExpanded} />}
         </div>
     );
 }
