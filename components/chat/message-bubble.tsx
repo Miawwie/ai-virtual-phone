@@ -2166,7 +2166,7 @@ if (fileType === "video" && url) {
                 </svg>
                 <span className="chat-media-file-title">{title}</span>
             </div>
-            {url && <MediaSaveButton "file")} filename="{ensureExtension(title," url="{url}"/>}
+            {url && <MediaSaveButton url={url} filename={ensureExtension(title, "file")} />}
         </div>
     );
 }
