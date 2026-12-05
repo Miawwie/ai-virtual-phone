@@ -1333,27 +1333,38 @@ function ImageBubble({
     }, [characterId, msg, onUpdate, promptDraft, useReferenceDraft]);
 
     // Preview overlay and prompt dialog: shared by both normal image and failed placeholder states (action buttons are consolidated inside the preview layer after opening)
-    const previewAndDialog = (
+ const previewAndDialog = (
         <>
             {showPreview && (
-                <MediaPreviewOverlay "image") : ? description="{!resolvedUrl" ensureExtension(label, imageUrl="{resolvedUrl" label onRegenerate="{canRegenerate" saveFilename="{resolvedUrl" undefined} ||> { setShowPreview(false); openPromptEditor(); } : undefined}
+                <MediaPreviewOverlay
+                    imageUrl={resolvedUrl || undefined}
+                    description={!resolvedUrl ? label : undefined}
+                    saveFilename={resolvedUrl ? ensureExtension(label, "image") : undefined}
+                    onRegenerate={canRegenerate ? () => { setShowPreview(false); openPromptEditor(); } : undefined}
                     regenerating={regenerating}
                     onClose={() => setShowPreview(false)}
                 />
             )}
-            {showPromptEditor && typeof document !== "undefined" && createPortal(
-                <GeneratedImagePromptDialog hasReferenceImage="{hasRef}" onCancel="{()" onChange="{setPromptDraft}" onConfirm="{handleRetry}" onUseReferenceImageChange="{setUseReferenceDraft}" useReferenceImage="{useReferenceDraft}" value="{promptDraft}"> setShowPromptEditor(false)}
+           {showPromptEditor && typeof document !== "undefined" && createPortal(
+                <GeneratedImagePromptDialog
+                    value={promptDraft}
+                    onChange={setPromptDraft}
+                    useReferenceImage={useReferenceDraft}
+                    onUseReferenceImageChange={setUseReferenceDraft}
+                    hasReferenceImage={hasRef}
+                    onConfirm={handleRetry}
+                    onCancel={() => setShowPromptEditor(false)}
                     busy={regenerating}
                     error={retryError}
-                />,
+               />,
                 document.body,
             )}
             {failureNotice && (
-                <GeneratedImageErrorDialog message="{failureNotice}" onClose="{()"> setFailureNotice("")} />
+                <GeneratedImageErrorDialog message={failureNotice} onClose={() => setFailureNotice("")} />
             )}
         </>
     );
-
+    
     if (resolvedUrl) {
         return (
             <>
