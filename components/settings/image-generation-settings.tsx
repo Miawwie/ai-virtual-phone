@@ -56,7 +56,7 @@ function withRatioHint(extraPrompt: string, size: string): string {
     return base ? `${base}\n${RATIO_HINT_MARKER}${hint}` : `${RATIO_HINT_MARKER}${hint}`;
 }
 const IMAGE_HOSTING_PROVIDER_OPTIONS = [
-    { value: "none", label: "不使用图床" },
+    { value: "none", label: "Tidak menggunakan image host" },
     { value: "imgbb", label: "ImgBB" },
 ] as const;
 const imageGenerationIconStyle = { "--icon-color": "#0EA5E9" } as CSSProperties;
@@ -80,7 +80,7 @@ export function ImageGenerationSettings() {
     const openaiPresets = useMemo<OpenAiImagePreset[]>(() => (
         settings.openaiPresets?.length ? settings.openaiPresets : [{
             id: "preset_openai_default",
-            name: "默认方案",
+            name: "Skema default",
             requestMode: settings.requestMode,
             apiKey: settings.apiKey,
             baseUrl: settings.baseUrl,
@@ -150,7 +150,7 @@ export function ImageGenerationSettings() {
 
     const addOpenAiPreset = useCallback(() => {
         const newId = `preset_openai_${Date.now()}`;
-        const newPreset = { ...activeOpenAiPreset, id: newId, name: `${activeOpenAiPreset.name || "默认方案"}（副本）` };
+        const newPreset = { ...activeOpenAiPreset, id: newId, name: `${activeOpenAiPreset.name || "Skema default"} (Salinan)` };
         persist({ ...settings, openaiPresets: [...openaiPresets, newPreset], activeOpenAiPresetId: newId, requestMode: newPreset.requestMode, apiKey: newPreset.apiKey, baseUrl: newPreset.baseUrl, model: newPreset.model, size: newPreset.size, quality: newPreset.quality, extraPrompt: newPreset.extraPrompt });
     }, [activeOpenAiPreset, openaiPresets, persist, settings]);
 
@@ -207,7 +207,7 @@ export function ImageGenerationSettings() {
         const newPreset: NovelAiPreset = {
             ...naiSettings.activePreset,
             id: newId,
-            name: `${naiSettings.activePreset.name} (副本)`,
+            name: `${naiSettings.activePreset.name} (Salinan)`,
         };
         updateNovelAi({
             presets: [...naiSettings.presets, newPreset],
@@ -242,7 +242,7 @@ export function ImageGenerationSettings() {
     const fetchModels = async () => {
         setStatus(null);
         if (!activeOpenAiPreset.apiKey.trim() || !activeOpenAiPreset.baseUrl.trim()) {
-            setStatus({ success: false, message: "请先填写 Base URL 和 API Key。" });
+            setStatus({ success: false, message: "Harap isi Base URL dan API Key terlebih dahulu." });
             return;
         }
         setIsFetchingModels(true);
@@ -251,7 +251,7 @@ export function ImageGenerationSettings() {
             setModels(fetched);
             setStatus({
                 success: true,
-                message: fetched.length > 0 ? `已拉取 ${fetched.length} 个模型。` : "接口返回为空，可手动填写模型名。",
+                message: fetched.length > 0 ? `Berhasil mengambil ${fetched.length} model.` : "Respons antarmuka kosong, nama model dapat diisi manual.",
             });
         } catch (err) {
             setModels([]);
@@ -264,7 +264,7 @@ export function ImageGenerationSettings() {
     const fetchNaiModels = async () => {
         setNaiTokenStatus(null);
         if (!naiSettings.apiKey.trim()) {
-            setNaiTokenStatus({ success: false, message: "请先填写 NovelAI API Token。" });
+            setNaiTokenStatus({ success: false, message: "Harap isi NovelAI API Token terlebih dahulu." });
             return;
         }
         setIsFetchingNaiModels(true);
@@ -273,7 +273,7 @@ export function ImageGenerationSettings() {
             setNaiModels(fetched);
             setNaiTokenStatus({
                 success: true,
-                message: `NovelAI Token 有效，已加载 ${fetched.length} 个常用模型。`,
+                message: `NovelAI Token valid, ${fetched.length} model umum telah dimuat.`,
             });
         } catch (err) {
             setNaiTokenStatus({ success: false, message: err instanceof Error ? err.message : String(err) });
@@ -289,13 +289,13 @@ export function ImageGenerationSettings() {
             const result = await generateImageFromConfiguredApi({
                 description: settings.provider === "novelai"
                     ? "1girl, solo, upper body, white coffee cup on the wooden table, soft window light"
-                    : "一张放在桌面上的白色咖啡杯，柔和自然光，真实照片风格",
+                    : "Secangkir kopi putih di atas meja, cahaya alami yang lembut, gaya foto realistis",
                 settings: { ...settings, enabled: true },
             });
-            if (!result) throw new Error("图像生成未返回结果。");
+            if (!result) throw new Error("Pembuatan gambar tidak mengembalikan hasil.");
             if (testPreviewUrl) URL.revokeObjectURL(testPreviewUrl);
             setTestPreviewUrl(URL.createObjectURL(result.blob));
-            setStatus({ success: true, message: "测试生图成功。" });
+            setStatus({ success: true, message: "Uji coba pembuatan gambar berhasil." });
         } catch (err) {
             setStatus({ success: false, message: err instanceof Error ? err.message : String(err) });
         } finally {
@@ -337,8 +337,8 @@ export function ImageGenerationSettings() {
                         <Sparkles size={22} strokeWidth={1.75} />
                     </span>
                     <span className="settings-tools-menu-copy">
-                        <span className="menu-label appearance-menu-item-label">启用自动生图</span>
-                        <span className="menu-desc settings-tools-menu-desc">角色输出照片标签时自动调用图像生成 API。</span>
+                        <span className="menu-label appearance-menu-item-label">Aktifkan pembuatan gambar otomatis</span>
+                        <span className="menu-desc settings-tools-menu-desc">Memanggil API pembuatan gambar secara otomatis saat karakter mengeluarkan tag foto.</span>
                     </span>
                     <span className="menu-right settings-tools-menu-toggle">
                         <Toggle checked={settings.enabled} onChange={(enabled) => updateSettings({ enabled })} className="settings-toggle-control" />
@@ -348,28 +348,28 @@ export function ImageGenerationSettings() {
 
             <div className="menu-group p-4 flex flex-col gap-4">
                 <div className="flex flex-col gap-1">
-                    <label className="menu-desc ml-1">生图提供方 / 引擎</label>
+                    <label className="menu-desc ml-1">Penyedia / Mesin Pembuatan Gambar</label>
                     <Select
                         value={settings.provider || "openai"}
                         onChange={(event) => updateSettings({
                             provider: event.target.value as "openai" | "novelai",
                         })}
                     >
-                        <option value="openai">OpenAI 兼容 (通用模型 / DALL-E / Flux / SD 中转等)</option>
-                        <option value="novelai">NovelAI 原生接口 (官方 API)</option>
+                        <option value="openai">Kompatibel OpenAI (Model umum / DALL-E / Flux / relay SD, dll.)</option>
+                        <option value="novelai">Antarmuka Asli NovelAI (API Resmi)</option>
                     </Select>
                 </div>
 
                 <div className="flex flex-col gap-1">
-                    <label className="menu-desc ml-1">请求方式</label>
+                    <label className="menu-desc ml-1">Metode permintaan</label>
                     <Select
                         value={settings.requestMode}
                         onChange={(event) => updateSettings({
                             requestMode: event.target.value as ImageGenerationSettingsType["requestMode"],
                         })}
                     >
-                        <option value="server">服务端转发（推荐，可避免跨域报错）</option>
-                        <option value="direct">浏览器直连（需接口允许 CORS 跨域）</option>
+                        <option value="server">Penerusan server (Disarankan, dapat menghindari galat lintas domain)</option>
+                        <option value="direct">Koneksi langsung browser (Memerlukan antarmuka yang mengizinkan CORS lintas domain)</option>
                     </Select>
                 </div>
 
@@ -387,7 +387,7 @@ export function ImageGenerationSettings() {
                                 }}
                                 placeholder="pst-..."
                             />
-                            <span className="menu-desc ml-1">可在 NovelAI 官网 Account 页面获取 Persistent API Token。</span>
+                            <span className="menu-desc ml-1">Persistent API Token dapat diperoleh di halaman Account situs resmi NovelAI.</span>
                             {naiTokenStatus && (
                                 <div role={naiTokenStatus.success ? "status" : "alert"} className="mt-2">
                                     <Alert variant={naiTokenStatus.success ? "success" : "danger"}>
@@ -401,26 +401,26 @@ export function ImageGenerationSettings() {
                         {/* 预设管理栏 */}
                         <div className="flex flex-col gap-2 rounded-xl bg-[var(--c-input)]/40 p-3 border border-[var(--c-card-border)]">
                             <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between">
-                                <label className="menu-label text-sm font-semibold">NovelAI 参数预设</label>
+                                <label className="menu-label text-sm font-semibold">Preset Parameter NovelAI</label>
                                 <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
                                     <button
                                         type="button"
                                         onClick={addPreset}
                                         className="ui-btn ui-btn-soft-action min-h-11 !px-3 !py-2 text-xs flex items-center gap-1"
-                                        title="复制当前为新预设"
+                                        title="Gandakan preset saat ini menjadi preset baru"
                                     >
                                         <Plus size={14} />
-                                        新建预设
+                                        Preset baru
                                     </button>
                                     {naiSettings.presets.length > 1 && (
                                         <button
                                             type="button"
                                             onClick={() => setPendingDeletePresetId(naiSettings.activePresetId)}
                                             className="ui-btn ui-btn-danger min-h-11 !px-3 !py-2 text-xs flex items-center gap-1"
-                                            title="删除当前选中的预设"
+                                            title="Hapus preset yang sedang dipilih"
                                         >
                                             <Trash2 size={14} />
-                                            删除预设
+                                            Hapus preset
                                         </button>
                                     )}
                                 </div>
@@ -428,7 +428,7 @@ export function ImageGenerationSettings() {
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                 <div className="flex flex-col gap-1">
-                                    <span className="menu-desc ml-1">切换当前预设</span>
+                                    <span className="menu-desc ml-1">Ganti preset aktif</span>
                                     <Select
                                         value={naiSettings.activePresetId}
                                         onChange={(event) => updateNovelAi({ activePresetId: event.target.value })}
@@ -439,12 +439,12 @@ export function ImageGenerationSettings() {
                                     </Select>
                                 </div>
                                 <div className="flex flex-col gap-1">
-                                    <span className="menu-desc ml-1">预设名称</span>
+                                    <span className="menu-desc ml-1">Nama preset</span>
                                     <Input
                                         type="text"
                                         value={naiSettings.activePreset.name}
                                         onChange={(event) => updateActivePreset({ name: event.target.value })}
-                                        placeholder="预设名称"
+                                        placeholder="Nama preset"
                                     />
                                 </div>
                             </div>
@@ -452,7 +452,7 @@ export function ImageGenerationSettings() {
 
                         {/* 预设详细参数 */}
                         <div className="flex flex-col gap-1">
-                            <label className="menu-desc ml-1">模型 (Model)</label>
+                            <label className="menu-desc ml-1">Model (Model)</label>
                             <div className="flex gap-2">
                                 <div className="relative flex-1">
                                     <Input
@@ -466,14 +466,14 @@ export function ImageGenerationSettings() {
                                         <>
                                             <ChevronDown size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 opacity-60" />
                                             <select
-                                                aria-label="选择常见 NAI 模型"
+                                                aria-label="Pilih model NAI yang umum"
                                                 value=""
                                                 onChange={(event) => {
                                                     if (event.target.value) updateActivePreset({ model: event.target.value });
                                                 }}
                                                 className="absolute inset-y-0 right-0 w-10 cursor-pointer opacity-0"
                                             >
-                                                <option value="">快速选择模型...</option>
+                                                <option value="">Pilih model cepat...</option>
                                                 {naiModels.map(m => (
                                                     <option key={m} value={m}>{m}</option>
                                                 ))}
@@ -488,14 +488,14 @@ export function ImageGenerationSettings() {
                                     className="ui-btn ui-btn-soft-action min-h-11 shrink-0"
                                 >
                                     <RefreshCw size={16} className={isFetchingNaiModels ? "animate-spin" : ""} />
-                                    {isFetchingNaiModels ? "验证中" : "验证 Token"}
+                                    {isFetchingNaiModels ? "Memverifikasi" : "Verifikasi Token"}
                                 </button>
                             </div>
-                            <span className="menu-desc ml-1 opacity-70">模型下拉列表内置于应用；“验证 Token”只检查凭证，不会发起生图。</span>
+                            <span className="menu-desc ml-1 opacity-70">Daftar dropdown model sudah tersedia di dalam aplikasi; “Verifikasi Token” hanya memeriksa kredensial dan tidak memicu pembuatan gambar.</span>
                         </div>
 
                         <div className="flex flex-col gap-1">
-                            <label className="menu-desc ml-1">分辨率 (Resolution)</label>
+                            <label className="menu-desc ml-1">Resolusi (Resolution)</label>
                             <Select
                                 value={naiSettings.activePreset.resolution}
                                 onChange={(event) => updateActivePreset({ resolution: event.target.value })}
@@ -508,7 +508,7 @@ export function ImageGenerationSettings() {
 
                         <div className="grid grid-cols-2 gap-3">
                             <div className="flex flex-col gap-1">
-                                <label className="menu-desc ml-1">采样器 (Sampler)</label>
+                                <label className="menu-desc ml-1">Sampler (Sampler)</label>
                                 <Select
                                     value={naiSettings.activePreset.sampler}
                                     onChange={(event) => updateActivePreset({ sampler: event.target.value })}
@@ -520,7 +520,7 @@ export function ImageGenerationSettings() {
                             </div>
 
                             <div className="flex flex-col gap-1">
-                                <label className="menu-desc ml-1">调度器 (Schedule)</label>
+                                <label className="menu-desc ml-1">Jadwal (Schedule)</label>
                                 <Select
                                     value={naiSettings.activePreset.noiseSchedule || "karras"}
                                     onChange={(event) => updateActivePreset({ noiseSchedule: event.target.value })}
@@ -534,7 +534,7 @@ export function ImageGenerationSettings() {
 
                         <div className="grid grid-cols-2 gap-3">
                             <div className="flex flex-col gap-1">
-                                <label className="menu-desc ml-1">步数 (Steps: {naiSettings.activePreset.steps})</label>
+                                <label className="menu-desc ml-1">Jumlah langkah (Steps: {naiSettings.activePreset.steps})</label>
                                 <Input
                                     type="number"
                                     min={1}
@@ -547,7 +547,7 @@ export function ImageGenerationSettings() {
                             </div>
 
                             <div className="flex flex-col gap-1">
-                                <label className="menu-desc ml-1">提示词相关度 (CFG Scale: {naiSettings.activePreset.scale})</label>
+                                <label className="menu-desc ml-1">Relevansi prompt (CFG Scale: {naiSettings.activePreset.scale})</label>
                                 <Input
                                     type="number"
                                     min={1}
@@ -562,7 +562,7 @@ export function ImageGenerationSettings() {
                         </div>
 
                         <div className="flex flex-col gap-1">
-                            <label className="menu-desc ml-1">画师串 / 正面质量提示词 (Positive / Quality)</label>
+                            <label className="menu-desc ml-1">Tag artis / Prompt kualitas positif (Positive / Quality)</label>
                             <Textarea
                                 value={naiSettings.activePreset.positivePrompt}
                                 onChange={(event) => updateActivePreset({ positivePrompt: event.target.value })}
@@ -570,12 +570,12 @@ export function ImageGenerationSettings() {
                                 rows={3}
                             />
                             <span className="menu-desc ml-1 opacity-70">
-                                会作为基础风格与角色聊天的画面描述组合发送。
+                                Akan dikirimkan sebagai gabungan gaya dasar dengan deskripsi adegan obrolan karakter.
                             </span>
                         </div>
 
                         <div className="flex flex-col gap-1">
-                            <label className="menu-desc ml-1">负面提示词 (Undesired Content / Negative)</label>
+                            <label className="menu-desc ml-1">Prompt negatif (Undesired Content / Negative)</label>
                             <Textarea
                                 value={naiSettings.activePreset.negativePrompt}
                                 onChange={(event) => updateActivePreset({ negativePrompt: event.target.value })}
@@ -592,7 +592,7 @@ export function ImageGenerationSettings() {
                                     onChange={(e) => updateActivePreset({ qualityToggle: e.target.checked })}
                                     className="rounded border-[var(--c-card-border)]"
                                 />
-                                <span className="text-xs font-medium">启用质量词 (Quality+)</span>
+                                <span className="text-xs font-medium">Aktifkan kata kualitas (Quality+)</span>
                             </label>
                             <label className="flex min-h-11 items-center gap-2 cursor-pointer">
                                 <input
@@ -601,7 +601,7 @@ export function ImageGenerationSettings() {
                                     onChange={(e) => updateActivePreset({ smea: e.target.checked })}
                                     className="rounded border-[var(--c-card-border)]"
                                 />
-                                <span className="text-xs font-medium">启用 SMEA</span>
+                                <span className="text-xs font-medium">Aktifkan SMEA</span>
                             </label>
                         </div>
                     </>
@@ -610,31 +610,31 @@ export function ImageGenerationSettings() {
                     <>
                         <div className="flex flex-col gap-2 rounded-xl bg-[var(--c-input)]/40 p-3 border border-[var(--c-card-border)]">
                             <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between">
-                                <label className="menu-label text-sm font-semibold">OpenAI API 配置预设</label>
+                                <label className="menu-label text-sm font-semibold">Preset Konfigurasi OpenAI API</label>
                                 <div className="grid grid-cols-2 gap-2 sm:flex">
-                                    <button type="button" onClick={addOpenAiPreset} className="ui-btn ui-btn-soft-action min-h-11 !px-3 !py-2 text-xs flex items-center gap-1"><Plus size={14} />新建预设</button>
-                                    {openaiPresets.length > 1 && <button type="button" onClick={() => setPendingDeleteOpenAiPresetId(activeOpenAiPresetId)} className="ui-btn ui-btn-danger min-h-11 !px-3 !py-2 text-xs flex items-center gap-1"><Trash2 size={14} />删除预设</button>}
+                                    <button type="button" onClick={addOpenAiPreset} className="ui-btn ui-btn-soft-action min-h-11 !px-3 !py-2 text-xs flex items-center gap-1"><Plus size={14} />Preset baru</button>
+                                    {openaiPresets.length > 1 && <button type="button" onClick={() => setPendingDeleteOpenAiPresetId(activeOpenAiPresetId)} className="ui-btn ui-btn-danger min-h-11 !px-3 !py-2 text-xs flex items-center gap-1"><Trash2 size={14} />Hapus preset</button>}
                                 </div>
                             </div>
                             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                                 <div className="flex flex-col gap-1">
-                                    <span className="menu-desc ml-1">当前预设</span>
+                                    <span className="menu-desc ml-1">Preset saat ini</span>
                                     <Select value={activeOpenAiPresetId} onChange={(event) => selectOpenAiPreset(event.target.value)}>
-                                        {openaiPresets.map(preset => <option key={preset.id} value={preset.id}>{preset.name.trim() || "未命名预设"}</option>)}
+                                        {openaiPresets.map(preset => <option key={preset.id} value={preset.id}>{preset.name.trim() || "Preset tanpa nama"}</option>)}
                                     </Select>
                                 </div>
                                 <div className="flex flex-col gap-1">
-                                    <span className="menu-desc ml-1">预设备注</span>
-                                    <Input type="text" value={activeOpenAiPreset.name} onChange={(event) => updateOpenAiPreset({ name: event.target.value })} placeholder="未命名预设" />
+                                    <span className="menu-desc ml-1">Catatan preset</span>
+                                    <Input type="text" value={activeOpenAiPreset.name} onChange={(event) => updateOpenAiPreset({ name: event.target.value })} placeholder="Preset tanpa nama" />
                                 </div>
                             </div>
                         </div>
 
                         <div className="flex flex-col gap-1">
-                            <label className="menu-desc ml-1">请求方式</label>
+                            <label className="menu-desc ml-1">Metode permintaan</label>
                             <Select value={activeOpenAiPreset.requestMode} onChange={(event) => updateOpenAiPreset({ requestMode: event.target.value as ImageGenerationSettingsType["requestMode"] })}>
-                                <option value="server">服务端转发（推荐，可避免跨域报错）</option>
-                                <option value="direct">浏览器直连（需接口允许 CORS 跨域）</option>
+                                <option value="server">Penerusan server (Disarankan, dapat menghindari galat lintas domain)</option>
+                                <option value="direct">Koneksi langsung browser (Memerlukan antarmuka yang mengizinkan CORS lintas domain)</option>
                             </Select>
                         </div>
 
@@ -659,7 +659,7 @@ export function ImageGenerationSettings() {
                         </div>
 
                         <div className="flex flex-col gap-1">
-                            <label className="menu-desc ml-1">模型名</label>
+                            <label className="menu-desc ml-1">Nama model</label>
                             <div className="flex gap-2">
                                 <div className="relative flex-1">
                                     <Input
@@ -673,14 +673,14 @@ export function ImageGenerationSettings() {
                                         <>
                                             <ChevronDown size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 opacity-60" />
                                             <select
-                                                aria-label="选择拉取到的模型"
+                                                aria-label="Pilih model yang berhasil diambil"
                                                 value=""
                                                 onChange={(event) => {
                                                     if (event.target.value) updateOpenAiPreset({ model: event.target.value });
                                                 }}
                                                 className="absolute inset-y-0 right-0 w-10 cursor-pointer opacity-0"
                                             >
-                                                <option value="">选择拉取到的模型...</option>
+                                                <option value="">Pilih model yang berhasil diambil...</option>
                                                 {likelyModels.map(model => <option key={model} value={model}>{model}</option>)}
                                             </select>
                                         </>
@@ -693,14 +693,14 @@ export function ImageGenerationSettings() {
                                     className="ui-btn ui-btn-soft-action shrink-0"
                                 >
                                     <RefreshCw size={16} className={isFetchingModels ? "animate-spin" : ""} />
-                                    {isFetchingModels ? "拉取中" : "拉取模型"}
+                                    {isFetchingModels ? "Mengambil" : "Ambil model"}
                                 </button>
                             </div>
                         </div>
 
                         <div className="grid grid-cols-2 gap-3">
                             <div className="flex flex-col gap-1">
-                                <label className="menu-desc ml-1">尺寸</label>
+                                <label className="menu-desc ml-1">Ukuran</label>
                                 <Select value={activeOpenAiPreset.size} onChange={(event) => {
                                         const size = event.target.value;
                                         updateOpenAiPreset({ size, extraPrompt: withRatioHint(activeOpenAiPreset.extraPrompt, size) });
@@ -709,7 +709,7 @@ export function ImageGenerationSettings() {
                                 </Select>
                             </div>
                             <div className="flex flex-col gap-1">
-                                <label className="menu-desc ml-1">质量</label>
+                                <label className="menu-desc ml-1">Kualitas</label>
                                 <Select value={activeOpenAiPreset.quality} onChange={(event) => updateOpenAiPreset({ quality: event.target.value })}>
                                     {QUALITY_OPTIONS.map(option => <option key={option} value={option}>{option}</option>)}
                                 </Select>
@@ -717,15 +717,15 @@ export function ImageGenerationSettings() {
                         </div>
 
                         <div className="flex flex-col gap-1">
-                            <label className="menu-desc ml-1">补充提示词</label>
+                            <label className="menu-desc ml-1">Prompt tambahan</label>
                             <Textarea
                                 value={activeOpenAiPreset.extraPrompt}
                                 onChange={(event) => updateOpenAiPreset({ extraPrompt: event.target.value })}
-                                placeholder="会和角色输出的图片描述一起发送给生图模型。"
+                                placeholder="Akan dikirimkan bersama deskripsi gambar yang dikeluarkan karakter ke model pembuat gambar."
                                 rows={4}
                             />
                             <p className="menu-desc ml-1 opacity-70">
-                                选择尺寸后会自动在末尾追加一句「{RATIO_HINT_MARKER}…」构图提示，用于纠正部分不认 size 参数的接口（如 gpt-image-2）。可手动修改或删除。
+                                Setelah memilih ukuran, petunjuk komposisi「{RATIO_HINT_MARKER}…」akan otomatis ditambahkan di akhir untuk mengoreksi sebagian antarmuka yang tidak mengenali parameter size (seperti gpt-image-2). Dapat diubah atau dihapus secara manual.
                             </p>
                         </div>
                     </>
@@ -739,7 +739,7 @@ export function ImageGenerationSettings() {
                         className="ui-btn ui-btn-success flex-1"
                     >
                         <Image size={16} />
-                        {isTesting ? "测试中..." : "测试生图"}
+                        {isTesting ? "Menguji..." : "Uji coba buat gambar"}
                     </button>
                 </div>
 
@@ -754,7 +754,7 @@ export function ImageGenerationSettings() {
                 {testPreviewUrl && (
                     <img
                         src={testPreviewUrl}
-                        alt="测试生图结果"
+                        alt="Hasil uji coba pembuatan gambar"
                         className="max-h-[220px] max-w-full self-start rounded-xl border border-[var(--c-card-border)] object-contain"
                     />
                 )}
@@ -768,8 +768,8 @@ export function ImageGenerationSettings() {
                             <Upload size={22} strokeWidth={1.75} />
                         </span>
                         <span className="settings-tools-menu-copy">
-                            <span className="menu-label appearance-menu-item-label">允许小卷上传图床</span>
-                            <span className="menu-desc settings-tools-menu-desc">开启后，小卷的图像处理套件可以把本地素材上传到公开图床并拿 URL 写 CSS。</span>
+                            <span className="menu-label appearance-menu-item-label">Izinkan XiaoJuan mengunggah ke image host</span>
+                            <span className="menu-desc settings-tools-menu-desc">Setelah diaktifkan, perangkat pemrosesan gambar XiaoJuan dapat mengunggah aset lokal ke image host publik dan mengambil URL untuk menulis CSS.</span>
                         </span>
                         <span className="menu-right settings-tools-menu-toggle">
                             <Toggle
@@ -783,7 +783,7 @@ export function ImageGenerationSettings() {
 
                 <div className="menu-group p-4 flex flex-col gap-4">
                     <div className="flex flex-col gap-1">
-                        <label className="menu-desc ml-1">图床提供方</label>
+                        <label className="menu-desc ml-1">Penyedia image host</label>
                         <Select
                             value={settings.imageHosting.provider}
                             onChange={(event) => updateImageHosting({
@@ -802,15 +802,15 @@ export function ImageGenerationSettings() {
                             type="password"
                             value={settings.imageHosting.imgbbApiKey}
                             onChange={(event) => updateImageHosting({ imgbbApiKey: event.target.value })}
-                            placeholder="从 imgbb.com/api/1 获取"
+                            placeholder="Dapatkan dari imgbb.com/api/1"
                             disabled={settings.imageHosting.provider !== "imgbb"}
                         />
-                        <span className="menu-desc ml-1">Key 只保存在当前项目设置里；小卷工具结果不会显示它。</span>
+                        <span className="menu-desc ml-1">Key hanya disimpan di pengaturan proyek saat ini; hasil alat XiaoJuan tidak akan menampilkannya.</span>
                     </div>
 
                     <div className="grid grid-cols-2 gap-3">
                         <div className="flex flex-col gap-1">
-                            <label className="menu-desc ml-1">默认过期秒数</label>
+                            <label className="menu-desc ml-1">Detik kedaluwarsa default</label>
                             <Input
                                 type="number"
                                 min={0}
@@ -821,10 +821,10 @@ export function ImageGenerationSettings() {
                                 })}
                                 disabled={settings.imageHosting.provider !== "imgbb"}
                             />
-                            <span className="menu-desc ml-1">0 表示不过期。</span>
+                            <span className="menu-desc ml-1">0 berarti tidak pernah kedaluwarsa.</span>
                         </div>
                         <div className="flex flex-col gap-1">
-                            <label className="menu-desc ml-1">上传上限 KB</label>
+                            <label className="menu-desc ml-1">Batas unggah KB</label>
                             <Input
                                 type="number"
                                 min={64}
@@ -835,14 +835,14 @@ export function ImageGenerationSettings() {
                                 })}
                                 disabled={settings.imageHosting.provider !== "imgbb"}
                             />
-                            <span className="menu-desc ml-1">默认 900KB，适合 CSS 主题素材。</span>
+                            <span className="menu-desc ml-1">Default 900KB, cocok untuk aset tema CSS.</span>
                         </div>
                     </div>
 
                     <div className="menu-item !px-0 !py-0">
                         <span className="settings-tools-menu-copy">
-                            <span className="menu-label appearance-menu-item-label">上传前自动转 WebP</span>
-                            <span className="menu-desc settings-tools-menu-desc">减小 PNG/JPEG 体积；GIF 会保留原格式。</span>
+                            <span className="menu-label appearance-menu-item-label">Konversi otomatis ke WebP sebelum unggah</span>
+                            <span className="menu-desc settings-tools-menu-desc">Mengurangi ukuran PNG/JPEG; GIF akan mempertahankan format aslinya.</span>
                         </span>
                         <span className="menu-right settings-tools-menu-toggle">
                             <Toggle
@@ -861,7 +861,7 @@ export function ImageGenerationSettings() {
                     <p className="settings-menu-section-title">Character References</p>
                     <Alert variant="info">
                         <Info size={16} className="mt-[2px] shrink-0" />
-                        <span className="leading-[1.5]">NovelAI 当前仅使用文字提示词生成图片，不会读取角色参考图。已有参考图会保留，切回 OpenAI 兼容引擎后仍可继续使用。</span>
+                        <span className="leading-[1.5]">NovelAI saat ini hanya menggunakan prompt teks untuk membuat gambar dan tidak akan membaca gambar referensi karakter. Gambar referensi yang sudah ada akan tetap disimpan dan tetap dapat digunakan setelah beralih kembali ke mesin kompatibel OpenAI.</span>
                     </Alert>
                 </div>
             ) : (
@@ -871,7 +871,7 @@ export function ImageGenerationSettings() {
                         {characters.length === 0 ? (
                             <div className="ui-empty py-8">
                                 <Camera size={22} />
-                                <span className="menu-desc">暂无角色。</span>
+                                <span className="menu-desc">Belum ada karakter.</span>
                             </div>
                         ) : characters.map(character => {
                             const preview = referencePreviews[character.id];
@@ -890,13 +890,13 @@ export function ImageGenerationSettings() {
                                 </span>
                                 <span className="min-w-0 flex flex-1 flex-col">
                                     <span className="menu-label truncate">{character.name}</span>
-                                    <span className="menu-desc truncate">{preview ? "已上传参考图" : "未上传参考图"}</span>
+                                    <span className="menu-desc truncate">{preview ? "Gambar referensi telah diunggah" : "Gambar referensi belum diunggah"}</span>
                                 </span>
                                 <span className="menu-right flex gap-2">
                                     <button
                                         type="button"
                                         className="ui-link-btn"
-                                        aria-label={`上传 ${character.name} 的参考图`}
+                                        aria-label={`Unggah gambar referensi ${character.name}`}
                                         onClick={() => {
                                             const input = document.createElement("input");
                                             input.type = "file";
@@ -915,7 +915,7 @@ export function ImageGenerationSettings() {
                                             type="button"
                                             className="ui-link-btn"
                                             data-variant="danger"
-                                            aria-label={`删除 ${character.name} 的参考图`}
+                                            aria-label={`Hapus gambar referensi ${character.name}`}
                                             onClick={() => removeReference(character.id)}
                                         >
                                             <Trash2 size={18} />
@@ -931,12 +931,12 @@ export function ImageGenerationSettings() {
 
             {pendingDeleteOpenAiPresetId && (
                 <ConfirmDialog
-                    title="确认删除预设？"
-                    message={`预设“${openaiPresets.find(p => p.id === pendingDeleteOpenAiPresetId)?.name || "未命名预设"}”删除后无法恢复，其中的 API Key 也会一起删除。`}
+                    title="Konfirmasi hapus preset?"
+                    message={`Preset “${openaiPresets.find(p => p.id === pendingDeleteOpenAiPresetId)?.name || "Preset tanpa nama"}” tidak dapat dipulihkan setelah dihapus, dan API Key di dalamnya juga akan ikut terhapus.`}
                     icon={Trash2}
                     variant="danger"
-                    confirmLabel="确认删除"
-                    cancelLabel="取消"
+                    confirmLabel="Konfirmasi Hapus"
+                    cancelLabel="Batal"
                     onConfirm={() => {
                         deleteOpenAiPreset();
                         setPendingDeleteOpenAiPresetId(null);
@@ -946,12 +946,12 @@ export function ImageGenerationSettings() {
             )}
             {pendingDeletePresetId && (
                 <ConfirmDialog
-                    title="确认删除预设？"
-                    message={`预设“${naiSettings.presets.find(p => p.id === pendingDeletePresetId)?.name || "未命名预设"}”删除后无法恢复。`}
+                    title="Konfirmasi hapus preset?"
+                    message={`Preset “${naiSettings.presets.find(p => p.id === pendingDeletePresetId)?.name || "Preset tanpa nama"}” tidak dapat dipulihkan setelah dihapus.`}
                     icon={Trash2}
                     variant="danger"
-                    confirmLabel="确认删除"
-                    cancelLabel="取消"
+                    confirmLabel="Konfirmasi Hapus"
+                    cancelLabel="Batal"
                     onConfirm={() => {
                         deletePreset(pendingDeletePresetId);
                         setPendingDeletePresetId(null);
