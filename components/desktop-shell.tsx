@@ -199,11 +199,11 @@ function toCssPx(value: string | undefined, fallback: string): string {
 }
 
 const TEXT = {
-  ariaDesktopIcons: "\u684C\u9762\u56FE\u6807",
-  backDesktop: "\u8FD4\u56DE\u684C\u9762",
-  placeholderTitle: "\u529F\u80FD\u5360\u4F4D",
+  ariaDesktopIcons: "Desktop icons",
+  backDesktop: "Back to desktop",
+  placeholderTitle: "Feature placeholder",
   placeholderBody:
-    "\u8BE5\u5165\u53E3\u5DF2\u5728\u4EFF\u771F\u624B\u673A\u5185\u9884\u7559\uff0C\u540E\u7EED\u5F00\u53D1\u65F6\u4F1A\u5728\u624B\u673A\u754C\u9762\u5185\u5B8C\u6210\u529F\u80FD\u3002"
+    "This entry is reserved inside the virtual phone and will be completed in future updates."
 };
 
 type DesktopLayout = DesktopIconLayout;
