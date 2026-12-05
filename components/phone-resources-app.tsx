@@ -16,16 +16,16 @@ const RESOURCE_MENU: Omit<FeaturedCardItem, "onClick">[] = [
     {
         id: "memory",
         icon: Brain,
-        label: "记忆库",
-        desc: "角色记忆档案",
+        label: "Bank Memori",
+        desc: "Arsip memori karakter",
         iconColor: BINDING_ACCENTS.memory,
         glassIcon: "memory",
     },
     {
         id: "vn_assets",
         icon: Sparkles,
-        label: "漫卷资源",
-        desc: "场景与角色立绘",
+        label: "Aset Novel Visual",
+        desc: "Latar adegan dan sprite karakter",
         iconColor: CONTENT_APP_ACCENTS.vn,
         glassIcon: "vn-assets",
     },
@@ -71,13 +71,13 @@ export function PhoneResourcesApp({ onClose, onNotice, initialPage }: { onClose:
         setMemoryView("detail");
     };
 
-    const title = currentPage === "main" ? "资源库"
+    const title = currentPage === "main" ? "Pustaka Sumber Daya"
         : currentPage === "memory"
-            ? (memoryView === "settings" ? "记忆设置"
-                : memoryView === "detail" ? (memoryCharName || "记忆详情")
-                    : "记忆库")
-            : currentPage === "vn_assets" ? "漫卷资源"
-                : "资源库";
+            ? (memoryView === "settings" ? "Pengaturan Memori"
+                : memoryView === "detail" ? (memoryCharName || "Detail Memori")
+                    : "Bank Memori")
+            : currentPage === "vn_assets" ? "Aset Novel Visual"
+                : "Pustaka Sumber Daya";
 
     const showSettingsIcon = currentPage === "memory" && memoryView !== "settings";
 
@@ -91,7 +91,7 @@ export function PhoneResourcesApp({ onClose, onNotice, initialPage }: { onClose:
                     onClick={() => { setPrevMemoryView(memoryView); setMemoryView("settings"); }}
                     className="page-back-btn"
                     type="button"
-                    aria-label="更多"
+                    aria-label="Lainnya"
                 >
                     <MoreHorizontal size={22} strokeWidth={1.5} />
                 </button>
