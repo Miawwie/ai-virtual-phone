@@ -1084,7 +1084,6 @@ function ContactCardBubble({ msg, characterId }: { msg: ChatMessage; characterId
         </>
     );
 }
-}
 
 /** Placeholder huruf awal saat tidak ada avatar (khusus kartu kontak agar tidak bergantung pada komponen fallback gelembung lain) */
 function CharAvatarFallbackInline({ name }: { name: string }) {
