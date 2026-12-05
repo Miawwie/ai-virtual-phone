@@ -2082,11 +2082,11 @@ function MediaFileBubble({
                             </div>
                         </div>
                     </div>
-                    <div className="chat-media-file-progress" onClick={handleSeek}>
+                     <div className="chat-media-file-progress" onClick={handleSeek}>
                         <div className="chat-media-file-progress-fill" style={{ width: `${progress * 100}%` }} />
                     </div>
                 </div>
-                <MediaSaveButton "audio")} filename="{ensureExtension(title," url="{url}"/>
+                <MediaSaveButton url={url} filename={ensureExtension(title, "audio")} />
             </div>
         );
     }
