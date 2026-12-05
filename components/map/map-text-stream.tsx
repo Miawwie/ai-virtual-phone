@@ -13,12 +13,12 @@ const emotionEmoji: Record<string, string> = {
 };
 
 export const ADVENTURE_THEMES = [
-  { name: "暗夜古卷", preview: "#e8d0a0" },
-  { name: "粉彩甜心", preview: "#f8a0c8" },
-  { name: "旧纸书卷", preview: "#8b6914" },
-  { name: "青苹果园", preview: "#6aaa30" },
-  { name: "清水蓝天", preview: "#3a9cc8" },
-  { name: "暖阳卡通", preview: "#ff8820" },
+  { name: "Gulungan Gelap", preview: "#e8d0a0" },
+  { name: "Manis Pastel", preview: "#f8a0c8" },
+  { name: "Gulungan Kertas Lama", preview: "#8b6914" },
+  { name: "Kebun Apel Hijau", preview: "#6aaa30" },
+  { name: "Langit Biru Jernih", preview: "#3a9cc8" },
+  { name: "Kartun Mentari Hangat", preview: "#ff8820" },
 ];
 
 type Props = {
