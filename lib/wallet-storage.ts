@@ -42,13 +42,13 @@ function getAccountType(accountId: string): WalletAccountType {
 function createDefaultWalletCard(now = new Date().toISOString()): WalletCard {
   return {
     id: DEFAULT_WALLET_BANK_CARD_ID,
-    title: "储蓄卡",
+    title: "Kartu Debit",
     bankLabel: "CHAT WALLET",
     maskedNumber: "**** **** **** 0214",
     cardStyle: "graphite",
     balance: 0,
-    note: "系统自动创建的默认银行卡",
-    accentLabel: "储蓄",
+    note: "Kartu bank bawaan yang dibuat otomatis oleh sistem",
+    accentLabel: "Tabungan",
     isDefault: true,
     createdAt: now,
     updatedAt: now,
@@ -61,7 +61,7 @@ function normalizeCard(value: unknown): WalletCard | null {
   const id = cleanText(record.id, 120);
   const title = cleanText(record.title, 80);
   if (!id || !title) return null;
-  const normalizedTitle = title === "备用余额卡" ? "储蓄卡" : title;
+  const normalizedTitle = title === "备用余额卡" ? "Kartu Debit" : title;
   const rawStyle = cleanText(record.cardStyle, 40);
   const cardStyle = rawStyle === "graphite" || rawStyle === "silver" ? rawStyle : "obsidian";
   const now = new Date().toISOString();
@@ -73,7 +73,7 @@ function normalizeCard(value: unknown): WalletCard | null {
     cardStyle,
     balance: normalizeMoney(record.balance),
     note: cleanText(record.note, 240),
-    accentLabel: cleanText(record.accentLabel, 24) || "储蓄",
+    accentLabel: cleanText(record.accentLabel, 24) || "Tabungan",
     isDefault: record.isDefault === true,
     createdAt: cleanText(record.createdAt, 80) || now,
     updatedAt: cleanText(record.updatedAt, 80) || now,
@@ -100,7 +100,7 @@ function normalizeTransaction(value: unknown): WalletTransaction | null {
     title,
     amount: normalizeSignedMoney(record.amount),
     kind,
-    category: cleanText(record.category, 80) || "余额",
+    category: cleanText(record.category, 80) || "Saldo",
     createdAt: cleanText(record.createdAt, 80) || new Date().toISOString(),
     detail: cleanText(record.detail, 400),
     balanceAfter: normalizeMoney(record.balanceAfter),
@@ -135,12 +135,12 @@ export function createDefaultWalletState(): WalletState {
       id: "wallet_initial_balance",
       cardId: WALLET_BALANCE_ACCOUNT_ID,
       accountType: "balance",
-      title: "初始余额",
+      title: "Saldo Awal",
       amount: DEFAULT_WALLET_BALANCE,
       kind: "transfer_in",
-      category: "初始化",
+      category: "Inisialisasi",
       createdAt: now,
-      detail: "系统自动创建余额账户",
+      detail: "Akun saldo dibuat otomatis oleh sistem",
       balanceAfter: DEFAULT_WALLET_BALANCE,
     }],
     defaultCardId: card.id,
@@ -223,13 +223,13 @@ export function createWalletCard(input?: Partial<Pick<WalletCard, "title" | "ban
   const now = new Date().toISOString();
   const card: WalletCard = {
     id: generateWalletId("wallet_card"),
-    title: cleanText(input?.title, 80) || "储蓄卡",
+    title: cleanText(input?.title, 80) || "Kartu Debit",
     bankLabel: cleanText(input?.bankLabel, 80) || "CHAT WALLET",
     maskedNumber: cleanText(input?.maskedNumber, 40) || `**** **** **** ${String(Math.floor(Math.random() * 10000)).padStart(4, "0")}`,
     cardStyle: input?.cardStyle === "graphite" || input?.cardStyle === "silver" ? input.cardStyle : "obsidian",
     balance: normalizeMoney(input?.balance),
     note: cleanText(input?.note, 240),
-    accentLabel: cleanText(input?.accentLabel, 24) || "储蓄",
+    accentLabel: cleanText(input?.accentLabel, 24) || "Tabungan",
     isDefault: current.cards.length === 0,
     createdAt: now,
     updatedAt: now,
@@ -244,10 +244,10 @@ export function createWalletCard(input?: Partial<Pick<WalletCard, "title" | "ban
 export function deleteWalletCard(cardId: string): { ok: boolean; state: WalletState; error?: string } {
   const current = loadWalletState();
   if (current.cards.length <= 1) {
-    return { ok: false, state: current, error: "至少需要保留一张银行卡。" };
+    return { ok: false, state: current, error: "Minimal harus menyisakan satu kartu bank." };
   }
   const nextCards = current.cards.filter(card => card.id !== cardId);
-  if (nextCards.length === current.cards.length) return { ok: false, state: current, error: "未找到这张卡。" };
+  if (nextCards.length === current.cards.length) return { ok: false, state: current, error: "Kartu ini tidak ditemukan." };
   const defaultCardId = current.defaultCardId === cardId ? nextCards[0].id : current.defaultCardId;
   const next = saveWalletState({
     ...current,
@@ -293,11 +293,11 @@ function createTransaction(input: {
 export function transferCardToWalletBalance(cardId: string, amount: number): { ok: boolean; state: WalletState; transactions?: WalletTransaction[]; error?: string } {
   const current = loadWalletState();
   const transferAmount = normalizeMoney(amount);
-  if (transferAmount <= 0) return { ok: false, state: current, error: "转入金额需要大于 0。" };
+  if (transferAmount <= 0) return { ok: false, state: current, error: "Nominal transfer masuk harus lebih besar dari 0." };
   const card = current.cards.find(item => item.id === cardId);
-  if (!card) return { ok: false, state: current, error: "未找到这张银行卡。" };
+  if (!card) return { ok: false, state: current, error: "Kartu bank ini tidak ditemukan." };
   if (normalizeMoney(card.balance) < transferAmount) {
-    return { ok: false, state: current, error: "该银行卡余额不足，无法转入余额。" };
+    return { ok: false, state: current, error: "Saldo kartu bank ini tidak mencukupi untuk ditransfer ke saldo." };
   }
   const now = new Date().toISOString();
   const balanceAfter = normalizeMoney(current.balance + transferAmount);
@@ -305,21 +305,21 @@ export function transferCardToWalletBalance(cardId: string, amount: number): { o
   const balanceTransaction = createTransaction({
     accountId: WALLET_BALANCE_ACCOUNT_ID,
     accountType: "balance",
-    title: "银行卡转入余额",
+    title: "Transfer Kartu Bank ke Saldo",
     amount: transferAmount,
     kind: "transfer_in",
-    category: "转入",
-    detail: `${card.title} 转入余额 ${formatWalletAmount(transferAmount)}`,
+    category: "Transfer Masuk",
+    detail: `${card.title} ditransfer ke saldo sebesar ${formatWalletAmount(transferAmount)}`,
     balanceAfter,
   });
   const cardTransaction = createTransaction({
     accountId: card.id,
     accountType: "card",
-    title: "转入余额",
+    title: "Transfer ke Saldo",
     amount: -transferAmount,
     kind: "transfer_out",
-    category: "转入余额",
-    detail: `转入余额 ${formatWalletAmount(transferAmount)}`,
+    category: "Transfer ke Saldo",
+    detail: `Ditransfer ke saldo sebesar ${formatWalletAmount(transferAmount)}`,
     balanceAfter: cardBalanceAfter,
   });
   const next = saveWalletState({
@@ -334,11 +334,11 @@ export function transferCardToWalletBalance(cardId: string, amount: number): { o
 export function transferWalletBalanceToCard(cardId: string, amount: number): { ok: boolean; state: WalletState; transactions?: WalletTransaction[]; error?: string } {
   const current = loadWalletState();
   const transferAmount = normalizeMoney(amount);
-  if (transferAmount <= 0) return { ok: false, state: current, error: "提现金额需要大于 0。" };
+  if (transferAmount <= 0) return { ok: false, state: current, error: "Nominal penarikan harus lebih besar dari 0." };
   const card = current.cards.find(item => item.id === cardId);
-  if (!card) return { ok: false, state: current, error: "未找到这张银行卡。" };
+  if (!card) return { ok: false, state: current, error: "Kartu bank ini tidak ditemukan." };
   if (normalizeMoney(current.balance) < transferAmount) {
-    return { ok: false, state: current, error: "余额不足，无法提现。" };
+    return { ok: false, state: current, error: "Saldo tidak mencukupi untuk melakukan penarikan." };
   }
   const now = new Date().toISOString();
   const balanceAfter = normalizeMoney(current.balance - transferAmount);
@@ -346,21 +346,21 @@ export function transferWalletBalanceToCard(cardId: string, amount: number): { o
   const balanceTransaction = createTransaction({
     accountId: WALLET_BALANCE_ACCOUNT_ID,
     accountType: "balance",
-    title: "提现到银行卡",
+    title: "Tarik ke Kartu Bank",
     amount: -transferAmount,
     kind: "transfer_out",
-    category: "提现",
-    detail: `提现到 ${card.title} ${formatWalletAmount(transferAmount)}`,
+    category: "Penarikan",
+    detail: `Ditarik ke ${card.title} sebesar ${formatWalletAmount(transferAmount)}`,
     balanceAfter,
   });
   const cardTransaction = createTransaction({
     accountId: card.id,
     accountType: "card",
-    title: "余额提现到账",
+    title: "Penarikan Saldo Masuk",
     amount: transferAmount,
     kind: "transfer_in",
-    category: "提现",
-    detail: `余额提现到账 ${formatWalletAmount(transferAmount)}`,
+    category: "Penarikan",
+    detail: `Penarikan saldo masuk sebesar ${formatWalletAmount(transferAmount)}`,
     balanceAfter: cardBalanceAfter,
   });
   const next = saveWalletState({
@@ -379,23 +379,23 @@ export function adjustWalletCardAccount(
 ): { ok: boolean; state: WalletState; transaction?: WalletTransaction; error?: string } {
   const current = loadWalletState();
   const transferAmount = normalizeMoney(amount);
-  if (transferAmount <= 0) return { ok: false, state: current, error: "金额需要大于 0。" };
+  if (transferAmount <= 0) return { ok: false, state: current, error: "Nominal harus lebih besar dari 0." };
   const card = current.cards.find(item => item.id === cardId);
-  if (!card) return { ok: false, state: current, error: "未找到这张银行卡。" };
+  if (!card) return { ok: false, state: current, error: "Kartu bank ini tidak ditemukan." };
   const signedAmount = direction === "in" ? transferAmount : -transferAmount;
   const balanceAfter = normalizeMoney(card.balance + signedAmount);
   if (direction === "out" && normalizeMoney(card.balance) < transferAmount) {
-    return { ok: false, state: current, error: "该银行卡余额不足，无法转出账户。" };
+    return { ok: false, state: current, error: "Saldo kartu bank ini tidak mencukupi untuk ditransfer keluar dari akun." };
   }
   const now = new Date().toISOString();
   const transaction = createTransaction({
     accountId: card.id,
     accountType: "card",
-    title: direction === "in" ? "转入账户" : "转出账户",
+    title: direction === "in" ? "Transfer Masuk Akun" : "Transfer Keluar Akun",
     amount: signedAmount,
     kind: direction === "in" ? "transfer_in" : "transfer_out",
-    category: "银行卡账户",
-    detail: `${card.title} ${direction === "in" ? "转入账户" : "转出账户"} ${formatWalletAmount(transferAmount)}`,
+    category: "Akun Kartu Bank",
+    detail: `${card.title} ${direction === "in" ? "transfer masuk akun" : "transfer keluar akun"} sebesar ${formatWalletAmount(transferAmount)}`,
     balanceAfter,
   });
   const next = saveWalletState({
@@ -406,15 +406,15 @@ export function adjustWalletCardAccount(
   return { ok: true, state: next, transaction };
 }
 
-export function creditWalletBalance(amount: number, title: string, detail: string, category = "余额"): WalletPaymentResult {
+export function creditWalletBalance(amount: number, title: string, detail: string, category = "Saldo"): WalletPaymentResult {
   const current = loadWalletState();
   const creditAmount = normalizeMoney(amount);
-  if (creditAmount <= 0) return { ok: false, state: current, error: "入账金额无效。" };
+  if (creditAmount <= 0) return { ok: false, state: current, error: "Nominal masuk tidak valid." };
   const balanceAfter = normalizeMoney(current.balance + creditAmount);
   const transaction = createTransaction({
     accountId: WALLET_BALANCE_ACCOUNT_ID,
     accountType: "balance",
-    title: title || "余额入账",
+    title: title || "Saldo Masuk",
     amount: creditAmount,
     kind: "transfer_in",
     category,
@@ -432,23 +432,23 @@ export function creditWalletBalance(amount: number, title: string, detail: strin
 export function payWithWalletAccount(input: WalletPaymentInput): WalletPaymentResult {
   const current = loadWalletState();
   const paymentAmount = normalizeMoney(input.amount);
-  if (paymentAmount <= 0) return { ok: false, state: current, error: "付款金额无效。" };
+  if (paymentAmount <= 0) return { ok: false, state: current, error: "Nominal pembayaran tidak valid." };
   const accountId = input.accountId || input.cardId || WALLET_BALANCE_ACCOUNT_ID;
   const now = new Date().toISOString();
 
   if (isBalanceAccountId(accountId)) {
     if (normalizeMoney(current.balance) < paymentAmount) {
-      return { ok: false, state: current, error: "余额不足，无法完成付款。" };
+      return { ok: false, state: current, error: "Saldo tidak mencukupi untuk menyelesaikan pembayaran." };
     }
     const balanceAfter = normalizeMoney(current.balance - paymentAmount);
     const transaction = createTransaction({
       accountId: WALLET_BALANCE_ACCOUNT_ID,
       accountType: "balance",
-      title: cleanText(input.title, 120) || "余额付款",
+      title: cleanText(input.title, 120) || "Pembayaran Saldo",
       amount: -paymentAmount,
       kind: "payment",
-      category: cleanText(input.category, 80) || "付款",
-      detail: cleanText(input.detail, 400) || "余额付款",
+      category: cleanText(input.category, 80) || "Pembayaran",
+      detail: cleanText(input.detail, 400) || "Pembayaran saldo",
       balanceAfter,
       relatedOrderId: input.relatedOrderId,
     });
@@ -461,19 +461,19 @@ export function payWithWalletAccount(input: WalletPaymentInput): WalletPaymentRe
   }
 
   const card = current.cards.find(item => item.id === accountId);
-  if (!card) return { ok: false, state: current, error: "未找到付款银行卡。" };
+  if (!card) return { ok: false, state: current, error: "Kartu bank pembayaran tidak ditemukan." };
   if (normalizeMoney(card.balance) < paymentAmount) {
-    return { ok: false, state: current, error: "该银行卡余额不足，无法完成付款。" };
+    return { ok: false, state: current, error: "Saldo kartu bank ini tidak mencukupi untuk menyelesaikan pembayaran." };
   }
   const balanceAfter = normalizeMoney(card.balance - paymentAmount);
   const transaction = createTransaction({
     accountId: card.id,
     accountType: "card",
-    title: cleanText(input.title, 120) || "银行卡付款",
+    title: cleanText(input.title, 120) || "Pembayaran Kartu Bank",
     amount: -paymentAmount,
     kind: "payment",
-    category: cleanText(input.category, 80) || "付款",
-    detail: cleanText(input.detail, 400) || "银行卡付款",
+    category: cleanText(input.category, 80) || "Pembayaran",
+    detail: cleanText(input.detail, 400) || "Pembayaran kartu bank",
     balanceAfter,
     relatedOrderId: input.relatedOrderId,
   });
