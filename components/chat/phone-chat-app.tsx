@@ -37,7 +37,7 @@ export const PhoneChatApp = memo(function PhoneChatApp({ onClose, initialSession
         typeof window !== "undefined" ? kvGet("chat-app-custom-css") || "" : ""
     );
     // Cache all visited sessions so their ChatRoom stays mounted (hidden)
-    const [visitedSessions, setVisitedSessions] = useState<Map<string, ChatSession>>(new Map());
+    const [visitedSessions, setVisitedSessions] = useState>(new Map());
     const [dbReady, setDbReady] = useState(false);
     const [hideTabBar, setHideTabBar] = useState(false);
 
@@ -91,7 +91,7 @@ export const PhoneChatApp = memo(function PhoneChatApp({ onClose, initialSession
         return () => window.removeEventListener(CHAT_OPEN_SESSION_EVENT, handler);
     }, []);
 
-    // 重复会话被合并：被删会话的聊天室缓存一并卸载
+    // Duplicate sessions merged: unmount cached chat rooms for removed sessions
     useEffect(() => {
         const handler = (e: Event) => {
             const removed = (e as CustomEvent<ChatSessionsMergedDetail>).detail?.removedSessionIds;
@@ -109,9 +109,9 @@ export const PhoneChatApp = memo(function PhoneChatApp({ onClose, initialSession
         return () => window.removeEventListener(CHAT_SESSIONS_MERGED_EVENT, handler);
     }, []);
 
-    // 名片点击「加好友」：关会话、切联系人 tab，待添加角色经 prop 交给列表打开添加页
+    // Contact card "Add Friend": close session, switch to contacts tab, pass character ID via prop to open add page
     const [pendingAddContactId, setPendingAddContactId] = useState<string | null>(null);
-    // 名片来源的原聊天室：添加页按返回时回到这里
+    // Source chat room of the contact card: return here when pressing back on add page
     const addContactReturnSessionRef = useRef<string | null>(null);
     const activeSessionIdRef = useRef<string | null>(null);
     activeSessionIdRef.current = activeSession?.id ?? null;
@@ -140,13 +140,13 @@ export const PhoneChatApp = memo(function PhoneChatApp({ onClose, initialSession
                 next.set(activeSession.id, activeSession);
                 return next;
             });
-            // Push session info to mascot context so 小卷 can access sessionId
+            // Push session info to mascot context so the assistant can access sessionId
             const chars = loadCharacters();
             const char = chars.find(c => c.id === activeSession.contactId);
             notifyMascotPageContext({
                 page: "chat",
                 mode: "chatting",
-                label: `聊天 · ${(activeSession as Record<string, unknown>).alias as string || char?.name || "对话"}`,
+                label: `Chat · ${(activeSession as Record<string, unknown>).alias as string || char?.name || "Conversation"}`,
                 fields: { sessionId: activeSession.id, contactId: activeSession.contactId },
             });
         }
@@ -158,7 +158,7 @@ export const PhoneChatApp = memo(function PhoneChatApp({ onClose, initialSession
         notifyMascotPageContext({
             page: "chat",
             mode: "chatting",
-            label: `聊天 · ${getMascotSettingsSnapshot().nickname || "AI助手"}`,
+            label: `Chat · ${getMascotSettingsSnapshot().nickname || "AI Assistant"}`,
             fields: { sessionId: "mascot", contactId: "mascot" },
         });
     }, [activeMascot]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -273,28 +273,28 @@ export const PhoneChatApp = memo(function PhoneChatApp({ onClose, initialSession
                     onClick={() => setActiveTab("messages")}
                 >
                     <MessageCircleIcon active={activeTab === "messages"} />
-                    <span style={{ fontSize: "calc(10px*var(--app-text-scale,1))", color: activeTab === "messages" ? undefined : "var(--c-text)" }}>消息</span>
+                    <span style={{ fontSize: "calc(10px*var(--app-text-scale,1))", color: activeTab === "messages" ? undefined : "var(--c-text)" }}>Messages</span>
                 </button>
                 <button
                     className={`chat-tab ${activeTab === "contacts" ? "chat-tab-active" : ""}`}
                     onClick={() => setActiveTab("contacts")}
                 >
                     <UsersIcon active={activeTab === "contacts"} />
-                    <span style={{ fontSize: "calc(10px*var(--app-text-scale,1))", color: activeTab === "contacts" ? undefined : "var(--c-text)" }}>联系人</span>
+                    <span style={{ fontSize: "calc(10px*var(--app-text-scale,1))", color: activeTab === "contacts" ? undefined : "var(--c-text)" }}>Contacts</span>
                 </button>
                 <button
                     className={`chat-tab ${activeTab === "feeds" ? "chat-tab-active" : ""}`}
                     onClick={() => setActiveTab("feeds")}
                 >
                     <CompassIcon active={activeTab === "feeds"} />
-                    <span style={{ fontSize: "calc(10px*var(--app-text-scale,1))", color: activeTab === "feeds" ? undefined : "var(--c-text)" }}>动态</span>
+                    <span style={{ fontSize: "calc(10px*var(--app-text-scale,1))", color: activeTab === "feeds" ? undefined : "var(--c-text)" }}>Feeds</span>
                 </button>
                 <button
                     className={`chat-tab ${activeTab === "me" ? "chat-tab-active" : ""}`}
                     onClick={() => setActiveTab("me")}
                 >
                     <MeIcon active={activeTab === "me"} />
-                    <span style={{ fontSize: "calc(10px*var(--app-text-scale,1))", color: activeTab === "me" ? undefined : "var(--c-text)" }}>主页</span>
+                    <span style={{ fontSize: "calc(10px*var(--app-text-scale,1))", color: activeTab === "me" ? undefined : "var(--c-text)" }}>Me</span>
                 </button>
             </nav>
 
@@ -305,7 +305,7 @@ export const PhoneChatApp = memo(function PhoneChatApp({ onClose, initialSession
                         session={sess}
                         onBack={() => setActiveSession(null)}
                         onDeleted={() => {
-                            // 会话已删除：把缓存的聊天室一并卸载，避免僵尸挂载
+                            // Session deleted: unmount cached chat room to avoid zombie mounts
                             setVisitedSessions(prev => {
                                 const next = new Map(prev);
                                 next.delete(sess.id);
