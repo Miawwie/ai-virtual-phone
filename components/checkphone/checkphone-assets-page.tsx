@@ -25,13 +25,13 @@ type CheckPhoneAssetsPageProps = {
 function getAccountKindLabel(kind: CheckPhoneAssetAccount["kind"]): string {
   switch (kind) {
     case "cash":
-      return "流动";
+      return "Kas";
     case "savings":
-      return "储蓄";
+      return "Tabungan";
     case "investment":
-      return "投资";
+      return "Investasi";
     case "credit":
-      return "信用";
+      return "Kredit";
     default:
       return "";
   }
@@ -101,10 +101,10 @@ function isSameLocalDay(date: Date, target: Date): boolean {
 
 function getAssetActivityTimeLabel(createdAt: string): string {
   const label = formatChatUiTime(createdAt);
-  if (label.startsWith("昨天 ") || label.includes("月") || label.includes("年") || label.startsWith("星期")) {
+  if (label.startsWith("Kemarin ") || label.includes("Bulan") || label.includes("Tahun") || label.startsWith("Hari")) {
     return label;
   }
-  return `今天 ${label}`;
+  return `Hari ini ${label}`;
 }
 
 function generateTransactionNo(activity: CheckPhoneAssetActivity): string {
@@ -362,8 +362,8 @@ export function CheckPhoneAssetsPage({ character, onBack }: CheckPhoneAssetsPage
       </header>
 
       {loading && (
-        <div className="cp-refresh-indicator cp-refresh-indicator--floating" aria-live="polite">
-          <span className="cp-refresh-indicator-text">正在刷新资产</span>
+       <div className="cp-refresh-indicator cp-refresh-indicator--floating" aria-live="polite">
+          <span className="cp-refresh-indicator-text">Sedang menyegarkan aset</span>
           <span className="cp-refresh-indicator-dots" aria-hidden="true">
             <i></i><i></i><i></i>
           </span>
@@ -375,8 +375,8 @@ export function CheckPhoneAssetsPage({ character, onBack }: CheckPhoneAssetsPage
 
         {loaded && !payload && !loading && (
           <div className="cp-assets-status cp-empty-copy">
-            <p>暂无资产内容</p>
-            <span className="cp-assets-hint">点刷新同步资产记录</span>
+            <p>Belum ada konten aset</p>
+            <span className="cp-assets-hint">Ketuk segarkan untuk menyinkronkan catatan aset</span>
           </div>
         )}
 
@@ -622,11 +622,11 @@ export function CheckPhoneAssetsPage({ character, onBack }: CheckPhoneAssetsPage
       </div>
       {confirmClearOpen && (
         <ConfirmDialog
-          title="清空资产内容？"
-          message="确认后会清空当前资产缓存。之后重新刷新时，不会再带入旧资产内容。"
+          title="Kosongkan konten aset?"
+          message="Setelah dikonfirmasi, cache aset saat ini akan dikosongkan. Saat dimuat ulang nanti, konten aset lama tidak akan disertakan lagi."
           variant="danger"
-          confirmLabel="确认清空"
-          cancelLabel="取消"
+          confirmLabel="Konfirmasi Kosongkan"
+          cancelLabel="Batal"
           onConfirm={handleClear}
           onCancel={() => setConfirmClearOpen(false)}
         />
