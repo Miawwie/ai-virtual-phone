@@ -75,7 +75,7 @@ type DiaryEntryDragScrollLock = {
 
 function formatEntryTime(value: string): string {
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value || "未知时间";
+  if (Number.isNaN(date.getTime())) return value || "Waktu tidak diketahui";
   return `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, "0")}.${String(date.getDate()).padStart(2, "0")}`;
 }
 
@@ -100,7 +100,7 @@ function getEntryMarkers(entry: DiaryEntry): string[] {
   ].map(item => item.trim()).filter(Boolean))).slice(0, 4);
 }
 
-function DiaryWritingStatus({ label = "写入中" }: { label?: string }) {
+function DiaryWritingStatus({ label = "Menulis" }: { label?: string }) {
   return (
     <span className="diary-writing-status" aria-label={label}>
       <span>{label}</span>
@@ -127,8 +127,7 @@ export function DiaryEntriesApp({ onBack, onNotice }: DiaryEntriesAppProps) {
   const [diaryFontAssetId, setDiaryFontAssetId] = useState<string | null>(() => loadDiaryEntryFontAssetId());
   const [diaryFontDataUrl, setDiaryFontDataUrl] = useState<string | null>(null);
   const [diaryFontScale, setDiaryFontScale] = useState<number>(() => loadDiaryEntryFontScale());
-  // Merge in the module-level tracker so background generation (timer, or a
-  // batch started before leaving the app) is visible again after re-entry.
+  // Menggabungkan pelacak tingkat modul agar proses generasi di latar belakang (timer, atau batch yang dimulai sebelum keluar dari aplikasi) tetap terlihat saat masuk kembali.
   const trackedGeneratingIds = useDiaryGenerating();
   const generatingCharacterIds = useMemo(
     () => Array.from(new Set([...localGeneratingIds, ...trackedGeneratingIds])),
@@ -167,11 +166,11 @@ export function DiaryEntriesApp({ onBack, onNotice }: DiaryEntriesAppProps) {
       saveDiaryEntryFontAssetId(null);
       setDiaryFontAssetId(null);
       setDiaryFontDataUrl(null);
-      notify("日记字体资源丢失，已恢复默认字体");
+      notify("Aset font buku harian hilang, font default dipulihkan");
     }).catch(() => {
       if (cancelled) return;
       setDiaryFontDataUrl(null);
-      notify("日记字体加载失败，暂时使用默认字体");
+      notify("Gagal memuat font buku harian, menggunakan font default sementara");
     });
     return () => { cancelled = true; };
   }, [diaryFontAssetId, notify]);
@@ -197,14 +196,14 @@ export function DiaryEntriesApp({ onBack, onNotice }: DiaryEntriesAppProps) {
       const assetId = await saveThemeAssetFromBlob(file, "font");
       const dataUrl = await getThemeAssetDataUrl(assetId);
       if (!dataUrl) {
-        throw new Error("字体资源没有保存成功");
+        throw new Error("Aset font gagal disimpan");
       }
       saveDiaryEntryFontAssetId(assetId);
       setDiaryFontAssetId(assetId);
       setDiaryFontDataUrl(dataUrl);
-      notify(`日记字体已上传：${file.name}`);
+      notify(`Font buku harian diunggah: ${file.name}`);
     } catch (error) {
-      notify("日记字体上传失败：" + String(error));
+      notify("Gagal mengunggah font buku harian: " + String(error));
     }
   }, [notify]);
 
@@ -220,7 +219,7 @@ export function DiaryEntriesApp({ onBack, onNotice }: DiaryEntriesAppProps) {
     setDiaryFontAssetId(null);
     setDiaryFontDataUrl(null);
     setDiaryFontScale(1);
-    notify("已恢复默认日记字体");
+    notify("Font buku harian default dipulihkan");
   }, [notify]);
 
   const diaryEntryStyle = useMemo(() => {
@@ -237,7 +236,7 @@ export function DiaryEntriesApp({ onBack, onNotice }: DiaryEntriesAppProps) {
     setActiveEntry(current => current?.id === entry.id ? null : current);
     setDeleteCandidateEntry(current => current?.id === entry.id ? null : current);
     refreshEntries();
-    notify(`已删除 ${entry.characterName} 的日记。`);
+    notify(`Buku harian milik ${entry.characterName} dihapus.`);
   }, [notify, refreshEntries]);
 
   useEffect(() => {
@@ -270,7 +269,7 @@ export function DiaryEntriesApp({ onBack, onNotice }: DiaryEntriesAppProps) {
   const generateForCharacters = useCallback(async (characterIds: string[], trigger: DiaryEntryTrigger = "manual") => {
     const targets = resolveTargets(characterIds);
     if (targets.length === 0) {
-      notify("找不到角色。");
+      notify("Karakter tidak ditemukan.");
       return;
     }
 
@@ -316,11 +315,11 @@ export function DiaryEntriesApp({ onBack, onNotice }: DiaryEntriesAppProps) {
 
       refreshEntries();
       if (createdEntries.length === 1 && failedNames.length === 0) {
-        notify(`${createdEntries[0].characterName} 写了一篇日记。`);
+        notify(`${createdEntries[0].characterName} menulis satu catatan buku harian.`);
       } else if (createdEntries.length > 0) {
-        notify(`已生成 ${createdEntries.length} 篇日记${failedNames.length ? `，${failedNames.length} 个失败` : ""}。`);
+        notify(`${createdEntries.length} catatan buku harian dibuat${failedNames.length ? `, ${failedNames.length} gagal` : ""}.`);
       } else {
-        notify(failedNames.length ? `日记生成失败：${failedNames.join("、")}` : "日记生成失败。");
+        notify(failedNames.length ? `Gagal membuat buku harian: ${failedNames.join(", ")}` : "Gagal membuat buku harian.");
       }
     } finally {
       setGeneratingCharacterIds(prev => prev.filter(id => !targetIds.includes(id)));
@@ -419,7 +418,7 @@ export function DiaryEntriesApp({ onBack, onNotice }: DiaryEntriesAppProps) {
       try {
         session.target.releasePointerCapture(session.pointerId);
       } catch {
-        // Pointer capture may already be gone.
+        // Pointer capture mungkin sudah terlepas.
       }
     }
     entryDragRef.current = null;
@@ -516,7 +515,7 @@ export function DiaryEntriesApp({ onBack, onNotice }: DiaryEntriesAppProps) {
         try {
           session.target.setPointerCapture(session.pointerId);
         } catch {
-          // Some touch browsers release capture during native gestures.
+          // Beberapa browser sentuh melepas capture saat gestur bawaan.
         }
         setEntryDrag({
           entry: session.entry,
@@ -595,7 +594,7 @@ export function DiaryEntriesApp({ onBack, onNotice }: DiaryEntriesAppProps) {
       {generatingCharacterIds.length > 0 && (
         <div className="diary-generating-toast" role="status">
           <span className="diary-generating-toast-spinner" aria-hidden="true" />
-          正在生成日记{generatingCharacterIds.length > 1 ? `（${generatingCharacterIds.length} 篇）` : ""}…
+          Sedang membuat buku harian{generatingCharacterIds.length > 1 ? ` (${generatingCharacterIds.length} entri)` : ""}…
         </div>
       )}
       <header className="diary-app-header diary-entry-header">
@@ -603,13 +602,13 @@ export function DiaryEntriesApp({ onBack, onNotice }: DiaryEntriesAppProps) {
           type="button"
           className="diary-icon-btn"
           onClick={() => (activeBook ? setActiveCharacterId(null) : onBack())}
-          aria-label="返回"
+          aria-label="Kembali"
         >
           <ChevronLeft size={20} />
         </button>
         <div>
-          <h1>{activeBook ? `${activeBook.characterName} 的日记` : "日记"}</h1>
-          <p>{activeBook ? `共 ${activeBook.entries.length} 篇手写日常` : "每个角色一本，点开翻阅"}</p>
+          <h1>{activeBook ? `Buku Harian ${activeBook.characterName}` : "Buku Harian"}</h1>
+          <p>{activeBook ? `Total ${activeBook.entries.length} catatan keseharian tulisan tangan` : "Satu buku per karakter, ketuk untuk membuka"}</p>
         </div>
         <input
           ref={fontFileRef}
@@ -623,12 +622,12 @@ export function DiaryEntriesApp({ onBack, onNotice }: DiaryEntriesAppProps) {
             type="button"
             className="note-wall-menu-btn diary-font-upload-btn"
             onClick={() => setFontPanelOpen(true)}
-            aria-label="日记字体设置"
-            title="日记字体设置"
+            aria-label="Pengaturan font buku harian"
+            title="Pengaturan font buku harian"
           >
             <span className="diary-font-upload-mark" aria-hidden="true">Aa</span>
           </button>
-          <button type="button" className="note-wall-menu-btn" onClick={() => setTimerSettingsOpen(true)} aria-label="日记设置">
+          <button type="button" className="note-wall-menu-btn" onClick={() => setTimerSettingsOpen(true)} aria-label="Pengaturan buku harian">
             <DotsThree size={28} weight="bold" />
           </button>
         </span>
@@ -638,9 +637,9 @@ export function DiaryEntriesApp({ onBack, onNotice }: DiaryEntriesAppProps) {
         {entries.length === 0 ? (
           <div className="diary-entry-empty">
             <NotebookPen size={34} strokeWidth={1.5} />
-            <h2>还没有日记</h2>
-            <p>让角色先写一篇，纸面会从这里开始铺开。</p>
-            <button type="button" onClick={() => setWritePanelOpen(true)}>让TA写一篇</button>
+            <h2>Belum ada buku harian</h2>
+            <p>Minta karakter menulis satu catatan terlebih dahulu, halaman kertas akan mulai terbentang di sini.</p>
+            <button type="button" onClick={() => setWritePanelOpen(true)}>Minta Dia Menulis</button>
           </div>
         ) : activeBook ? (
           <div className="diary-entry-list">
@@ -693,12 +692,12 @@ export function DiaryEntriesApp({ onBack, onNotice }: DiaryEntriesAppProps) {
             onClick={() => generateForCharacters([activeBook.characterId])}
           >
             <WandSparkles size={18} strokeWidth={1.7} />
-            {activeBookBusy ? <DiaryWritingStatus /> : <span>让TA写</span>}
+            {activeBookBusy ? <DiaryWritingStatus /> : <span>Minta Menulis</span>}
           </button>
         ) : (
           <button type="button" className="diary-entry-write-btn" onClick={() => setWritePanelOpen(true)}>
             <WandSparkles size={18} strokeWidth={1.7} />
-            <span>让TA写</span>
+            <span>Minta Menulis</span>
           </button>
         )
       ) : null}
@@ -749,13 +748,13 @@ export function DiaryEntriesApp({ onBack, onNotice }: DiaryEntriesAppProps) {
             <div className="nw-delete-confirm-icon">
               <Trash2 size={24} strokeWidth={1.8} />
             </div>
-            <h2 id="diary-entry-delete-title">删除日记</h2>
-            <p>这篇日记会被删除，对应的短期记忆事件也会消失。</p>
+            <h2 id="diary-entry-delete-title">Hapus Buku Harian</h2>
+            <p>Catatan buku harian ini akan dihapus, dan peristiwa memori jangka pendek terkait juga akan hilang.</p>
             <div>
-              <button type="button" className="nw-secondary-btn" onClick={() => setDeleteCandidateEntry(null)}>取消</button>
+              <button type="button" className="nw-secondary-btn" onClick={() => setDeleteCandidateEntry(null)}>Batal</button>
               <button type="button" className="nw-danger-btn" onClick={() => deleteEntry(deleteCandidateEntry)}>
                 <span className="note-wall-primary-content">
-                  <span>删除</span>
+                  <span>Hapus</span>
                 </span>
               </button>
             </div>
@@ -815,10 +814,10 @@ function DiaryBookCover({ book, busy, onOpen }: { book: DiaryBook; busy: boolean
           {book.avatar ? <img src={book.avatar} alt="" /> : <Bot size={20} />}
         </span>
         <strong>{book.characterName}</strong>
-        <em>{busy ? <DiaryWritingStatus /> : "的日记本"}</em>
+        <em>{busy ? <DiaryWritingStatus /> : "Buku Harian"}</em>
       </span>
       <span className="diary-book-meta">
-        <span>{book.entries.length} 篇</span>
+        <span>{book.entries.length} entri</span>
         <time>{formatEntryTime(latest.createdAt)}</time>
       </span>
     </button>
@@ -903,22 +902,22 @@ function DiaryEntryFontPanel({
       <section className="diary-font-panel" onClick={event => event.stopPropagation()}>
         <header>
           <div>
-            <h2>日记字体</h2>
-            <p>{hasCustomFont ? "已使用自定义字体" : "当前使用默认手写字体"}</p>
+            <h2>Font Buku Harian</h2>
+            <p>{hasCustomFont ? "Sedang menggunakan font kustom" : "Saat ini menggunakan font tulisan tangan default"}</p>
           </div>
-          <button type="button" className="diary-icon-btn" onClick={onClose} aria-label="关闭">
+          <button type="button" className="diary-icon-btn" onClick={onClose} aria-label="Tutup">
             <X size={18} />
           </button>
         </header>
 
         <button type="button" className="diary-font-upload-action" onClick={onUpload}>
           <span className="diary-font-upload-mark" aria-hidden="true">Aa</span>
-          <span>上传字体</span>
+          <span>Unggah Font</span>
         </button>
 
         <label className="diary-font-size-control">
           <span>
-            <strong>字号</strong>
+            <strong>Ukuran Font</strong>
             <em>{Math.round(scale * 100)}%</em>
           </span>
           <input
@@ -932,7 +931,7 @@ function DiaryEntryFontPanel({
         </label>
 
         <button type="button" className="diary-font-reset-btn" onClick={onReset}>
-          恢复默认
+          Pulihkan Default
         </button>
       </section>
     </div>
@@ -962,10 +961,10 @@ function DiaryEntryTimerSettingsPanel({ characters, settings, generatingCharacte
       <section className="diary-entry-settings" onClick={event => event.stopPropagation()}>
         <header>
           <div>
-            <h2>定时写日记</h2>
-            <p>默认一天一次；未选择角色时，会按全部角色处理。</p>
+            <h2>Penjadwalan Buku Harian</h2>
+            <p>Bawaan sekali sehari; jika tidak ada karakter yang dipilih, seluruh karakter akan diproses.</p>
           </div>
-          <button type="button" className="diary-icon-btn" onClick={onClose} aria-label="关闭">
+          <button type="button" className="diary-icon-btn" onClick={onClose} aria-label="Tutup">
             <X size={18} />
           </button>
         </header>
@@ -974,7 +973,7 @@ function DiaryEntryTimerSettingsPanel({ characters, settings, generatingCharacte
           <label className="diary-entry-toggle-row">
             <span>
               <Clock3 size={17} />
-              定时写日记
+              Penjadwalan Buku Harian
             </span>
             <input
               type="checkbox"
@@ -983,7 +982,7 @@ function DiaryEntryTimerSettingsPanel({ characters, settings, generatingCharacte
             />
           </label>
           <label className="diary-entry-number-field">
-            <span>间隔小时</span>
+            <span>Interval (jam)</span>
             <input
               type="number"
               min={1}
@@ -996,8 +995,8 @@ function DiaryEntryTimerSettingsPanel({ characters, settings, generatingCharacte
 
         <section className="diary-entry-character-section">
           <div className="diary-entry-section-title">
-            <strong>定时角色</strong>
-            <span>{settings.characterIds.length ? `已选 ${settings.characterIds.length} 个` : "默认全部"}</span>
+            <strong>Karakter Terjadwal</strong>
+            <span>{settings.characterIds.length ? `${settings.characterIds.length} dipilih` : "Bawaan: semua"}</span>
           </div>
           <CharacterAvatarGrid
             characters={characters}
@@ -1044,10 +1043,10 @@ function DiaryEntryWritePanel({ characters, generatingCharacterIds, onGenerateMa
       <section className="diary-entry-settings diary-entry-write-panel" onClick={event => event.stopPropagation()}>
         <header>
           <div>
-            <h2>让TA写一篇</h2>
-            <p>选择角色后确认，会并行生成日记。</p>
+            <h2>Minta Dia Menulis Satu</h2>
+            <p>Pilih karakter lalu konfirmasi, entri buku harian akan dibuat secara paralel.</p>
           </div>
-          <button type="button" className="diary-icon-btn" onClick={onClose} aria-label="关闭">
+          <button type="button" className="diary-icon-btn" onClick={onClose} aria-label="Tutup">
             <X size={18} />
           </button>
         </header>
@@ -1069,7 +1068,7 @@ function DiaryEntryWritePanel({ characters, generatingCharacterIds, onGenerateMa
           >
             <span className="note-wall-primary-content">
               {confirming ? <span className="note-wall-primary-spinner" aria-hidden="true" /> : null}
-              <span>{confirming ? <DiaryWritingStatus /> : `确认让 ${selectedImmediateIds.length} 个角色写日记`}</span>
+              <span>{confirming ? <DiaryWritingStatus /> : `Konfirmasi untuk ${selectedImmediateIds.length} karakter menulis buku harian`}</span>
             </span>
           </button>
         ) : null}
@@ -1085,7 +1084,7 @@ function CharacterAvatarGrid({ characters, selectedIds, busyIds, disabled, onTog
   disabled: boolean;
   onToggle: (characterId: string) => void;
 }) {
-  if (characters.length === 0) return <p className="diary-entry-empty-line">暂无角色。</p>;
+  if (characters.length === 0) return <p className="diary-entry-empty-line">Belum ada karakter.</p>;
 
   return (
     <div className="diary-entry-character-grid">
@@ -1124,11 +1123,11 @@ function DiaryEntryDetail({ entry, onClose }: { entry: DiaryEntry; onClose: () =
         <div className="diary-entry-detail-scroll">
           <header>
             <div>
-              <span>日记详情</span>
+              <span>Detail Buku Harian</span>
               <h2>{entry.title}</h2>
             </div>
             <div className="diary-entry-detail-top">
-              <button type="button" onClick={onClose}>关闭</button>
+              <button type="button" onClick={onClose}>Tutup</button>
               {markers.length > 0 ? (
                 <span className="diary-entry-detail-markers">
                   {markers.map(marker => <span key={marker} className="diary-entry-marker">{marker}</span>)}
