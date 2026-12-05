@@ -2137,14 +2137,15 @@ function MediaFileBubble({
             </div>
         );
     }
-    if (fileType === "video" && url) {
+    
+if (fileType === "video" && url) {
         return (
             <div className="chat-media-file-wrap">
                 <div className="chat-media-file-card chat-media-file-video">
                     {title && <div className="chat-media-file-title">{title}</div>}
                     <video src={url} controls preload="metadata" onClick={(e) => e.stopPropagation()} />
                 </div>
-                <MediaSaveButton "video")} filename="{ensureExtension(title," url="{url}"/>
+                <MediaSaveButton url={url} filename={ensureExtension(title, "video")} />
             </div>
         );
     }
