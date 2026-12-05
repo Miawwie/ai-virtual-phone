@@ -534,14 +534,14 @@ function MarkdownTextContent({
         const mdCleaned = wrapQuotedDialogue(linkifyBareUrls(stripPaySchemeUrls(body.trim())));
         if (!mdCleaned && !styles && payUrls.length === 0) return null;
         return (
-            <div className="chat-markdown hide-scrollbar break-words" ref={containerRef}>
+             <div className="chat-markdown hide-scrollbar break-words" ref={containerRef}>
                 {styles && <style dangerouslySetInnerHTML={{ __html: styles }} />}
                 {mdCleaned && (
-                    <ReactMarkdown components="{MARKDOWN_COMPONENTS}" rehypePlugins="{[rehypeRaw]}" remarkBreaks, remarkCjkFriendly]} remarkPlugins="{[remarkGfm,">
+                    <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks, remarkCjkFriendly]} rehypePlugins={[rehypeRaw]} components={MARKDOWN_COMPONENTS}>
                         {mdCleaned}
                     </ReactMarkdown>
                 )}
-                {payUrls.map((u, i) => <ScanPayCard key="{`pay-${i}`}" url="{u}"/>)}
+                {payUrls.map((u, i) => <ScanPayCard key={`pay-${i}`} url={u} />)}
             </div>
         );
     }
