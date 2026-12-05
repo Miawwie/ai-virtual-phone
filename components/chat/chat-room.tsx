@@ -89,17 +89,17 @@ import { emitChatPluginEvent, getChatPluginHookBus, runChatPluginTransform } fro
 import { CHAT_PLUGIN_TOAST_EVENT, getChatPluginRuntime } from "@/lib/chat-plugin-runtime";
 import { ChatPluginSlot } from "@/components/chat/chat-plugin-slot";
 
-// ── Call system message detection ──────────────────────────
-// Call messages are stored with user/assistant role for correct prompt alternation,
-// but should render as centered system notifications in the UI.
+// ── Deteksi pesan sistem panggilan ──────────────────────────
+// Pesan panggilan disimpan dengan peran user/assistant agar pergantian peran prompt tepat,
+// tetapi harus dirender sebagai notifikasi sistem di tengah pada UI.
 const CALL_SYS_RE = /\[我(?:向.+)?(?:发起了|挂断了|拒绝了|取消了)(?:群?(?:语音|视频)通话)/;
 function isCallSysMsg(msg: ChatMessage): boolean {
     return CALL_SYS_RE.test(msg.content);
 }
-/** Returns the effective UI role: call messages render as "system" regardless of stored role */
+/** Mengembalikan peran UI efektif: pesan panggilan dirender sebagai "system" terlepas dari peran yang tersimpan */
 const ACTION_MEDIA_TYPES = new Set(["poke", "accept_red_packet", "decline_red_packet", "accept_transfer", "decline_transfer", "accept_payment_request", "decline_payment_request", "group_admin_notice"]);
-// 拍一拍/群管理通知/通话留痕渲染成灰色系统小字，没有 💭 面板入口——
-// 状态栏/内心独白/状态值挂上去会被显示层吞掉，挂载时必须跳过它们
+// Colek / notifikasi admin grup / jejak panggilan dirender sebagai teks sistem kecil abu-abu, tanpa pintu masuk panel 💭—
+// bilah status / monolog batin / nilai status akan tertelan oleh lapisan tampilan jika ditempelkan, jadi harus dilewati saat pemasangan
 function canCarryFoldedPanel(part: { content?: string; mediaType?: ChatMessage["mediaType"] }): boolean {
     if (part.mediaType === "poke" || part.mediaType === "group_admin_notice") return false;
     return !CALL_SYS_RE.test(part.content || "");
@@ -158,13 +158,13 @@ const OfflineAssistantTextBlock = memo(function OfflineAssistantTextBlock({
 }) {
     const paragraphs = useMemo(() => splitOfflineParagraphs(text), [text]);
     if (paragraphs.length <= 1) {
-        return <BilingualTextBlock text={text} mode="markdown" defaultExpanded={defaultExpanded} htmlFrameVariant="offline" />;
+        return <BilingualTextBlock defaultExpanded="{defaultExpanded}" htmlFrameVariant="offline" mode="markdown" text="{text}"/>;
     }
     return (
         <div className="chat-offline-paragraph-stack">
             {paragraphs.map((paragraph, index) => (
                 <div className="chat-offline-paragraph" key={`${index}-${paragraph.slice(0, 16)}`}>
-                    <BilingualTextBlock text={paragraph} mode="markdown" defaultExpanded={defaultExpanded} htmlFrameVariant="offline" />
+                    <BilingualTextBlock defaultExpanded="{defaultExpanded}" htmlFrameVariant="offline" mode="markdown" text="{paragraph}"/>
                 </div>
             ))}
         </div>
@@ -252,7 +252,7 @@ function getChatFlowVisibleContent(msg: ChatMessage, displayContent?: string): s
 function isChatVisualMedia(msg: ChatMessage): boolean {
     return !!msg.mediaType && CHAT_VISUAL_MEDIA_TYPES.has(msg.mediaType);
 }
-/** 思维链触发条的单行摘要：取首个非空行并剥离 markdown 标记（**、`、# 等），避免星号原样显示 */
+/** Ringkasan satu baris untuk bilah pemicu rantai penalaran: ambil baris pertama yang tidak kosong dan hapus penanda markdown (**、`、# dll.) agar tanda bintang tidak tampil mentah */
 function reasoningPreviewLine(text: string): string {
     for (const rawLine of text.split("\n")) {
         const line = rawLine
@@ -269,7 +269,7 @@ function reasoningPreviewLine(text: string): string {
             .trim();
         if (line) return line;
     }
-    return "思考过程";
+    return "Proses berpikir";
 }
 
 function isHiddenChatFlowMessage(msg: ChatMessage, displayContent?: string): boolean {
@@ -282,7 +282,7 @@ function isHiddenChatFlowMessage(msg: ChatMessage, displayContent?: string): boo
         && !msg.reasoningText;
 }
 
-// ── Background generation tracking ──────────────────────────
+// ── Pelacakan pembuatan di latar belakang ──────────────────────────
 const GENERATING_PREFIX = "chat-generating:";
 const CHAT_BG_COMPLETE = "chat-bg-complete";
 const CHAT_OFFLINE_MODE_PREFIX = "chat-offline-mode:";
@@ -445,19 +445,19 @@ function cancelOfflineGenerationRun(sessionId: string): boolean {
     return true;
 }
 
-// ── Rich media reprocessing on mount ──────────────────────────
+// ── Pemrosesan ulang media kaya saat mount ──────────────────────────
 
 const TIME_GAP = 1 * 60 * 1000;
 
 function shouldShowTimestamp(currentMsg: string, prevMsg: string | null): boolean {
-    if (!prevMsg) return true; // First message always shows time
+    if (!prevMsg) return true; // Pesan pertama selalu menampilkan waktu
     return new Date(currentMsg).getTime() - new Date(prevMsg).getTime() > TIME_GAP;
 }
 
 type ChatRoomProps = {
     session: ChatSession;
     onBack: () => void;
-    /** 会话在设置页被删除后回调：由外层卸载本聊天室并回到列表 */
+    /** Callback setelah sesi dihapus di halaman pengaturan: ruang obrolan di-unmount oleh lapisan luar dan kembali ke daftar */
     onDeleted?: () => void;
 };
 
@@ -662,9 +662,9 @@ const ChatTextInputBar = memo(forwardRef<ChatTextInputHandle, {
 }, ref) {
     const [inputText, setInputText] = useState("");
     const textareaRef = useRef<HTMLTextAreaElement | null>(null);
-    // 表情包搜索联想：ESC/失焦置 true 隐藏，输入变化重新开启
+    // Saran pencarian stiker: ESC/kehilangan fokus set ke true untuk menyembunyikan, perubahan input mengaktifkan kembali
     const [suggestClosed, setSuggestClosed] = useState(false);
-    // 围观群/被禁言：输入与富媒体入口全部锁定，只留线下切换和生成按钮
+    // Grup tontonan/dibisukan: input dan pintu masuk media kaya dikunci total, hanya menyisakan tombol alih offline dan tombol hasilkan
     const [muteNowTick, setMuteNowTick] = useState(() => Date.now());
     useEffect(() => {
         if (!muteUntilMs || muteUntilMs <= Date.now()) return;
@@ -860,8 +860,8 @@ const ChatTextInputBar = memo(forwardRef<ChatTextInputHandle, {
                         title={!inputLocked && inputText.trim() ? "发送输入框内容并触发回复" : "触发 AI 主动回复"}
                         onClick={() => {
                             const trimmed = inputText.trim();
-                            // 输入框已有文字：发送输入框内容并立即触发模型回复（一次按键完成），
-                            // 避免「打完字却忘记发送」；没文字时才只触发 AI 主动回复
+                            // Di kotak input sudah ada teks: kirim isi kotak input dan segera picu balasan model (selesai dalam satu kali tekan),
+                            // untuk menghindari "sudah mengetik tetapi lupa mengirim"; saat tidak ada teks barulah sekadar memicu balasan proaktif AI
                             if (!inputLocked && trimmed) {
                                 if (!onSendText(trimmed, { autoReply: true })) return;
                                 setInputText("");
@@ -1093,28 +1093,28 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
     const [offlineVisibleCount, setOfflineVisibleCount] = useState(OFFLINE_INITIAL_LOAD);
     const [pendingOfflineUserText, setPendingOfflineUserText] = useState("");
     const [isOfflineGenerating, setIsOfflineGenerating] = useState(false);
-    // 流式生成预览：线上（单聊/群聊）与线下各一份，生成中实时刷新，结束后清空
+    // Pratinjau pembuatan streaming: masing-masing satu untuk online (chat pribadi/grup) dan offline, diperbarui secara real-time saat membuat dan dikosongkan setelah selesai
     const [streamPreview, setStreamPreview] = useState<null | {
-        /** 单聊：按空行定型的分段气泡列表，最后一段在打字 */
+        /** Chat pribadi: daftar gelembung segmen yang sudah tetap berdasarkan baris kosong, segmen terakhir sedang mengetik */
         texts?: string[];
         parts?: { characterId: string; characterName: string; texts: string[] }[];
     }>(null);
     const [offlineStreamPreview, setOfflineStreamPreview] = useState<null | { content: string; summary: string }>(null);
     const streamAccumRef = useRef("");
     const offlineStreamAccumRef = useRef("");
-    // 群聊/单聊流式预览解析的 rAF 合并帧（限频：一帧最多解析一次全文）
+    // Frame rAF gabungan untuk parsing pratinjau streaming grup/pribadi (pembatasan laju: maksimal satu kali parsing teks penuh per frame)
     const streamParseFrameRef = useRef(0);
-    // 线下模式流式预览解析的 rAF 合并帧（独立于线上，避免互相干扰）
+    // Frame rAF gabungan untuk parsing pratinjau streaming mode offline (terpisah dari online agar tidak saling mengganggu)
     const offlineStreamFrameRef = useRef(0);
     const [activeOfflineTarget, setActiveOfflineTarget] = useState<OfflineActionTarget | null>(null);
     const [editingOfflineTarget, setEditingOfflineTarget] = useState<OfflineActionTarget | null>(null);
     const [editingOfflineContent, setEditingOfflineContent] = useState("");
     const [regexRevision, setRegexRevision] = useState(0);
-    // Whether there are unsent user messages waiting for AI generation
+    // Apakah ada pesan pengguna yang belum terkirim dan menunggu pembuatan AI
     const [pendingGenerate, setPendingGenerate] = useState(false);
     const [chatToast, setChatToast] = useState<string | null>(null);
     const chatToastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-    // 自动生图失败：弹一次弹窗提示，关掉即消失（同一轮里多张失败只提示第一条）
+    // Pembuatan gambar otomatis gagal: munculkan dialog sekali, hilang saat ditutup (jika beberapa gagal dalam satu putaran, hanya tampilkan yang pertama)
     const [imageGenerationFailure, setImageGenerationFailure] = useState<string | null>(null);
     const [cloudDeletePending, setCloudDeletePending] = useState<{ count: number } | null>(null);
     const [showPlusMenu, setShowPlusMenu] = useState(false);
@@ -1129,14 +1129,14 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
     const [userIdentity, setUserIdentity] = useState<UserIdentity | null>(null);
     const [enterToSendEnabled, setEnterToSendEnabled] = useState(() => loadChatAppSettings().enterToSendEnabled === true);
 
-    // Rich media input modals
+    // Modal input media kaya
     const [richModal, setRichModal] = useState<RichModalKind | null>(null);
     const [transferTarget, setTransferTarget] = useState<Character | null>(null);
-    // Media detail modal (red packet / transfer detail view)
+    // Modal detail media (tampilan detail amplop merah / transfer)
     const [mediaDetailMsg, setMediaDetailMsg] = useState<ChatMessage | null>(null);
-    // Quote reply
+    // Balasan kutipan
     const [quotingMessage, setQuotingMessage] = useState<ChatMessage | null>(null);
-    // Emoji panel
+    // Panel emoji
     const [showEmojiPanel, setShowEmojiPanel] = useState(false);
     const [showStickerPanel, setShowStickerPanel] = useState(false);
     const chatTextInputRef = useRef<ChatTextInputHandle | null>(null);
@@ -1160,17 +1160,17 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         setTheaterMode(kvGet(CHAT_THEATER_MODE_PREFIX + session.id) === "1");
     }, [session.id]);
 
-    // 聊天插件：进入聊天广播 session.opened
+    // Plugin obrolan: menyiarkan session.opened saat masuk ke obrolan
     useEffect(() => {
         emitChatPluginEvent("session.opened", { sessionId: session.id, isGroup: !!session.isGroup });
     }, [session.id, session.isGroup]);
 
-    // 聊天插件：监听插件 toast（支持常驻加载态 + 手动关闭）
+    // Plugin obrolan: mendengarkan toast plugin (mendukung status memuat persisten + penutupan manual)
     const chatToastIdRef = useRef<string | null>(null);
     useEffect(() => {
         const handler = (e: Event) => {
             const detail = (e as CustomEvent<{ id?: string; text: string; durationMs?: number; close?: boolean }>).detail || { text: "" };
-            // 关闭请求：仅当关闭的是当前正在显示的那条时才清除
+            // Permintaan tutup: hanya bersihkan jika yang ditutup adalah yang sedang ditampilkan
             if (detail.close) {
                 if (chatToastIdRef.current === detail.id) {
                     clearTimeout(chatToastTimer.current);
@@ -1183,7 +1183,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             clearTimeout(chatToastTimer.current);
             chatToastIdRef.current = detail.id ?? null;
             setChatToast(detail.text);
-            // durationMs <= 0 表示常驻（加载态），不自动消失；缺省用 2400ms
+            // durationMs <= 0 berarti persisten (status memuat), tidak hilang otomatis; default menggunakan 2400ms
             if (detail.durationMs === undefined || detail.durationMs > 0) {
                 chatToastTimer.current = setTimeout(() => {
                     setChatToast(null);
@@ -1200,7 +1200,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
 
     const wrapperRef = useRef<HTMLDivElement>(null);
 
-    // 全屏特效：命中触发词的新消息播放表情雨/礼花（微信同款）
+    // Efek layar penuh: pesan baru yang cocok dengan kata pemicu memutar hujan emoji/kembang api (gaya WeChat)
     const [activeScreenEffect, setActiveScreenEffect] = useState<ActiveScreenEffect | null>(null);
     const screenFxSeenRef = useRef<Set<string>>(new Set());
     const screenFxMountedAtRef = useRef(Date.now());
@@ -1212,9 +1212,9 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             if (seen.has(msg.id)) continue;
             seen.add(msg.id);
             if (msg.role !== "user" && msg.role !== "assistant") continue;
-            // 只对本次打开聊天室之后产生的消息生效，历史加载/翻页不触发
+            // Hanya berlaku untuk pesan yang muncul setelah ruang obrolan dibuka kali ini; pemuatan riwayat/ganti halaman tidak memicunya
             if (new Date(msg.createdAt).getTime() < screenFxMountedAtRef.current) continue;
-            // 骰子气泡：气泡自己翻滚定格，这里同步播全屏骰子（点数一致）
+            // Gelembung dadu: gelembung berputar dan berhenti di tempat, di sini memutar dadu layar penuh secara sinkron (angka sama)
             if (msg.mediaType === "dice") {
                 if (fired) continue;
                 const face = Math.min(6, Math.max(1, Number(msg.mediaData?.diceFace) || 1));
@@ -1226,8 +1226,8 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             const hit = matchChatScreenEffectRule(msg.content);
             if (!hit) continue;
             if (hit.effect === "dice") {
-                // 单独一条骰子图标（角色发的）：原地转成骰子气泡（内容保持图标），
-                // 点数由系统旁白公布，避免结果挂在角色消息上被模仿
+                // Satu ikon dadu saja (dikirim karakter): ubah di tempat menjadi gelembung dadu (isi tetap ikon),
+                // angka diumumkan oleh narasi sistem agar tidak menempel pada pesan karakter dan ditiru
                 const face = rollChatDiceFace();
                 const patch = {
                     mediaType: "dice" as const,
@@ -1265,7 +1265,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             setBgLoading(false);
             return;
         }
-        // It's an ID — load from IndexedDB
+        // Ini adalah ID — muat dari IndexedDB
         setBgLoading(true);
         import("@/lib/chat-asset-storage").then(({ getChatImageFromIndexedDB }) => {
             getChatImageFromIndexedDB(session.backgroundImage!).then(dataUrl => {
@@ -1277,20 +1277,20 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         });
     }, [session.backgroundImage]);
 
-    // Message Actions state
+    // Status tindakan pesan
     const [activeMessageId, setActiveMessageId] = useState<string | null>(null);
     const [contextMenuAnchor, setContextMenuAnchor] = useState<ContextMenuAnchor | null>(null);
     const [isMultiSelectMode, setIsMultiSelectMode] = useState(false);
     const [selectedMessageIds, setSelectedMessageIds] = useState<Set<string>>(new Set());
     const [showConfirmMultiDelete, setShowConfirmMultiDelete] = useState(false);
     const [expandedMonologueId, setExpandedThinkingId] = useState<string | null>(null);
-    // 思维链底部弹窗：存当前查看的 reasoning 文本，null = 关闭
+    // Lembar bawah rantai penalaran: menyimpan teks reasoning yang sedang dilihat, null = tertutup
     const [reasoningSheetText, setReasoningSheetText] = useState<string | null>(null);
-    // 思维链翻译（弹窗内点击翻译按钮生成，切换弹窗内容时重置）
+    // Terjemahan rantai penalaran (dibuat saat tombol terjemahkan di dalam lembar diklik, direset saat isi lembar berganti)
     const [reasoningTranslation, setReasoningTranslation] = useState<string | null>(null);
     const [reasoningTranslating, setReasoningTranslating] = useState(false);
     const [reasoningTranslateError, setReasoningTranslateError] = useState<string | null>(null);
-    // 译文显示模式：对照（中文在上）/ 仅中文 / 仅原文
+    // Mode tampilan terjemahan: berdampingan (Mandarin di atas) / Mandarin saja / Teks asli saja
     const [reasoningViewMode, setReasoningViewMode] = useState<"both" | "zh" | "orig">("both");
     useEffect(() => {
         setReasoningTranslation(null);
@@ -1445,7 +1445,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         }
     };
 
-    // --- Music action queue: send music operations as system messages ---
+    // --- Antrean aksi musik: kirim operasi musik sebagai pesan sistem ---
     useEffect(() => {
         const flushCallback = (text: string) => {
             const sysMsg = pushChatMessage({ sessionId: session.id, role: "system", content: text });
@@ -1455,7 +1455,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         return () => { setChatActive(false); };
     }, [session.id]);
 
-    // --- Follow-up: listen for background service events ---
+    // --- Tindak lanjut: mendengarkan peristiwa layanan latar belakang ---
     useEffect(() => {
         const onStarted = (e: Event) => {
             const detail = (e as CustomEvent).detail;
@@ -1477,7 +1477,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             const detail = (e as CustomEvent).detail;
             if (detail?.sessionId === session.id) {
                 console.log("[ChatRoom] followup-fired received, reloading messages, setting isGenerating=false");
-                // Reload messages from storage (the service already saved them)
+                // Muat ulang pesan dari penyimpanan (layanan sudah menyimpannya)
                 syncMessagesFromStorage();
                 setIsGenerating(false);
             }
@@ -1485,8 +1485,8 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         window.addEventListener("followup-started", onStarted);
         window.addEventListener("followup-message-saved", onMessageSaved);
         window.addEventListener("followup-fired", onFired);
-        // 生成中途才进入聊天室会错过 followup-started 事件，
-        // 挂载时主动查一次后台生成状态，把「正在输入」补回来
+        // Masuk ke ruang obrolan saat pembuatan sedang berlangsung akan melewatkan peristiwa followup-started,
+        // sehingga saat mount perlu memeriksa status pembuatan latar belakang secara aktif untuk memulihkan indikator "sedang mengetik"
         if (isBackgroundReplyGenerating(session.id)) {
             setIsGenerating(true);
         }
@@ -1497,7 +1497,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         };
     }, [session.id, syncMessagesFromStorage]);
 
-    // Listen for live CSS updates from 小卷
+    // Mendengarkan pembaruan CSS langsung dari 小卷
     useEffect(() => {
         const onCSSUpdate = (e: Event) => {
             const detail = (e as CustomEvent).detail;
@@ -1509,7 +1509,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         return () => window.removeEventListener("chat-session-css-updated", onCSSUpdate);
     }, [session.id]);
 
-    // Listen for WeChat bridge: reload from storage (preserves rich formatting)
+    // Mendengarkan jembatan WeChat: muat ulang dari penyimpanan (mempertahankan format kaya)
     useEffect(() => {
         const onWeixinUpdate = (e: Event) => {
             const detail = (e as CustomEvent).detail;
@@ -1532,7 +1532,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         };
     }, [session.id, syncMessagesFromStorage]);
 
-    // Listen for messages inserted by other apps, such as share-to-chat cards.
+    // Mendengarkan pesan yang disisipkan oleh aplikasi lain, seperti kartu bagikan-ke-obrolan.
     useEffect(() => {
         const onExternalMessageUpdate = (e: Event) => {
             const detail = (e as CustomEvent).detail;
@@ -1544,7 +1544,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         return () => window.removeEventListener("chat-messages-updated", onExternalMessageUpdate);
     }, [session.id, syncMessagesFromStorage]);
 
-    // --- Background generation: reload messages when a bg API call completes ---
+    // --- Pembuatan latar belakang: muat ulang pesan saat panggilan API latar belakang selesai ---
     useEffect(() => {
         const handler = (e: Event) => {
             const detail = (e as CustomEvent).detail;
@@ -1560,7 +1560,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
     }, [session.id, syncMessagesFromStorage]);
 
 
-    // Group chat: map of characterId → Character for quick lookup
+    // Obrolan grup: peta characterId → Character untuk pencarian cepat
     const groupCharMap = useMemo(() => {
         if (!session.isGroup) return new Map<string, Character>();
         const chars = loadCharacters();
@@ -1572,7 +1572,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         return map;
     }, [session.isGroup, session.participantIds]);
 
-    // Flat array of group characters for components that need it
+    // Array datar karakter grup untuk komponen yang membutuhkannya
     const groupCharacters = useMemo(() => [...groupCharMap.values()], [groupCharMap]);
     const groupCharacterNames = useMemo(() => groupCharacters.map(item => item.name).filter(Boolean).join("、"), [groupCharacters]);
 
@@ -1585,9 +1585,9 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             .filter((regex): regex is RegexConfig => Boolean(regex));
     }, [regexRevision, session.contactId, session.isGroup]);
 
-    // 流式预览的标签净化配置：与引擎同源（当前会话绑定的预设）。预设开启标签式思维链时，
-    // 生成过程中的预览也要按同一套标签剥掉思考过程/摘要，否则最终消息里被引擎剥掉的内容
-    // 会先在预览气泡里闪现（cleanStreamText 自身不猜配置型标签名，由这里统一传入）。
+    // Konfigurasi pembersihan tag pratinjau streaming: satu sumber dengan mesin (preset yang terikat pada sesi saat ini). Saat preset mengaktifkan rantai penalaran berbasis tag,
+    // pratinjau saat pembuatan juga harus mengupas proses berpikir/ringkasan menurut rangkaian tag yang sama; jika tidak, konten yang dikupas mesin pada pesan akhir
+    // akan berkedip muncul terlebih dahulu di gelembung pratinjau (cleanStreamText sendiri tidak menebak nama tag konfigurasi, melainkan diteruskan secara terpadu dari sini).
     const streamPreviewTagConfig = useMemo(() => {
         const bindings = loadBindingConfig();
         const slot = resolveBinding(bindings, session.isGroup ? undefined : session.contactId, session.isGroup ? "group_chat" : "chat");
@@ -1601,7 +1601,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                 ? withThoughtCompat(preset.thinking_tag?.trim() || "thinking")
                 : [],
             summaryTag: preset?.story_summary_tag?.trim() || "summary",
-            // 预设「剔除文本」：引擎最终会删，预览阶段同步删，避免闪现（字面量删除，成本极低）
+            // "Teks yang dibuang" pada preset: dihapus di akhir oleh mesin, dihapus bersamaan pada tahap pratinjau agar tidak berkedip (penghapusan literal, biaya sangat rendah)
             stripTexts: (preset?.strip_texts || []).filter(Boolean),
         };
     }, [regexRevision, session.contactId, session.isGroup]);
@@ -1651,7 +1651,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         });
     }, [activeRegexes, displayRegexMacroEngine, getRegexActiveTags]);
 
-    // 「丢弃角色输出的无效表情包」开关：滤除名称不在角色表情包/内置表情中的 sticker part
+    // Sakelar "Buang stiker tidak valid yang dihasilkan karakter": menyaring bagian sticker yang namanya tidak ada di stiker karakter/stiker bawaan
     const stripInvalidStickerParts = useCallback((parts: ParsedMessagePart[], senderCharacterId?: string): ParsedMessagePart[] => {
         if (session.discardInvalidStickers !== true) return parts;
         const characterIds = senderCharacterId
@@ -1737,7 +1737,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         setEditingOfflineContent("");
         setOfflineTurns(loadChatOfflineTurns(session.id));
 
-        // Prewarm sticker cache for all relevant characters, then load messages
+        // Memanaskan cache stiker untuk semua karakter terkait, lalu memuat pesan
         const allMsgs = loadChatMessages(session.id);
         const msgs = allMsgs.length > INITIAL_LOAD ? allMsgs.slice(-INITIAL_LOAD) : allMsgs;
         const nextHasMore = allMsgs.length > INITIAL_LOAD;
@@ -1754,8 +1754,8 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             setMessages(msgs);
         });
 
-        // If a background generation is still in progress, show loading indicator.
-        // Old or expired locks are cleared so the room cannot stay frozen forever.
+        // Jika pembuatan latar belakang masih berlangsung, tampilkan indikator memuat.
+        // Kunci lama atau kedaluwarsa dibersihkan agar ruang obrolan tidak membeku selamanya.
         if (hasActiveGenerationLock(session.id)) {
             isGeneratingRef.current = true;
             setIsGenerating(true);
@@ -1764,12 +1764,12 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             setIsGenerating(false);
         }
 
-        // Auto-reply logic for newly added friends with a greeting
+        // Logika balasan otomatis untuk teman yang baru ditambahkan dengan salam
         const freshSession = loadChatSessions().find(s => s.id === session.id);
         const alreadyReplied = freshSession?.autoReplied;
 
         if (session.isGroup && !alreadyReplied && msgs.length === 1 && msgs[0].role === "system") {
-            // Group chat initial greeting: single API call for all members
+            // Salam awal obrolan grup: satu panggilan API untuk semua anggota
             const sessions2 = loadChatSessions();
             const sessIdx2 = sessions2.findIndex(s => s.id === session.id);
             if (sessIdx2 !== -1) {
@@ -1793,7 +1793,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             void runManagedGeneration({ history: msgs, onDecline: triggerReply });
         }
 
-        // Friend request accepted: trigger AI reply (localStorage flag set by handleAcceptFriendRequest)
+        // Permintaan pertemanan diterima: memicu balasan AI (flag localStorage diatur oleh handleAcceptFriendRequest)
         const pendingKey = PENDING_REPLY_PREFIX + session.id;
         if (kvGet(pendingKey)) {
             kvRemove(pendingKey);
@@ -1949,8 +1949,8 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         setHasMore(nextHasMore);
         setMessages(nextMessages);
     }, [captureScrollAnchor, hasMore, messages.length, session.id, stopLoadMoreAnchorTracking]);
-    // useLayoutEffect: runs synchronously after DOM mutation, before browser paint
-    // Prevents flash of wrong scroll position, works reliably under transform: scale()
+    // useLayoutEffect: berjalan secara sinkron setelah mutasi DOM, sebelum browser melukis ulang
+    // Mencegah kilatan posisi gulir yang salah, bekerja dengan andal di bawah transform: scale()
     const displayMessages = useMemo(() => {
         return [...messages, ...transientMessages]
             .map((msg, index) => ({ msg, index }))
@@ -1999,7 +1999,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             prevMsgCountRef.current = displayMessages.length;
             const scrollVersion = ++initialScrollVersionRef.current;
 
-            // Wait for all images inside the scroll container to finish loading, then scroll once
+            // Menunggu semua gambar di dalam wadah gulir selesai dimuat, lalu menggulir satu kali
             const imgs = Array.from(el.querySelectorAll("img"));
             const pending = imgs.filter(img => !img.complete);
             console.log(`[SCROLL] imgs total=${imgs.length}, pending=${pending.length}`);
@@ -2034,20 +2034,20 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         if (el) el.scrollTop = el.scrollHeight;
     }, [offlineMode, offlineTurns.length, isOfflineGenerating, pendingOfflineUserText]);
 
-    // 流式预览增量更新时跟随滚动到底：仅在用户本来就停在底部附近时跟随，
-    // 用户上翻历史/查看旧消息时绝不拽回底部（否则长回复生成中根本无法阅读）。
+    // Mengikuti gulir ke bawah saat pratinjau streaming bertambah: hanya mengikuti jika pengguna memang berada di dekat bagian bawah,
+    // tidak pernah menarik paksa ke bawah saat pengguna menggulir ke atas untuk melihat riwayat/pesan lama (jika tidak, balasan panjang yang sedang dibuat tidak akan bisa dibaca).
     const isNearBottomRef = useRef(true);
     useEffect(() => {
         const el = scrollRef.current;
         if (!el) return;
         const onScroll = () => {
-            // 距底部 < 120px 视为"在底部附近"；用户上翻即停用自动跟随
+            // Jarak dari bawah < 120px dianggap "di dekat bagian bawah"; menggulir ke atas akan menonaktifkan pelacakan otomatis
             isNearBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 120;
         };
         el.addEventListener("scroll", onScroll, { passive: true });
         return () => el.removeEventListener("scroll", onScroll);
     }, []);
-    // 只在接近底部时才跟随，且用 rAF 合并到下一帧，避免每帧 setState 后 layout 抖动
+    // Hanya mengikuti saat mendekati bagian bawah, dan digabungkan ke frame berikutnya lewat rAF agar layout tidak bergetar akibat setState setiap frame
     const streamFollowRef = useRef(0);
     const followStreamScroll = useCallback(() => {
         if (streamFollowRef.current) return;
@@ -2063,7 +2063,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         followStreamScroll();
     }, [streamPreview, offlineStreamPreview, offlineMode, followStreamScroll]);
 
-    // 卸载时清理挂起的流式预览 rAF 帧，防止切会话后回调残留触发 setState
+    // Membersihkan frame rAF pratinjau streaming yang tertunda saat unmount agar callback sisa tidak memicu setState setelah berpindah sesi
     useEffect(() => {
         return () => {
             if (streamParseFrameRef.current) cancelAnimationFrame(streamParseFrameRef.current);
@@ -2075,23 +2075,23 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         };
     }, []);
 
-    // Sync current session+messages to debug store for DebugPromptPanel
+    // Menyinkronkan sesi+pesan saat ini ke debug store untuk DebugPromptPanel
     useEffect(() => {
         setDebugChatState({ session, messages });
         return () => { setDebugChatState(null); };
     }, [session, messages]);
 
-    // Listen for AI-initiated call triggers from follow-up service
+    // Mendengarkan pemicu panggilan yang dimulai AI dari layanan tindak lanjut
     useEffect(() => {
         const handler = (e: Event) => {
             const detail = (e as CustomEvent).detail;
             if (detail?.sessionId === session.id) {
-                // Only handle call if this ChatRoom is currently visible
+                // Hanya tangani panggilan jika ChatRoom ini sedang terlihat
                 if (!isChatRoomElementVisible(wrapperRef.current)) return;
                 setCallInitiator("character");
                 if (detail.type === "voice") setShowVoiceCall(true);
                 else if (detail.type === "video") setShowVideoCall(true);
-                // Dismiss the global incoming-call bar (if showing)
+                // Tutup bilah panggilan masuk global (jika sedang tampil)
                 window.dispatchEvent(new CustomEvent("incoming-call-dismiss"));
             }
         };
@@ -2099,14 +2099,14 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         return () => window.removeEventListener("ai-call-trigger", handler);
     }, [session.id]);
 
-    // Helper: handle AI accepting/declining user's red packet or transfer
+    // Fungsi bantu: menangani AI menerima/menolak amplop merah atau transfer dari pengguna
     const buildAssistantActionEditMeta = (rawResponseText: string) => ({
         responseBatchId: createResponseBatchId(),
         rawResponseText,
     });
 
     const handleAIMediaAction = (actionType: string, charN: string, userN: string) => {
-        // Find the target message in current messages (most recent matching user message with pending status)
+        // Mencari pesan target di pesan saat ini (pesan pengguna terbaru yang cocok dengan tipe media dan status pending)
         const targetMediaType = actionType.includes("payment_request")
             ? "payment_request"
             : actionType.includes("red_packet") ? "red_packet" : "transfer";
@@ -2174,7 +2174,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         setMessages(prev => prev.map(m =>
             m.id === targetMsg.id ? { ...m, mediaData: updatedMediaData } : m
         ));
-        // Insert action notification (correct role + mediaType for prompt formatting)
+        // Menyisipkan notifikasi tindakan (peran + mediaType yang sesuai untuk pemformatan prompt)
         const sysMsg = pushChatMessage({
             sessionId: session.id,
             role: "assistant",
@@ -2185,19 +2185,19 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         setMessages(prev => [...prev, sysMsg]);
     };
 
-    // ── 群聊红包/转账动作处理 ──
-    // 获取消息发送人显示名（user→用户名，assistant→角色名）
+    // ── Penanganan aksi amplop merah/transfer di obrolan grup ──
+    // Mengambil nama tampilan pengirim pesan (user → nama pengguna, assistant → nama karakter)
     const getMsgSender = (m: ChatMessage) =>
         m.role === "user" ? (userIdentity?.name || "你") : (m.senderName || "未知");
 
-    // 红包：按 ownerName 匹配发送人，领取/退回
-    // 拼手气红包：随机分配金额（二倍均值法）
+    // Amplop merah: mencocokkan pengirim berdasarkan ownerName, mengambil/mengembalikan
+    // Amplop merah acak (lucky draw): membagi nominal secara acak (metode rata-rata ganda)
     const calcRedPacketShare = (totalAmount: number, claimedAmounts: Record<string, number>, totalRecipients: number): number => {
         const claimedTotal = Object.values(claimedAmounts).reduce((s, v) => s + v, 0);
         const remaining = totalAmount - claimedTotal;
         const claimedCount = Object.keys(claimedAmounts).length;
         const leftCount = totalRecipients - claimedCount;
-        if (leftCount <= 1) return Math.round(remaining * 100) / 100; // 最后一个人拿剩余
+        if (leftCount <= 1) return Math.round(remaining * 100) / 100; // Orang terakhir mengambil sisanya
         const avg = remaining / leftCount;
         const max = avg * 2;
         const share = Math.max(0.01, Math.random() * max);
@@ -2205,12 +2205,12 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
     };
 
     const handleGroupRedPacketAction = (action: "accept" | "decline", claimerName: string, ownerName?: string) => {
-        // 从 localStorage 读最新数据，避免 processGroupParts 循环中多人领取时闭包过期
+        // Membaca data terbaru dari localStorage untuk menghindari closure basi saat banyak orang mengambil dalam loop processGroupParts
         const freshMessages = loadChatMessages(session.id);
         const targetMsg = [...freshMessages].reverse().find(m => {
             if (m.mediaType !== "red_packet") return false;
             if (m.mediaData?.status !== "pending" && m.mediaData?.status !== "opened") return false;
-            // 已被领完的跳过
+            // Melewati yang sudah habis diambil
             if (m.mediaData?.status === "opened") {
                 const cnt = m.mediaData?.count || 1;
                 if ((m.mediaData?.claimedBy?.length || 0) >= cnt) return false;
@@ -2219,21 +2219,21 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             return getMsgSender(m) === ownerName;
         });
         if (!targetMsg) return;
-        // 已领过的不能重复领
+        // Yang sudah mengambil tidak bisa mengambil lagi
         if (targetMsg.mediaData?.claimedBy?.includes(claimerName)) return;
         const owner = ownerName || getMsgSender(targetMsg);
         const ownerDisplay = owner === (userIdentity?.name) ? "你" : owner;
-        // 发红包的人自己不能领
+        // Pengirim amplop merah tidak bisa mengambil amplopnya sendiri
         if (claimerName === owner) return;
         const totalRecipients = targetMsg.mediaData?.count || 1;
-        // 已领满则拒绝
+        // Menolak jika sudah penuh diambil
         if ((targetMsg.mediaData?.claimedBy?.length || 0) >= totalRecipients) return;
         if (action === "accept") {
             const prevAmounts = targetMsg.mediaData?.claimedAmounts || {};
             const share = calcRedPacketShare(targetMsg.mediaData?.amount || 0, prevAmounts, totalRecipients);
             const claimedBy = [...(targetMsg.mediaData?.claimedBy || []), claimerName];
             const claimedAmounts = { ...prevAmounts, [claimerName]: share };
-            // 所有人都领完才标记 opened，否则保持 pending 让其他人继续领
+            // Baru ditandai opened jika semua orang sudah mengambil; jika belum, pertahankan pending agar orang lain bisa lanjut mengambil
             const allClaimed = claimedBy.length >= totalRecipients;
             const newStatus = allClaimed ? "opened" as const : "pending" as const;
             const updatedData = { ...targetMsg.mediaData, status: newStatus, claimedBy, claimedAmounts };
@@ -2263,7 +2263,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         }
     };
 
-    // 转账：按 ownerName 匹配发送人，且验证 claimerName === recipientName
+    // Transfer: mencocokkan pengirim berdasarkan ownerName, serta memverifikasi claimerName === recipientName
     const handleGroupTransferAction = (action: "accept" | "decline", claimerName: string, ownerName?: string) => {
         const freshMessages = loadChatMessages(session.id);
         const targetMsg = [...freshMessages].reverse().find(m => {
@@ -2273,9 +2273,9 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             return sender === ownerName;
         });
         if (!targetMsg) return;
-        // 验证：只有收款人才能接受/拒收
+        // Verifikasi: hanya penerima yang dapat menerima/menolak
         const recipient = targetMsg.mediaData?.recipientName;
-        if (recipient && recipient !== claimerName) return; // 非收款人，操作无效
+        if (recipient && recipient !== claimerName) return; // Bukan penerima, operasi tidak berlaku
         const owner = ownerName || targetMsg.mediaData?.senderName || getMsgSender(targetMsg);
         const ownerDisplay = owner === (userIdentity?.name) ? "你" : owner;
         const newStatus = action === "accept" ? "received" as const : "declined" as const;
@@ -2352,14 +2352,14 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         setMessages(prev => [...prev, sysMsg]);
     };
 
-    // Group admin action from AI output: validate permission + apply.
-    // Returns display fields, or null when the tag must be silently dropped.
+    // Tindakan admin grup dari keluaran AI: validasi izin + terapkan.
+    // Mengembalikan bidang tampilan, atau null jika tag harus dibuang secara diam-diam.
     const applyAIGroupAdminAction = (actorCharacterId: string, data: ChatMessage["mediaData"]) => {
         if (!session.isGroup || !data?.adminAction) return null;
         const action = data.adminAction as GroupAdminAction;
         const userN = userIdentity?.name || "用户";
         const actorKey = resolveGroupMemberKeyByName(session, data.adminActorName || "", userN);
-        // 执行人必须是输出该标签的角色本人
+        // Pelaku harus merupakan karakter itu sendiri yang mengeluarkan tag ini
         if (!actorKey || actorKey !== actorCharacterId) return null;
         const targetKey = resolveGroupMemberKeyByName(session, data.adminTargetName || "", userN, { includeOutsiders: action === "invite" });
         if (!targetKey) return null;
@@ -2379,20 +2379,20 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         };
     };
 
-    // Helper: process group chat AI response parts with media filtering
+    // Fungsi bantu: memproses bagian balasan AI obrolan grup dengan penyaringan media
     const processGroupParts = async (
         results: { characterId: string; characterName: string; responseText: string }[],
         msgsSetter: typeof setMessages,
         guard?: GenerationRunGuard,
         roundReasoning?: string,
-        // 流式生成已让用户看着内容长出来了：落库改为立即放出，跳过 800ms 模拟打字节奏，
-        // 否则预览流完一遍后消息又逐条「重播」一遍，观感像两次流式
+        // Pembuatan streaming sudah membuat pengguna melihat konten tumbuh: saat disimpan ke database langsung ditampilkan, melewati ritme pengetikan simulasi 800ms,
+        // jika tidak, setelah pratinjau selesai mengalir, pesan akan "diputar ulang" satu per satu dan terasa seperti streaming dua kali
         revealOptions?: { instantReveal?: boolean },
     ) => {
         throwIfGenerationStopped(guard);
         const responseRoundId = createResponseRoundId();
         const editableResponseText = buildEditableGroupRoundText(results);
-        // 群聊一轮回复只有一份思维链，挂到本轮第一条落库消息上
+        // Satu putaran obrolan grup hanya memiliki satu rantai penalaran, ditempelkan pada pesan pertama yang tersimpan di putaran ini
         let reasoningAttached = !roundReasoning;
         const takeRoundReasoning = (): string | undefined => {
             if (reasoningAttached) return undefined;
@@ -2411,7 +2411,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         let isFirst = true;
         for (const r of results) {
             throwIfGenerationStopped(guard);
-            // 被踢出或禁言中的角色本轮不再发声
+            // Karakter yang ditendang atau sedang dibisukan tidak bersuara lagi di putaran ini
             if (!(session.participantIds || []).includes(r.characterId)) continue;
             if (isGroupMuted(session, r.characterId)) continue;
             const responseBatchId = createResponseBatchId();
@@ -2421,9 +2421,9 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             let savedAnyPart = false;
             for (const part of parts) {
                 throwIfGenerationStopped(guard);
-                // Filter action types
+                // Menyaring tipe tindakan
                 if (part.mediaType === "voice_call" || part.mediaType === "video_call") {
-                    if (session.isSpectator) continue; // 围观群不能把用户卷进群通话
+                    if (session.isSpectator) continue; // Grup tontonan tidak boleh menyeret pengguna ke panggilan grup
                     const callType = part.mediaType === "voice_call" ? "voice" : "video";
                     const isHidden = !mountedRef.current || !isChatRoomElementVisible(wrapperRef.current);
                     if (isHidden) {
@@ -2484,10 +2484,10 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                     if (!isFirst && !revealOptions?.instantReveal) await abortableDelay(800, guard?.signal);
                     throwIfGenerationStopped(guard);
                     const applied = applyAIGroupAdminAction(r.characterId, part.mediaData);
-                    if (!applied) continue; // 无权限/名字不合法：整个标签静默丢弃
+                    if (!applied) continue; // Tidak berizin / nama tidak valid: seluruh tag dibuang secara diam-diam
                     isFirst = false;
-                    // 带上段落自己的 batch 元数据（与拍一拍同款）：
-                    // 投影层按 batch 连续排布，缺了会被后续气泡挤到整段末尾
+                    // Menyertakan metadata batch milik paragraf itu sendiri (sama seperti colek):
+                    // lapisan proyeksi menyusun berurutan berdasarkan batch; jika hilang akan terdorong ke akhir seluruh bagian oleh gelembung berikutnya
                     const msg = pushChatMessage({
                         sessionId: session.id, role: "assistant",
                         content: applied.content,
@@ -2497,7 +2497,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                         rawResponseText: r.responseText,
                         responseRoundId,
                         editableResponseText,
-                        // 系统小字样式不显示面板，不在这里挂载（见 canCarryFoldedPanel）
+                        // Gaya teks sistem kecil tidak menampilkan panel, tidak dipasang di sini (lihat canCarryFoldedPanel)
                         senderCharacterId: r.characterId,
                         senderName: applied.senderName,
                     });
@@ -2505,7 +2505,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                     msgsSetter(prev => [...prev, msg]);
                     continue;
                 }
-                // Poke: keep it as a poke media message so UI renders it as a system notice.
+                // Colek: pertahankan sebagai pesan media poke agar UI merendernya sebagai notifikasi sistem.
                 if (part.mediaType === "poke") {
                     const pokeSender = (part.mediaData?.pokeSender === "我" ? r.characterName : part.mediaData?.pokeSender) || r.characterName;
                     const pokeTarget = part.mediaData?.pokeTarget || "某人";
@@ -2521,7 +2521,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                         rawResponseText: r.responseText,
                         responseRoundId,
                         editableResponseText,
-                        // 系统小字样式不显示面板，不在这里挂载（见 canCarryFoldedPanel）
+                        // Gaya teks sistem kecil tidak menampilkan panel, tidak dipasang di sini (lihat canCarryFoldedPanel)
                         senderCharacterId: r.characterId,
                         senderName: pokeSender,
                     });
@@ -2575,7 +2575,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                     isGroup: true,
                 });
             }
-            // 面板没落到任何正常气泡上（纯静默，或整段只有拍一拍/群管理通知）→ 补空消息驮面板
+            // Panel tidak jatuh ke gelembung normal mana pun (hening murni, atau seluruh bagian hanya berisi colek/notifikasi admin grup) → tambahkan pesan kosong untuk menampung panel
             if (!attachedState && (statusPanel || innerMonologue || stateValues.length > 0)) {
                 throwIfGenerationStopped(guard);
                 const msg = pushChatMessage({
@@ -2607,7 +2607,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         }
     };
 
-    // AI auto-play: search & play a song by title/artist when AI recommends music
+    // Putar otomatis AI: mencari & memutar lagu berdasarkan judul/artis saat AI merekomendasikan musik
     const autoPlayMusic = async (title: string, charName: string, artist?: string) => {
         const musicBridge = getMusicControlBridge();
         if (!musicBridge) { console.warn("[AutoPlay] MusicPlayer not available"); return; }
@@ -2651,7 +2651,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         }
     };
 
-    // ── Toast helper ──
+    // ── Fungsi bantu toast ──
     const clearChatToast = () => {
         clearTimeout(chatToastTimer.current);
         setChatToast(null);
@@ -2761,7 +2761,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             });
     };
 
-    // ── Music Card Click-to-Play ──
+    // ── Klik Kartu Musik untuk Memutar ──
     const handleMusicCardPlay = async (title: string, artist?: string) => {
         const musicBridge = getMusicControlBridge();
         if (!musicBridge) { showChatToast("音乐播放器未就绪"); return; }
@@ -2796,16 +2796,16 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         }
     };
 
-    // Helper: Split AI response by \n\n into multiple messages (online chat mode)
-    // Uses shared parseAIResponse for rich-media support.
-    // Returns { hasVisible, stateValues, hasDecline } — hasVisible is false if the AI chose [静默].
+    // Fungsi bantu: membagi balasan AI berdasarkan \n\n menjadi beberapa pesan (mode obrolan online)
+    // Menggunakan parseAIResponse bersama untuk dukungan media kaya.
+    // Mengembalikan { hasVisible, stateValues, triggerCall, hasDecline } — hasVisible bernilai false jika AI memilih [静默].
     const splitAndSaveAIMessages = async (
         aiResponseText: string,
         options?: {
             responseBatchId?: string;
             rawResponseText?: string;
             reasoningText?: string;
-            /** 流式生成场景：用户已看过内容逐段长出，落库立即放出、跳过模拟打字节奏 */
+            /** Skenario pembuatan streaming: pengguna sudah melihat konten tumbuh baris demi baris, saat disimpan ke database langsung ditampilkan, melewati ritme pengetikan simulasi */
             instantReveal?: boolean;
         } & GenerationRunGuard,
     ): Promise<{ hasVisible: boolean; stateValues: StateValue[]; triggerCall?: "voice" | "video"; hasDecline?: boolean }> => {
@@ -2820,7 +2820,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         const parts = stripInvalidStickerParts(rawParts);
         throwIfGenerationStopped(options);
 
-        // Detect call triggers and AI media actions, filter them out
+        // Mendeteksi pemicu panggilan dan tindakan media AI, lalu menyaringnya keluar
         let triggerCall: "voice" | "video" | undefined;
         let hasDecline = false;
         const charN = character?.name || "对方";
@@ -2845,7 +2845,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                 handleAIMediaAction(p.mediaType, charN, userN);
                 continue;
             }
-            // Music: convert to plain text [音乐:xxx] (stays in history for AI), auto-play
+            // Musik: ubah menjadi teks biasa [音乐:xxx] (tetap berada di riwayat untuk AI), putar otomatis
             if (p.mediaType === "music") {
                 const mTitle = p.mediaData?.musicTitle || p.mediaData?.label;
                 if (mTitle) {
@@ -2856,7 +2856,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                     continue;
                 }
             }
-            // Poke: keep mediaType so UI renders it as a system notice, while preserving response order.
+            // Colek: pertahankan mediaType agar UI merendernya sebagai notifikasi sistem, sambil menjaga urutan balasan.
             if (p.mediaType === "poke") {
                 const pokeSender = (p.mediaData?.pokeSender === "我" ? charN : p.mediaData?.pokeSender) || charN;
                 const pokeTarget = p.mediaData?.pokeTarget || userN;
@@ -2871,7 +2871,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         }
 
         if (filteredParts.length === 0) {
-            // Silence: only status panel / inner monologue / reasoning, no visible chat text
+            // Hening: hanya bilah status / monolog batin / rantai penalaran, tidak ada teks obrolan yang terlihat
             if (statusPanel || innerMonologue || options?.reasoningText) {
                 throwIfGenerationStopped(options);
                 const aiMsg = pushChatMessage({
@@ -2892,10 +2892,10 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             return { hasVisible: false, stateValues, triggerCall, hasDecline };
         }
 
-        // Build rich-media drafts first, then publish them in the same order as the UI display.
+        // Membuat draf media kaya terlebih dahulu, lalu mempublikasikannya sesuai urutan tampilan UI.
         const messageDrafts: Array<{ draft: AssistantMessageDraft; afterPublish?: (message: ChatMessage) => Promise<unknown> | void }> = [];
         const imageReplacementTasks: Promise<unknown>[] = [];
-        // 面板挂到第一条能显示它的消息上；全是拍一拍等系统样式时补空消息驮面板
+        // Panel ditempelkan pada pesan pertama yang bisa menampilkannya; jika semuanya bergaya sistem seperti colek, tambahkan pesan kosong untuk menampung panel
         let metaIdx = filteredParts.findIndex(canCarryFoldedPanel);
         if (metaIdx === -1 && (statusPanel || innerMonologue || stateValues.length > 0)) {
             pushFilteredPart({ content: "" });
@@ -2985,8 +2985,8 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             return msg;
         };
 
-        // Display messages one by one with staggered delays; update preview and notice with the same rhythm.
-        // 流式预览已经按段展示过一遍时（instantReveal）直接全部放出，避免二次「重播」。
+        // Menampilkan pesan satu per satu dengan jeda bertahap; memperbarui pratinjau dan notifikasi dengan ritme yang sama.
+        // Saat pratinjau streaming sudah ditampilkan segmen demi segmen (instantReveal), keluarkan semuanya sekaligus untuk menghindari "pemutaran ulang" kedua.
         if (messageDrafts.length <= 1 || options?.instantReveal) {
             messageDrafts.forEach(publishVisibleMessage);
         } else {
@@ -3004,7 +3004,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         return { hasVisible: true, stateValues, triggerCall, hasDecline };
     };
 
-    // Helper: handle AI-triggered call from splitAndSaveAIMessages result
+    // Fungsi bantu: menangani panggilan yang dipicu AI dari hasil splitAndSaveAIMessages
     const handleCallTrigger = (triggerCall?: "voice" | "video") => {
         if (!triggerCall) return;
         setCallInitiator("character");
@@ -3152,17 +3152,17 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         persistToolNotice("已忽略本次记忆写入");
     };
 
-    // Helper: transform stored system message to UI display text
-    // Stored (prompt): [XX向YY发起了语音通话] / [我向XX发起了语音通话]
+    // Fungsi bantu: mengubah pesan sistem tersimpan menjadi teks tampilan UI
+    // Tersimpan (prompt): [XX向YY发起了语音通话] / [我向XX发起了语音通话]
     // UI: XX向群聊发起了视频通话 / 你向XX发起了语音通话 / XX向你发起了语音通话
     const formatSysMsgForUI = (content: string, msg?: ChatMessage): string => {
         let text = content;
         const charN = character?.name || "对方";
         const userN = userIdentity?.name;
-        // Call initiation: [我向XX发起了语音/视频通话]
+        // Memulai panggilan: [我向XX发起了语音/视频通话]
         text = text.replace(/\[我向(.+?)发起了((?:群?(?:语音|视频)通话))\]/, (_, target, callType) => {
-            // 单聊：target=用户名 → 角色发起；target=角色名 → 用户发起
-            // 群聊：target=群聊，用 role 判断
+            // Obrolan pribadi: target=nama pengguna → dimulai karakter; target=nama karakter → dimulai pengguna
+            // Obrolan grup: target=群聊, tentukan menggunakan role
             if (userN && target === userN) return `${charN}向你发起了${callType}`;
             if (target === "群聊" && msg?.role === "assistant") {
                 const sender = msg.senderName || charN;
@@ -3170,26 +3170,26 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             }
             return `你向${target}发起了${callType}`;
         });
-        // Follow-up AI initiated: [我发起了语音/视频通话]
+        // AI tindak lanjut memulai: [我发起了语音/视频通话]
         text = text.replace(/\[我发起了((?:语音|视频)通话)\]/, `${charN}发起了$1`);
-        // Hangup: [我挂断了XX通话] (duration now in mediaData, not content)
+        // Menutup panggilan: [我挂断了XX通话] (durasi kini berada di mediaData, bukan content)
         text = text.replace(/\[我挂断了(.+?通话)\](?:\(时长\s*(.+?)\))?/, (_, callType, dur) =>
             dur ? `你挂断了${callType}，时长 ${dur}` : `你挂断了${callType}`
         );
-        // Reject: [我拒绝了XX通话]
+        // Menolak: [我拒绝了XX通话]
         text = text.replace(/\[我拒绝了(.+?通话)\]/, `你拒绝了$1`);
-        // Cancel: [我取消了XX通话]
+        // Membatalkan: [我取消了XX通话]
         text = text.replace(/\[我取消了(.+?通话)\]/, `你取消了$1`);
-        // General user name → "你"
+        // Nama pengguna umum → "你"
         if (userN) text = text.replace(new RegExp(userN, "g"), "你");
-        // Friend add normalization
+        // Normalisasi penambahan teman
         text = text.replace(/^.+(?=已添加了)/, "你");
         text = text.replace(/^.+向(.+)发起了好友申请\n.+通过了好友申请$/, "你已添加了$1，现在可以开始聊天了。");
         text = text.replace(/，备注：[\s\S]*$/, "");
         return text;
     };
 
-    // QQ 式头衔徽标：群主/管理员，按当前群身份实时计算（被踢/卸任后旧消息不再显示）
+    // Lencana jabatan ala QQ: ketua grup/admin, dihitung secara real-time berdasarkan status grup saat ini (pesan lama tidak lagi menampilkannya setelah ditendang/dicopot)
     const renderGroupRoleBadge = (senderCharacterId?: string) => {
         if (!session.isGroup || !senderCharacterId) return null;
         if (!(session.participantIds || []).includes(senderCharacterId)) return null;
@@ -3206,7 +3206,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
     }: ManagedGenerationOptions) => {
         if (isGeneratingRef.current) {
             if (activeGenerationRuns.has(session.id)) return;
-            // 上一轮被外部取消/顶替后收尾提前返回过，标记已是陈旧状态：复位后继续本次请求
+            // Putaran sebelumnya sempat kembali lebih awal saat penyelesaian setelah dibatalkan/digantikan oleh pihak luar, menandakan status sudah basi: reset lalu lanjutkan permintaan kali ini
             isGeneratingRef.current = false;
             setIsGenerating(false);
             clearGenerationLock(session.id);
@@ -3233,7 +3233,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                         onStreamDelta: (delta) => {
                             if (!isCurrentGeneration()) return;
                             streamAccumRef.current += delta;
-                            // 群聊全文解析较重：合并到 rAF 下一帧执行，避免一帧多段增量重复解析
+                            // Parsing teks penuh grup cukup berat: gabungkan ke frame rAF berikutnya agar beberapa potongan delta dalam satu frame tidak di-parse berulang
                             if (streamParseFrameRef.current) return;
                             streamParseFrameRef.current = window.requestAnimationFrame(() => {
                                 streamParseFrameRef.current = 0;
@@ -3280,7 +3280,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                         onStreamDelta: (delta) => {
                             if (!isCurrentGeneration()) return;
                             streamAccumRef.current += delta;
-                            // 预览更新合并到 rAF 下一帧：每帧最多一次全文净化+setState，避免高频增量卡顿
+                            // Pembaruan pratinjau digabungkan ke frame rAF berikutnya: maksimal sekali pembersihan teks penuh + setState per frame agar delta berfrekuensi tinggi tidak patah-patah
                             if (streamParseFrameRef.current) return;
                             streamParseFrameRef.current = window.requestAnimationFrame(() => {
                                 streamParseFrameRef.current = 0;
@@ -3322,8 +3322,8 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                     window.dispatchEvent(new CustomEvent(CHAT_BG_COMPLETE, { detail: { sessionId: session.id } }));
                 }
             } else if (!activeGenerationRuns.has(session.id)) {
-                // 本轮被外部取消且没有新一轮接手：仍需复位，否则「生成中」标记永久卡死，
-                // 后续联动/追问的回复请求会被静默吞掉
+                // Putaran ini dibatalkan oleh pihak luar dan tidak ada putaran baru yang mengambil alih: tetap perlu direset, jika tidak tanda "sedang membuat" akan macet selamanya,
+                // dan permintaan balasan keterkaitan/tindak lanjut berikutnya akan tertelan secara diam-diam
                 isGeneratingRef.current = false;
                 setIsGenerating(false);
                 clearGenerationLock(session.id);
@@ -3333,14 +3333,14 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         if (shouldRunDeclineReply && onDecline) await onDecline();
     };
 
-    // Helper: trigger one AI reply based on current chat history (for events like call connect/hangup, decline)
+    // Fungsi bantu: memicu satu balasan AI berdasarkan riwayat obrolan saat ini (untuk peristiwa seperti panggilan tersambung/ditutup, penolakan)
     const triggerReply = async () => {
         const latestMessages = loadChatMessages(session.id);
         applyStoredMessageWindow(latestMessages);
         await runManagedGeneration({ history: latestMessages });
     };
 
-    // ── Rich media send helpers ──
+    // ── Fungsi bantu pengiriman media kaya ──
     const getMoneyMediaAmount = (mediaData: ChatMessage["mediaData"]): number => {
         const amount = Number(mediaData?.amount ?? 0);
         return Number.isFinite(amount) ? Math.max(0, Math.round(amount * 100) / 100) : 0;
@@ -3553,7 +3553,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
     const triggerAIResponse = async () => {
         if (isGeneratingRef.current) {
             if (activeGenerationRuns.has(session.id)) return;
-            // 上一轮被外部取消/顶替后收尾提前返回过，标记已是陈旧状态：复位后继续本次请求
+            // Putaran sebelumnya sempat kembali lebih awal saat penyelesaian setelah dibatalkan/digantikan oleh pihak luar, menandakan status sudah basi: reset lalu lanjutkan permintaan kali ini
             isGeneratingRef.current = false;
             setIsGenerating(false);
             clearGenerationLock(session.id);
@@ -3573,14 +3573,14 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             const latestMessages = loadChatMessages(session.id);
             if (session.isGroup) {
                 const streamedImageReplacementTasks: Promise<unknown>[] = [];
-                // 每轮 LLM 调用的思维链：中间轮挂到该轮首条气泡，最终轮传给 processGroupParts
+                // Rantai penalaran untuk setiap putaran panggilan LLM: putaran tengah ditempelkan pada gelembung pertama putaran tersebut, putaran akhir diteruskan ke processGroupParts
                 let pendingGroupReasoning: string | undefined;
                 const results = await generateGroupChatCompletion(session, latestMessages, {
                     onReasoning: (t) => { pendingGroupReasoning = t; },
                     onStreamDelta: (delta) => {
                         if (!isCurrentGeneration()) return;
                         streamAccumRef.current += delta;
-                        // 群聊全文解析较重：合并到 rAF 下一帧执行，避免一帧多段增量重复解析
+                        // Parsing teks penuh grup cukup berat: gabungkan ke frame rAF berikutnya agar beberapa potongan delta dalam satu frame tidak di-parse berulang
                         if (streamParseFrameRef.current) return;
                         streamParseFrameRef.current = window.requestAnimationFrame(() => {
                             streamParseFrameRef.current = 0;
@@ -3599,7 +3599,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                     },
                     onTextPart: async (text, senderInfo, options) => {
                         if (!isCurrentGeneration()) return;
-                        // 本轮群聊内容经 onTextPart 落库后重置，供下一轮（工具轮）重新预览
+                        // Konten grup putaran ini direset setelah disimpan ke database melalui onTextPart, agar putaran berikutnya (putaran alat) dapat membuat pratinjau ulang
                         if (streamParseFrameRef.current) {
                             cancelAnimationFrame(streamParseFrameRef.current);
                             streamParseFrameRef.current = 0;
@@ -3745,7 +3745,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                 await processGroupParts(results, setMessages, generationGuard, pendingGroupReasoning, { instantReveal: isSessionStreamingEnabled(session, true) });
             } else {
                 let lastSendResult: Awaited<ReturnType<typeof splitAndSaveAIMessages>> | undefined;
-                // 每轮 LLM 调用的思维链，onReasoning 先于该轮 onTextPart 触发
+                // Rantai penalaran untuk setiap putaran panggilan LLM, onReasoning dipicu sebelum onTextPart di putaran tersebut
                 let pendingReasoning: string | undefined;
 
                 const result = await generateChatCompletion(session, latestMessages, {
@@ -3756,7 +3756,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                     onStreamDelta: (delta) => {
                         if (!isCurrentGeneration()) return;
                         streamAccumRef.current += delta;
-                        // 预览更新合并到 rAF 下一帧：每帧最多一次全文净化+setState，避免高频增量卡顿
+                        // Pembaruan pratinjau digabungkan ke frame rAF berikutnya: maksimal sekali pembersihan teks penuh + setState per frame agar delta berfrekuensi tinggi tidak patah-patah
                         if (streamParseFrameRef.current) return;
                         streamParseFrameRef.current = window.requestAnimationFrame(() => {
                             streamParseFrameRef.current = 0;
@@ -3766,8 +3766,8 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                     },
                     onTextPart: async (text, _senderInfo, options) => {
                         if (!isCurrentGeneration()) return;
-                        // 本轮流式已结束且内容经 splitAndSaveAIMessages 落库：清掉预览、重置累积，
-                        // 供下一轮（工具轮）重新累积预览
+                        // Streaming putaran ini telah selesai dan konten telah disimpan melalui splitAndSaveAIMessages: bersihkan pratinjau dan atur ulang akumulasi,
+                        // agar putaran berikutnya (putaran alat) dapat mengakumulasi pratinjau kembali
                         if (streamParseFrameRef.current) {
                             cancelAnimationFrame(streamParseFrameRef.current);
                             streamParseFrameRef.current = 0;
@@ -3786,7 +3786,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                     },
                     onToolResult: (content, options) => {
                         if (!isCurrentGeneration()) return;
-                        // Persist to history for future LLM context, hidden from UI
+                        // Simpan ke riwayat untuk konteks LLM mendatang, disembunyikan dari UI
                         persistHiddenToolResult(content, options?.toolExecutionId);
                     },
                     onToolAssistantTurn: (content, options) => {
@@ -3795,11 +3795,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                     },
                     onNativeToolAssistantTurn: async ({ content, rawContent, reasoning, openRouterReasoningDetails, toolCalls }) => {
                         if (!isCurrentGeneration()) return;
-                        // Publish the visible turn (text + stickers / images / red packets /
-                        // etc.) through the same splitter as normal replies, so rich media
-                        // isn't dropped and blank-line-separated text becomes separate
-                        // bubbles. The native tool-call metadata then rides on a separate
-                        // empty carrier message — mirroring the group-chat path above.
+                        // Menerbitkan giliran yang terlihat (teks + stiker / gambar / amplop merah / dll.) melalui pemisah yang sama dengan balasan normal, agar media kaya tidak terbuang dan teks yang dipisahkan baris kosong menjadi gelembung terpisah. Metadata tool-call bawaan kemudian menempel pada pesan pembawa kosong terpisah — mencerminkan jalur obrolan grup di atas.
                         if (content.trim()) {
                             await splitAndSaveAIMessages(content, { ...generationGuard, reasoningText: reasoning, instantReveal: isSessionStreamingEnabled(session, true) });
                         }
@@ -3854,7 +3850,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             const errorMsg = pushChatMessage({
                 sessionId: session.id,
                 role: "system",
-                content: `⚠️ 发送失败: ${error?.message || String(error)}`
+                content: `⚠️ ${errorPrefix}: ${error?.message || String(error)}`
             });
             setMessages(prev => [...prev, errorMsg]);
         } finally {
@@ -3865,15 +3861,15 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                 if (!mountedRef.current) {
                     window.dispatchEvent(new CustomEvent(CHAT_BG_COMPLETE, { detail: { sessionId: session.id } }));
                 }
-                // If user sent more messages while AI was generating, show the generate button again
+                // Jika pengguna mengirim lebih banyak pesan saat AI sedang membuat balasan, tampilkan tombol hasilkan lagi
                 const latestMsgs = loadChatMessages(session.id);
                 const last = latestMsgs[latestMsgs.length - 1];
                 if (last && last.role === "user") {
                     setPendingGenerate(true);
                 }
             } else if (!activeGenerationRuns.has(session.id)) {
-                // 本轮被外部取消且没有新一轮接手：仍需复位，否则「生成中」标记永久卡死，
-                // 后续联动/追问的回复请求会被静默吞掉
+                // Putaran ini dibatalkan oleh pihak luar dan tidak ada putaran baru yang mengambil alih: tetap perlu direset, jika tidak tanda "sedang membuat" akan macet selamanya,
+                // dan permintaan balasan keterkaitan/tindak lanjut berikutnya akan tertelan secara diam-diam
                 isGeneratingRef.current = false;
                 setIsGenerating(false);
                 clearGenerationLock(session.id);
@@ -3882,8 +3878,8 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         if (shouldRunDeclineReply) await triggerReply();
     };
 
-    // 收起键盘（或关掉表情/加号面板）并安静 N 秒后自动触发回复，
-    // 等价于替用户点一次「触发回复」。判定全在 hook 内部，配置关掉后与手动模式一致。
+    // Menutup keyboard (atau menutup panel emoji/tambah) lalu memicu balasan secara otomatis setelah diam selama N detik,
+    // setara dengan menekan tombol "Picu balasan" sekali untuk pengguna. Penilaian sepenuhnya berada di dalam hook; saat konfigurasi dimatikan perilaku sama seperti mode manual.
     useKeyboardDismissAutoSend(wrapperRef, {
         active: !offlineMode && !isMultiSelectMode,
         pending: pendingGenerate,
@@ -3910,7 +3906,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
 
             if (detail) detail.handled = true;
             syncMessagesFromStorage();
-            // 真在生成中：如实告知调用方（避免记成「已生成回应」），本轮结束后 pendingGenerate 兜底
+            // Sedang benar-benar membuat: beri tahu pemanggil apa adanya (menghindari pencatatan sebagai "sudah menghasilkan respons"), setelah putaran ini selesai pendingGenerate akan menjadi cadangan
             if (isGeneratingRef.current && activeGenerationRuns.has(session.id)) {
                 if (detail) detail.busy = true;
                 return;
@@ -3922,7 +3918,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         return () => window.removeEventListener(CHAT_REQUEST_REPLY_EVENT, handleCustomAppReplyRequest);
     }, [session.contactId, session.id, session.isGroup, syncMessagesFromStorage, triggerAIResponse]);
 
-    // 围观群/被禁言时用户不能发言
+    // Pengguna tidak dapat berbicara di grup tontonan atau saat sedang dibisukan
     const ensureGroupSpeakPermission = (): boolean => {
         if (!session.isGroup) return true;
         if (session.isSpectator) {
@@ -3946,10 +3942,10 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         const trimmed = text.trim();
         if (!trimmed) return false;
 
-        // Cancel any pending follow-up for this session
+        // Membatalkan tindak lanjut yang tertunda untuk sesi ini
         cancelFollowUp(session.id);
 
-        // If quoting a message, send as quote type
+        // Jika mengutip pesan, kirim dengan tipe quote
         const isQuoting = !!quotingMessage;
         const quoteData = quotingMessage ? {
             quoteMessageId: quotingMessage.id,
@@ -3959,8 +3955,8 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         setQuotingMessage(null);
 
         const commitSendText = (currentText: string) => {
-            // 掷骰子：整条消息就是骰子图标时，发骰子气泡（内容仅图标），
-            // 点数由系统旁白公布——避免结果挂在 user 消息上被角色模仿格式
+            // Lempar dadu: saat seluruh pesan berupa ikon dadu, kirim gelembung dadu (isi hanya ikon),
+            // angka diumumkan oleh narasi sistem — menghindari hasil menempel pada pesan user dan formatnya ditiru oleh karakter
             const diceOnly = !isQuoting && isDiceOnlyMessage(currentText);
             const diceFace = diceOnly ? rollChatDiceFace() : 0;
 
@@ -3982,13 +3978,13 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                 setMessages(prev => [...prev, diceAside]);
             }
             setPendingGenerate(true);
-            // 按回复键发送：消息落库后立即触发模型回复（无论插件是否异步改写，
-            // 都在消息真正写入后触发，避免回复基于旧上下文）
+            // Mengirim lewat tombol balasan: memicu balasan model segera setelah pesan tersimpan ke database (tidak peduli apakah plugin mengubah secara asinkron atau tidak,
+            // selalu dipicu setelah pesan benar-benar tertulis agar balasan tidak didasarkan pada konteks lama)
             if (options?.autoReply) void triggerAIResponse();
         };
 
-        // 聊天插件织入点 user.beforeSend：无插件时走原同步路径，
-        // 有插件时输入框先清空，改写/取消在异步续体里完成
+        // Titik kait plugin obrolan user.beforeSend: saat tidak ada plugin berjalan di jalur sinkron asli,
+        // saat ada plugin kotak input dikosongkan dulu, pengubahan/pembatalan diselesaikan di kelanjutan asinkron
         if (getChatPluginHookBus().hasHandlers("user.beforeSend")) {
             void runChatPluginTransform("user.beforeSend", {
                 text: trimmed,
@@ -4006,9 +4002,9 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         return true;
     };
 
-    // 线下 XML 构造与提示词查看器共用 lib/offline-prompt-builder（社区 #108），
-    // 保证「预览 = 真实发出的提示词」；此处仅包一层稳定引用。
-    // 自定义状态栏：custom 生效时新消息盖戳，折叠区改走用户渲染代码；旧消息按原生渲染
+    // Konstruksi XML offline berbagi dengan penampil prompt di lib/offline-prompt-builder (komunitas #108),
+    // untuk memastikan "pratinjau = prompt yang benar-benar dikirim"; di sini hanya membungkus referensi yang stabil.
+    // Bilah status kustom: saat custom aktif pesan baru diberi cap, area fold beralih menggunakan kode render pengguna; pesan lama dirender secara bawaan
     const statusRegionCfg = getStatusRegionConfig(session.id);
     const customStatusActive = isCustomStatusRegionActive(statusRegionCfg);
 
@@ -4163,16 +4159,16 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                 const onOfflineDelta = (delta: string) => {
                     if (!isCurrentOfflineRun()) return;
                     offlineStreamAccumRef.current += delta;
-                    // 线下预览解析合并到 rAF 下一帧：每帧最多一次全文解析+setState
+                    // Parsing pratinjau offline digabungkan ke frame rAF berikutnya: maksimal sekali parsing teks penuh + setState per frame
                     if (offlineStreamFrameRef.current) return;
                     offlineStreamFrameRef.current = window.requestAnimationFrame(() => {
                         offlineStreamFrameRef.current = 0;
                         if (!isCurrentOfflineRun()) return;
-                        // 与引擎顺序一致：先按预设 strip_texts 清洗原文，再解析（避免剔除文本影响 XML 结构时预览与最终结果不一致）
+                        // Urutan sama dengan mesin: bersihkan teks asli terlebih dahulu menurut strip_texts preset, lalu parsing (menghindari teks yang dibuang memengaruhi struktur XML sehingga pratinjau berbeda dari hasil akhir)
                         const previewRaw = stripLiteralTexts(offlineStreamAccumRef.current, streamPreviewTagConfig.stripTexts);
                         const parsed = parseOfflineResponse(previewRaw, streamPreviewTagConfig.summaryTag);
-                        // 流式碎片阶段 XML 标签可能未闭合：content 提取不到时，剥掉开标签残片直接显示原文；
-                        // 思维链/自定义摘要标签按当前预设整块隐藏，避免生成过程中闪现（与引擎最终清洗同源）
+                        // Pada tahap fragmen streaming tag XML mungkin belum tertutup: saat content belum bisa diekstrak, kupas sisa tag pembuka dan tampilkan teks asli secara langsung;
+                        // rantai penalaran / tag ringkasan kustom disembunyikan seluruh blok sesuai preset saat ini agar tidak berkedip saat dibuat (satu sumber dengan pembersihan akhir mesin)
                         const previewContent = (parsed.content
                             ? stripXmlTagBlocks(parsed.content, [streamPreviewTagConfig.summaryTag, ...streamPreviewTagConfig.offlineThinking])
                             : stripXmlTagBlocks(previewRaw, [streamPreviewTagConfig.summaryTag, ...streamPreviewTagConfig.offlineThinking])
@@ -4248,8 +4244,8 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             return;
         }
         if (!parsed.summary.trim()) showChatToast(`未提取到 <${parsed.summaryTag}> 摘要`);
-        // 思维链：parseOfflineResponse 已回归官方两参数（不再提取 thinking）。
-        // 若该条原本带标签思维链（预设开启线下标签解析），按原标签从编辑后的正文重新提取，否则保持无。
+        // Rantai penalaran: parseOfflineResponse sudah kembali ke dua parameter resmi (tidak lagi mengekstrak thinking).
+        // Jika item tersebut awalnya memiliki rantai penalaran berbasis tag (preset mengaktifkan parsing tag offline), ekstrak ulang dari teks yang telah diedit menurut tag aslinya; jika tidak, biarkan kosong.
         const editedThinking = turn.thinkingText !== undefined
             ? (extractThinkingTag(nextContent, turn.thinkingTag) || undefined)
             : undefined;
@@ -4313,16 +4309,16 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             const onOfflineDelta = (delta: string) => {
                 if (!isCurrentOfflineRun()) return;
                 offlineStreamAccumRef.current += delta;
-                // 线下预览解析合并到 rAF 下一帧：每帧最多一次全文解析+setState（与首次发送路径对齐）
+                // Parsing pratinjau offline digabungkan ke frame rAF berikutnya: maksimal sekali parsing teks penuh + setState per frame (sejajar dengan jalur pengiriman pertama)
                 if (offlineStreamFrameRef.current) return;
                 offlineStreamFrameRef.current = window.requestAnimationFrame(() => {
                     offlineStreamFrameRef.current = 0;
                     if (!isCurrentOfflineRun()) return;
-                    // 与引擎顺序一致：先按预设 strip_texts 清洗原文，再解析（避免剔除文本影响 XML 结构时预览与最终结果不一致）
+                    // Urutan sama dengan mesin: bersihkan teks asli terlebih dahulu menurut strip_texts preset, lalu parsing (menghindari teks yang dibuang memengaruhi struktur XML sehingga pratinjau berbeda dari hasil akhir)
                     const previewRaw = stripLiteralTexts(offlineStreamAccumRef.current, streamPreviewTagConfig.stripTexts);
                     const parsed = parseOfflineResponse(previewRaw, streamPreviewTagConfig.summaryTag);
-                    // 流式碎片阶段 XML 标签可能未闭合：content 提取不到时，剥掉开标签残片直接显示原文；
-                    // 思维链/自定义摘要标签按当前预设整块隐藏，避免生成过程中闪现（与引擎最终清洗同源）
+                    // Pada tahap fragmen streaming tag XML mungkin belum tertutup: saat content belum bisa diekstrak, kupas sisa tag pembuka dan tampilkan teks asli secara langsung;
+                    // rantai penalaran / tag ringkasan kustom disembunyikan seluruh blok sesuai preset saat ini agar tidak berkedip saat dibuat (satu sumber dengan pembersihan akhir mesin)
                     const previewContent = (parsed.content
                         ? stripXmlTagBlocks(parsed.content, [streamPreviewTagConfig.summaryTag, ...streamPreviewTagConfig.offlineThinking])
                         : stripXmlTagBlocks(previewRaw, [streamPreviewTagConfig.summaryTag, ...streamPreviewTagConfig.offlineThinking])
@@ -4371,12 +4367,12 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
 
         const contextMessages = messages.slice(0, msgIndex);
 
-        // Delete this message and everything after it
+        // Menghapus pesan ini dan semua setelahnya
         deleteChatMessagesFrom(msgId);
         setMessages(prev => prev.slice(0, msgIndex));
         setActiveMessageId(null);
 
-        // Cancel any pending follow-up for this session
+        // Membatalkan tindak lanjut yang tertunda untuk sesi ini
         cancelFollowUp(session.id);
 
         await runManagedGeneration({
@@ -4397,7 +4393,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         setEditingResponseRoundId(null);
         setEditingResponseContent("");
         setEditingMessageId(msg.id);
-        // 语音条的文字存在 mediaData.label 里，content 是空的
+        // Teks pesan suara disimpan di mediaData.label, content kosong
         setEditingContent(msg.mediaType === "audio" ? (msg.mediaData?.label || msg.content) : msg.content);
         setActiveMessageId(null);
     };
@@ -4416,8 +4412,8 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             ? editingContent.trim()
             : applyEditTextRegex(editingContent.trim(), placement, false);
         if (originalMessage?.mediaType === "audio") {
-            // 语音条的显示文字和 AI 上下文都读 mediaData.label，改 content 不生效；
-            // synthesizedFromText 保留旧值，AI 语音会因文字不一致自动重新合成
+            // Teks tampilan dan konteks AI untuk pesan suara keduanya membaca mediaData.label, mengubah content tidak berpengaruh;
+            // mempertahankan nilai lama synthesizedFromText, suara AI akan disintesis ulang secara otomatis karena teks tidak sesuai
             const nextMediaData = { ...originalMessage.mediaData, label: nextContent };
             updateMessageMediaData(editingMessageId, nextMediaData);
             setMessages(prev => prev.map(m => m.id === editingMessageId ? { ...m, mediaData: nextMediaData } : m));
@@ -4586,7 +4582,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                 let attachedState = false;
                 for (const part of normalizedParts) {
                     if (!part.content.trim() && !part.mediaType && (!(statusPanel || innerMonologue) || attachedState)) continue;
-                    // 面板只挂到能显示它的正常气泡上（拍一拍/通话留痕是系统小字）
+                    // Panel hanya ditempelkan pada gelembung normal yang bisa menampilkannya (colek/jejak panggilan adalah teks sistem kecil)
                     const attachHere = !attachedState && canCarryFoldedPanel(part);
                     replacementMessages.push({
                         content: part.content,
@@ -4686,8 +4682,8 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             showChatToast("编辑后的回复没有可显示内容");
             return;
         }
-        // 面板挂到第一条能显示它的消息上（编辑后第一条可能是拍一拍或通话留痕，
-        // 那类系统小字不显示面板）；全是系统样式时补空消息驮面板
+        // Panel ditempelkan pada pesan pertama yang bisa menampilkannya (setelah diedit bagian pertama bisa jadi colek atau jejak panggilan,
+        // gaya sistem seperti itu tidak menampilkan panel); jika semuanya bergaya sistem tambahkan pesan kosong untuk menampung panel
         let metaPartIndex = normalizedParts.findIndex(canCarryFoldedPanel);
         if (metaPartIndex === -1) {
             if (statusPanel || innerMonologue || stateValues.length > 0) {
@@ -4698,8 +4694,8 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             }
         }
 
-        // 编辑只改文字，不改这批消息生成时所处的状态栏模式——沿用原戳，
-        // 否则编辑一次就退回原生渲染，而且切回原生后再编辑又会反向串档。
+        // Mengedit hanya mengubah teks, bukan mode bilah status saat kumpulan pesan ini dibuat — pertahankan cap aslinya,
+        // jika tidak, sekali diedit akan mundur ke render bawaan, dan saat diedit lagi setelah beralih kembali ke bawaan justru akan tertukar mode
         const originalStatusRegionMode = batchMessages.find(m => m.statusRegionMode === "custom")?.statusRegionMode;
 
         replaceResponseBatchWithParts(
@@ -4726,10 +4722,10 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
 
     const handleMessagePointerDown = (e: React.PointerEvent, msgId: string) => {
         if (isMultiSelectMode) return;
-        // Prevent right click from triggering the timer, as it has its own context menu handler
+        // Mencegah klik kanan memicu timer, karena sudah memiliki handler menu konteks sendiri
         if (e.pointerType === 'mouse' && e.button !== 0) return;
 
-        // Prevent text selection on long press
+        // Mencegah pemilihan teks saat menekan lama
         e.preventDefault();
 
         const anchor = { x: e.clientX, y: e.clientY };
@@ -4741,7 +4737,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             longPressTriggeredRef.current = true;
             openMessageContextMenu(msgId, anchor);
             longPressTimerRef.current = null;
-        }, 500); // 500ms long press
+        }, 500); // Tekan lama 500ms
     };
 
     const handleMessagePointerUp = (e: React.PointerEvent) => {
@@ -4750,7 +4746,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             clearTimeout(longPressTimerRef.current);
             longPressTimerRef.current = null;
         }
-        // If a long press just triggered, stop the event from becoming a click
+        // Jika tekan lama baru saja terpicu, hentikan event agar tidak menjadi klik
         if (longPressTriggeredRef.current) {
             e.stopPropagation();
             e.preventDefault();
@@ -4795,9 +4791,9 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             }
             applyLocalDelete();
             if (successText) showChatToast(successText);
-            // 删消息对象只解决"消息目录"这一半：删掉的历史早就烘焙进云端运行包的
-            // bakedHistory 里，不重烘焙的话云端助手（微信）照样记得刚删的内容。
-            // 事件监听那条重同步是 3 秒防抖，这里显式先跑；成功无感，失败必须报。
+            // Menghapus objek pesan hanya menyelesaikan separuh dari "direktori pesan": riwayat yang dihapus sudah lama dipanggang ke dalam bakedHistory di paket runtime cloud,
+            // jika tidak dipanggang ulang maka asisten cloud (WeChat) tetap mengingat konten yang baru dihapus.
+            // Pemantauan event sinkronisasi ulang memiliki debounce 3 detik, di sini dijalankan secara eksplisit lebih dulu; jika sukses tidak mengganggu, jika gagal harus dilaporkan.
             void syncAllWeixinBotRuntimesToCloud()
                 .catch(() => {
                     emitWeixinSyncToast("微信运行包同步失败：角色可能还记得刚删的内容，请到「设置 → 微信」手动同步运行包。", { id: "weixin-runtime", duration: 4500 });
@@ -4875,7 +4871,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         return "displaySourceId" in msg && msg.displaySourceId ? msg.displaySourceId : msg.id;
     };
 
-    /** Reusable context menu for user/assistant bubbles */
+    /** Menu konteks yang dapat digunakan ulang untuk gelembung user/assistant */
     const renderBubbleContextMenu = (m: ChatMessage, options?: { allowMultiSelect?: boolean }) => {
         const storedMessageId = getStoredActionMessageId(m);
         const menu = (
@@ -4927,7 +4923,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                     <button onClick={() => handleDeleteMessagesFrom(storedMessageId)} className="ctx-menu-btn ctx-menu-btn-danger">删除以下</button>
                 </div>
                 {(() => {
-                    // 聊天插件注册的消息操作菜单项
+                    // Item menu tindakan pesan yang didaftarkan oleh plugin obrolan
                     const pluginActions = getChatPluginRuntime().getMessageActions(m);
                     if (pluginActions.length === 0) return null;
                     return (
@@ -5062,8 +5058,8 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         return wrapperRef.current ? createPortal(menu, wrapperRef.current) : menu;
     };
 
-    // ── Voice call message grouping ──────────────────
-    // Deduplicate messages (staggered timeouts + concurrent reloads can cause duplicates)
+    // ── Pengelompokan pesan panggilan suara ──────────────────
+    // Menghapus duplikasi pesan (timeout bertahap + pemuatan ulang bersamaan dapat menyebabkan duplikasi)
     const dedupedMessages = useMemo(() => {
         const seen = new Set<string>();
         return displayMessages.filter(m => {
@@ -5110,7 +5106,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
             }
             const parsed = parseAIResponse(displayRaw, []);
             const parts = normalizeDisplayParts(parsed.parts);
-            // 面板投影到第一条能显示它的消息上（拍一拍/通话留痕是系统小字，没有面板入口）
+            // Panel diproyeksikan ke pesan pertama yang bisa menampilkannya (colek/jejak panggilan adalah teks sistem kecil, tidak memiliki pintu masuk panel)
             const displayMetaIdx = parts.findIndex(canCarryFoldedPanel);
             const storedMeta = batch.find(m => m.statusPanel || m.innerMonologue || m.reasoningText || (m.stateValues && m.stateValues.length > 0));
             let metaProjected = false;
@@ -5121,8 +5117,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                 const id = index < batch.length ? sourceId : `${batch[0].id}__display_${index}`;
                 const isMetaSlot = index === displayMetaIdx;
                 const statusPanelHere = isMetaSlot ? (parsed.statusPanel || storedMeta?.statusPanel) : undefined;
-                // 面板从 storedMeta 挪到了别的槽位，戳要跟着面板走：光靠 ...base 展开会取到
-                // 槽位那条消息的戳（多半是空的），投影后状态栏就退回原生渲染了。
+                // Panel berpindah dari storedMeta ke slot lain, cap harus ikut berpindah: hanya menyebarluaskan ...base akan mengambil cap pesan di slot tersebut (yang sering kali kosong), sehingga setelah diproyeksikan bilah status akan mundur ke render bawaan.
                 const statusRegionModeHere = isMetaSlot && statusPanelHere
                     ? (storedMeta?.statusRegionMode ?? base.statusRegionMode)
                     : undefined;
@@ -5133,9 +5128,9 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                 if (isMetaSlot && (statusPanelHere || innerMonologueHere || reasoningTextHere || (stateValuesHere && stateValuesHere.length > 0))) {
                     metaProjected = true;
                 }
-                // 语音条的 mediaData 里存着播放必需的状态（synthesizedFromText/voiceDuration），
-                // 直接用重解析结果整体替换会把它们丢掉，导致气泡永远判定"待重合成"而点不响。
-                // 双方都是语音条时按存储值打底、重解析字段覆盖。
+                // mediaData pada pesan suara menyimpan status penting untuk pemutaran (synthesizedFromText/voiceDuration),
+                // menggantinya secara keseluruhan dengan hasil parsing ulang akan menghilangkannya, sehingga gelembung terus dianggap "menunggu sintesis ulang" dan tidak berbunyi saat diklik.
+                // Saat keduanya merupakan pesan suara, gunakan nilai tersimpan sebagai dasar dan timpa dengan bidang hasil parsing ulang.
                 const mediaData = part.mediaType === "audio" && base.mediaType === "audio" && base.mediaData
                     ? { ...base.mediaData, ...part.mediaData }
                     : part.mediaData;
@@ -5155,7 +5150,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                     displaySourceId: sourceId,
                 });
             });
-            // 投影后没有任何消息驮面板（比如整段只剩拍一拍/通话留痕）→ 补一条空投影消息
+            // Setelah diproyeksikan tidak ada pesan yang menampung panel (misalnya seluruh bagian hanya menyisakan colek/jejak panggilan) → tambahkan satu pesan proyeksi kosong
             if (!metaProjected && storedMeta) {
                 projected.push({
                     ...storedMeta,
@@ -5171,8 +5166,8 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         return projected;
     }, [dedupedMessages, normalizeDisplayParts, renderDisplayText]);
 
-    // Build a map: startMsgId → { startIdx, endIdx, duration }
-    // and a set of all message indices that belong to a voice call group
+    // Membangun peta: startMsgId → { startIdx, endIdx, duration }
+    // serta himpunan semua indeks pesan yang termasuk dalam kelompok panggilan suara
     const voiceCallGroups = useMemo(() => {
         const groups: { startId: string; startIdx: number; endIdx: number; duration: string; callType: "voice" | "video" }[] = [];
         const memberSet = new Set<number>();
@@ -5181,7 +5176,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         while (i < projectedMessages.length) {
             const msg = projectedMessages[i];
             if (uiRole(msg) !== "system") { i++; continue; }
-            // Detect call START precisely: "发起了语音通话" / "发起了视频通话"
+            // Mendeteksi AWAL panggilan secara tepat: "发起了语音通话" / "发起了视频通话"
             const isVoiceStart = msg.content.includes("发起了语音通话");
             const isVideoStart = msg.content.includes("发起了视频通话");
             if (isVoiceStart || isVideoStart) {
@@ -5192,9 +5187,9 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                 for (let j = i + 1; j < projectedMessages.length; j++) {
                     if (uiRole(projectedMessages[j]) !== "system") continue;
                     const c = projectedMessages[j].content;
-                    // Another call start → separate call, stop
+                    // Awal panggilan lain → panggilan terpisah, berhenti
                     if (c.includes("发起了语音通话") || c.includes("发起了视频通话")) break;
-                    // Call end: 挂断/拒绝/取消（兼容"群语音通话"/"群视频通话"）
+                    // Akhir panggilan: ditutup/ditolak/dibatalkan (kompatibel dengan "群语音通话"/"群视频通话")
                     if (c.includes(`挂断了${kw}`) || c.includes(`挂断了群${kw}`) || c.includes(`拒绝了${kw}`) || c.includes(`拒绝了群${kw}`) || c.includes(`取消了${kw}`) || c.includes(`取消了群${kw}`)) {
                         endIdx = j;
                         const match = c.match(/时长\s*(\d+:\d+)/);
@@ -5308,7 +5303,7 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         });
     };
 
-    /* Settings panel is rendered as an overlay (not early return) to preserve chat scroll position */
+    /* Panel pengaturan dirender sebagai overlay (bukan early return) untuk mempertahankan posisi gulir obrolan */
 
     const jumpToStoredMessage = useCallback((messageId: string) => {
         const allMsgs = loadChatMessages(session.id);
@@ -5358,1020 +5353,1377 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
         setMessages(nextMessages);
     }, [session.id, stopLoadMoreAnchorTracking]);
 
-    // Shared handler: reload messages + re-trigger scroll-to-bottom after call ends
+    // Handler bersama: memuat ulang pesan + memicu ulang gulir ke bawah setelah panggilan berakhir
     const returnFromCall = (hide: () => void) => {
         hide();
         setCallMinimized(false);
         needsInitialScrollRef.current = true;
         prevMsgCountRef.current = 0;
         syncMessagesFromStorage();
-        triggerReply();
     };
 
-    const editingMessage = editingMessageId ? messages.find(m => m.id === editingMessageId) : null;
-    const editingSystemInstruction = editingMessage ? isSystemInstructionMessage(editingMessage) : false;
-
-    // 群聊通话没有缩小悬浮窗，维持原有的整屏早退渲染
-    if (showVoiceCall && session.isGroup && groupCharacters.length > 0) {
+    // Panggilan grup: tampilkan GroupCallScreen jika session.isGroup && showVoiceCall
+    if (showVoiceCall && session.isGroup) {
         return (
             <GroupCallScreen
-                type="voice"
                 session={session}
                 characters={groupCharacters}
-                initiator={callInitiator}
-                initiatorName={callInitiatorName}
-                onEnd={() => returnFromCall(() => setShowVoiceCall(false))}
+                onClose={() => returnFromCall(() => setShowVoiceCall(false))}
+                onMessagesUpdated={() => {
+                    syncMessagesFromStorage();
+                }}
             />
         );
     }
 
-    if (showVideoCall && session.isGroup && groupCharacters.length > 0) {
+    // Panggilan suara: tampilkan layar penuh jika showVoiceCall && !callMinimized
+    if (showVoiceCall && !callMinimized) {
         return (
-            <GroupCallScreen
-                type="video"
+            <VoiceCallScreen
                 session={session}
-                characters={groupCharacters}
+                character={character}
                 initiator={callInitiator}
-                initiatorName={callInitiatorName}
-                onEnd={() => returnFromCall(() => setShowVideoCall(false))}
+                onClose={() => returnFromCall(() => setShowVoiceCall(false))}
+                onMinimize={() => setCallMinimized(true)}
+                onMessagesUpdated={(shouldReply) => {
+                    syncMessagesFromStorage();
+                    if (shouldReply) triggerReply();
+                }}
             />
         );
     }
-    // 单聊语音/视频通话改为在下方主返回内联渲染（而非提前 return），
-    // 这样缩小为悬浮窗时聊天页与通话组件可以同时挂载，通话状态（计时/字幕）不会丢失。
 
-    const chatRoomBackgroundStyle = bgImageResolved ? {
-        backgroundColor: "#fff",
-        backgroundImage: `url(${bgImageResolved})`,
-        backgroundPosition: "center",
-        backgroundSize: "cover",
-        backgroundRepeat: "no-repeat",
-    } : undefined;
+    // Panggilan video: tampilkan layar penuh jika showVideoCall && !callMinimized
+    if (showVideoCall && !callMinimized) {
+        return (
+            <VideoCallScreen
+                session={session}
+                character={character}
+                initiator={callInitiator}
+                initiatorName={callInitiatorName}
+                onClose={() => returnFromCall(() => { setShowVideoCall(false); setCallInitiatorName(""); })}
+                onMinimize={() => setCallMinimized(true)}
+                onMessagesUpdated={(shouldReply) => {
+                    syncMessagesFromStorage();
+                    if (shouldReply) triggerReply();
+                }}
+            />
+        );
+    }
 
     return (
-        <div ref={wrapperRef} className={`session-${session.id} chat-room-wrapper page-shell inset-0 flex flex-col z-20`} style={chatRoomBackgroundStyle} {...(bgLoading ? { "data-loading": "" } : {})} {...(bgImageResolved ? { "data-has-bg-image": "" } : {})} {...(showSettings ? { "data-settings-open": "" } : {})}>
-            {/* Custom CSS Injection for this session — scoped to prevent leaking */}
-            {liveCSS && (
-                <SessionCustomCSS css={liveCSS} scope={`.session-${session.id}`} />
+        <div
+            ref={wrapperRef}
+            className="chat-room-wrapper flex flex-col w-full h-full relative"
+            style={{
+                backgroundColor: "var(--c-bg)",
+                backgroundImage: bgImageResolved ? `url(${bgImageResolved})` : "none",
+                backgroundSize: "cover",
+                backgroundPosition: "center",
+                backgroundRepeat: "no-repeat",
+                overflow: "hidden",
+            }}
+            onClick={() => {
+                if (activeMessageId) setActiveMessageId(null);
+                if (activeOfflineTarget) setActiveOfflineTarget(null);
+                if (contextMenuAnchor) setContextMenuAnchor(null);
+                if (showPlusMenu) setShowPlusMenu(false);
+                if (showEmojiPanel) setShowEmojiPanel(false);
+                if (showStickerPanel) setShowStickerPanel(false);
+            }}
+        >
+            {/* Lapisan CSS kustom khusus sesi */}
+            {liveCSS && <SessionCustomCSS css={liveCSS} />}
+
+            {/* Lapisan foto latar belakang yang sudah dimuat: menutupi layar penuh */}
+            {bgImageResolved && (
+                <div
+                    className="chat-bg-overlay"
+                    style={{
+                        position: "absolute",
+                        inset: 0,
+                        backgroundImage: `url(${bgImageResolved})`,
+                        backgroundSize: "cover",
+                        backgroundPosition: "center",
+                        backgroundRepeat: "no-repeat",
+                        zIndex: 0,
+                        pointerEvents: "none",
+                    }}
+                />
             )}
 
-            {/* 全屏特效层（表情雨/礼花），不拦截任何触摸操作 */}
-            <ChatScreenEffectOverlay active={activeScreenEffect} onDone={() => setActiveScreenEffect(null)} />
-            {/* Header */}
-            <header className="page-header chat-room-main-pane" data-ui="header">
-                <div className="page-header-safe-area" />
-                <div className="page-header-content">
-                    <button className="page-back-btn" type="button" onClick={onBack} aria-label="返回">
-                        <ChevronLeft size={24} strokeWidth={1.5} />
-                    </button>
-                    <span className="page-title" style={{ position: 'relative' }}>
-                        {offlineMode ? "线下 · " : ""}
-                        {session.isGroup
-                            ? `${session.groupName || "群聊"}(${(session.participantIds?.length || 0) + (session.isSpectator ? 0 : 1)})`
-                            : (session.alias || character?.name || `User_${session.contactId.slice(-4)}`)}
-                        {(isGenerating || isOfflineGenerating) && (
-                            <span className="chat-typing-indicator">
-                                {offlineMode ? "线下生成中" : "对方正在输入"}<span className="chat-typing-dots"><i/><i/><i/></span>
-                            </span>
-                        )}
+            {/* Top Header */}
+            <div className="chat-header chat-room-main-pane flex items-center justify-between px-4" data-ui="header">
+                <button
+                    onClick={isMultiSelectMode ? cancelMultiSelect : onBack}
+                    className="ui-bare-btn text-[var(--c-text)] flex items-center justify-center p-1"
+                    aria-label={isMultiSelectMode ? "取消多选" : "返回"}
+                    title={isMultiSelectMode ? "取消多选" : "返回"}
+                >
+                    {isMultiSelectMode ? (
+                        <X size={20} strokeWidth={1.8} />
+                    ) : (
+                        <ChevronLeft size={22} strokeWidth={1.8} />
+                    )}
+                </button>
+                <div className="flex flex-col items-center justify-center">
+                    <span className="chat-header-title">
+                        {isMultiSelectMode
+                            ? `已选 ${selectedMessageIds.size} 项`
+                            : session.isGroup
+                                ? `${session.groupName || "群聊"}${session.isSpectator ? "（围观）" : ""}`
+                                : (character?.name || "未知")}
                     </span>
-                    <span className="page-header-right">
-                        <button className="page-back-btn" type="button" onClick={() => setShowSettings(true)} aria-label="更多">
-                            <MoreHorizontal size={22} strokeWidth={1.5} />
-                        </button>
+                    {!isMultiSelectMode && isGenerating && <span className="ts-10 text-[var(--c-icon)] leading-[1.2]">正在输入...</span>}
+                </div>
+                {isMultiSelectMode ? (
+                    <button
+                        onClick={confirmMultiDelete}
+                        className="ui-bare-btn text-[var(--c-danger)] flex items-center justify-center p-1"
+                        aria-label="确认多选删除"
+                        title="确认多选删除"
+                    >
+                        <Trash2 size={19} strokeWidth={1.8} />
+                    </button>
+                ) : (
+                    <button
+                        onClick={() => {
+                            if (offlineMode && isOfflineGenerating) {
+                                showChatToast("线下回复生成中");
+                                return;
+                            }
+                            setShowSettings(true);
+                        }}
+                        className="ui-bare-btn text-[var(--c-text)] flex items-center justify-center p-1"
+                        aria-label="聊天设置"
+                        title="聊天设置"
+                    >
+                        <MoreHorizontal size={20} strokeWidth={1.8} />
+                    </button>
+                )}
+            </div>
+
+            {/* Bilah panggilan yang diminimalkan (tampil di atas daftar pesan, tidak menutupi konten) */}
+            {(showVoiceCall || showVideoCall) && callMinimized && (
+                <div
+                    className="chat-call-minimized-bar"
+                    onClick={() => setCallMinimized(false)}
+                >
+                    <span className="chat-call-minimized-dot" />
+                    <span className="chat-call-minimized-text">
+                        {showVideoCall ? "视频通话" : "语音通话"}进行中 · 点击返回
                     </span>
                 </div>
-            </header>
-            <ChatPluginSlot
-                name="chat.header"
-                slotProps={{ sessionId: session.id, isGroup: !!session.isGroup }}
-                className="chat-plugin-header chat-room-main-pane"
-            />
+            )}
 
-            {/* Message List */}
-            <div
-                ref={scrollRef}
-                className="page-body chat-room-main-pane flex flex-col gap-4 chat-scroll-anchored"
-                onScroll={(e) => {
-                    if (activeMessageId || activeOfflineTarget) closeContextMenu();
-                }}
-                onPointerDown={(e) => {
-                    if (activeMessageId || activeOfflineTarget) closeContextMenu();
-                    if (showEmojiPanel) setShowEmojiPanel(false);
-                    if (showStickerPanel) setShowStickerPanel(false);
-                    if (showPlusMenu) setShowPlusMenu(false);
-                }}
-            >
-                {offlineMode && (
-                    <div className="chat-offline-body">
-                        {offlineTurns.length === 0 && !pendingOfflineUserText ? (
-                            <div className="chat-offline-empty">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0Z" /><circle cx="12" cy="10" r="3" /></svg>
-                                线下模式
-                            </div>
-                        ) : null}
+            {/* Slot plugin di bawah header */}
+            <ChatPluginSlot name="chat.headerBelow" slotProps={{ isGroup, offlineMode }} />
+
+            {/* Toast di dalam ruang obrolan (status memuat persisten / petunjuk tindakan, terpisah dari notifikasi luar) */}
+            {chatToast && (
+                <div className="chat-room-toast" role="status" aria-live="polite">
+                    {chatToast}
+                </div>
+            )}
+
+            {/* Daftar Pesan */}
+            <div className="chat-messages chat-room-main-pane" ref={scrollRef} data-ui="messages">
+                {/* Slot plugin di bagian atas daftar pesan */}
+                <ChatPluginSlot name="chat.messageListTop" slotProps={{ isGroup, offlineMode }} />
+
+                {offlineMode ? (
+                    <>
                         {hasMoreOfflineTurns && (
-                            <button
-                                type="button"
-                                className="chat-sys-msg chat-load-more-button"
-                                onClick={loadMoreOfflineTurns}
-                            >
-                                <span>查看更多线下记录</span>
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                                    <polyline points="18 15 12 9 6 15" />
-                                </svg>
-                            </button>
-                        )}
-                        {visibleOfflineTurns.map((turn, turnIdx) => {
-                            const offlineDisplay = offlineDisplayByTurnId.get(turn.id) ?? getOfflineDisplayText(turn);
-                            const assistantHasHtmlPreview = hasOfflineHtmlPreview(offlineDisplay.assistantContent);
-                            const prevTime = turnIdx > 0 ? visibleOfflineTurns[turnIdx - 1].createdAt : null;
-                            const showTime = !prevTime || shouldShowTimestamp(turn.createdAt, prevTime);
-                            return (
-                            <Fragment key={turn.id}>
-                            {showTime && <div className="chat-offline-time">{formatChatUiTime(turn.createdAt)}</div>}
-                            <div className="chat-offline-turn">
-                                <div className="chat-offline-entry" data-role="user" style={offlineDisplay.userContent.trim() ? undefined : { display: "none" }}>
-                                    {/* 头像占位：默认 display:none（见 chat.css），供自定义 CSS 显示 */}
-                                    <div className="chat-offline-avatar" aria-hidden="true">
-                                        {userIdentity?.avatarUrl ? <img src={userIdentity.avatarUrl} alt="" /> : <User size={18} color="var(--c-text)" />}
-                                    </div>
-                                    <div className="chat-offline-label">你</div>
-                                    <div
-                                        className="chat-offline-text"
-                                        onPointerDown={(e) => { e.stopPropagation(); handleOfflinePointerDown(e, { turnId: turn.id, role: "user" }); }}
-                                        onPointerUp={(e) => handleMessagePointerUp(e)}
-                                        onPointerCancel={handleMessagePointerCancel}
-                                        onPointerLeave={handleMessagePointerCancel}
-                                        onPointerMove={(e) => {
-                                            if (startPosRef.current) {
-                                                const dx = Math.abs(e.clientX - startPosRef.current.x);
-                                                const dy = Math.abs(e.clientY - startPosRef.current.y);
-                                                if (dx > 10 || dy > 10) handleMessagePointerCancel();
-                                            }
-                                        }}
-                                        onContextMenu={(e) => { e.preventDefault(); openOfflineContextMenu({ turnId: turn.id, role: "user" }, { x: e.clientX, y: e.clientY }); }}
-                                        {...(activeOfflineTarget?.turnId === turn.id && activeOfflineTarget.role === "user" ? { "data-active": "" } : {})}
-                                    >
-                                        {activeOfflineTarget?.turnId === turn.id && activeOfflineTarget.role === "user" && renderOfflineContextMenu(turn, "user")}
-                                        <BilingualTextBlock
-                                            text={offlineDisplay.userContent}
-                                            mode="markdown"
-                                            defaultExpanded={session.collapseBilingualTranslation !== false ? false : true}
-                                        />
-                                    </div>
-                                </div>
-                                <div className="chat-offline-entry" data-role="assistant">
-                                    {/* 头像占位：默认 display:none（见 chat.css），供自定义 CSS 显示 */}
-                                    <div className="chat-offline-avatar" aria-hidden="true">
-                                        {character?.avatar ? <img src={character.avatar} alt="" /> : <ChatFallbackAvatar />}
-                                    </div>
-                                    <div className="chat-offline-label-row">
-                                        <div className="chat-offline-label">{session.isGroup ? (session.groupName || "群聊") : (character?.name || "对方")}</div>
-                                        {assistantHasHtmlPreview ? (
-                                            <button
-                                                type="button"
-                                                className="chat-offline-menu-trigger"
-                                                aria-label="线下回复操作"
-                                                title="线下回复操作"
-                                                onPointerDown={(e) => {
-                                                    e.stopPropagation();
-                                                    handleMessagePointerCancel();
-                                                }}
-                                                onClick={(e) => {
-                                                    e.preventDefault();
-                                                    e.stopPropagation();
-                                                    const rect = e.currentTarget.getBoundingClientRect();
-                                                    openOfflineContextMenu({ turnId: turn.id, role: "assistant" }, {
-                                                        x: rect.left + rect.width / 2,
-                                                        y: rect.bottom,
-                                                    });
-                                                }}
-                                            >
-                                                <MoreHorizontal size={16} strokeWidth={2} />
-                                            </button>
-                                        ) : null}
-                                    </div>
-                                    {/* 思维链触发条（线下模式，Claude app 风格）：优先展示预设格式 <thinking> 解析结果，缺省回退模型 API 原生思考 */}
-                                    {(turn.thinkingText || turn.reasoningText) && (
-                                        <button
-                                            type="button"
-                                            className="chat-reasoning-trigger"
-                                            onClick={(e) => { e.stopPropagation(); setReasoningSheetText(turn.thinkingText || turn.reasoningText || null); }}
-                                            aria-label="查看思考过程"
-                                        >
-                                            <Clock size={13} strokeWidth={1.8} className="chat-reasoning-trigger-icon" />
-                                            <span className="chat-reasoning-trigger-text">{reasoningPreviewLine(turn.thinkingText || turn.reasoningText || "")}</span>
-                                            <ChevronRight size={14} strokeWidth={1.8} className="chat-reasoning-trigger-icon" />
-                                        </button>
-                                    )}
-                                    <div
-                                        className="chat-offline-text"
-                                        onPointerDown={(e) => { e.stopPropagation(); handleOfflinePointerDown(e, { turnId: turn.id, role: "assistant" }); }}
-                                        onPointerUp={(e) => handleMessagePointerUp(e)}
-                                        onPointerCancel={handleMessagePointerCancel}
-                                        onPointerLeave={handleMessagePointerCancel}
-                                        onPointerMove={(e) => {
-                                            if (startPosRef.current) {
-                                                const dx = Math.abs(e.clientX - startPosRef.current.x);
-                                                const dy = Math.abs(e.clientY - startPosRef.current.y);
-                                                if (dx > 10 || dy > 10) handleMessagePointerCancel();
-                                            }
-                                        }}
-                                        onContextMenu={(e) => { e.preventDefault(); openOfflineContextMenu({ turnId: turn.id, role: "assistant" }, { x: e.clientX, y: e.clientY }); }}
-                                        {...(activeOfflineTarget?.turnId === turn.id && activeOfflineTarget.role === "assistant" ? { "data-active": "" } : {})}
-                                    >
-                                        {activeOfflineTarget?.turnId === turn.id && activeOfflineTarget.role === "assistant" && renderOfflineContextMenu(turn, "assistant")}
-                                        <OfflineAssistantTextBlock
-                                            text={offlineDisplay.assistantContent}
-                                            defaultExpanded={session.collapseBilingualTranslation !== false ? false : true}
-                                        />
-                                    </div>
-                                    {turn.summary.trim() && (
-                                        <details className="chat-offline-summary-fold">
-                                            <summary>摘要（{turn.summaryTag || "summary"}）</summary>
-                                            <div className="chat-offline-summary-content">
-                                                <BilingualTextBlock
-                                                    text={offlineDisplay.summary}
-                                                    mode="markdown"
-                                                    defaultExpanded={session.collapseBilingualTranslation !== false ? false : true}
-                                                />
-                                            </div>
-                                        </details>
-                                    )}
-                                </div>
-                            </div>
-                            </Fragment>
-                            );
-                        })}
-                        {(pendingOfflineUserText || isOfflineGenerating) && (
-                            <div className="chat-offline-turn">
-                                <div className="chat-offline-entry" data-role="user" style={pendingOfflineUserText ? undefined : { display: "none" }}>
-                                    {/* 头像占位：默认 display:none（见 chat.css），供自定义 CSS 显示 */}
-                                    <div className="chat-offline-avatar" aria-hidden="true">
-                                        {userIdentity?.avatarUrl ? <img src={userIdentity.avatarUrl} alt="" /> : <User size={18} color="var(--c-text)" />}
-                                    </div>
-                                    <div className="chat-offline-label">你</div>
-                                    <div className="chat-offline-text">
-                                        <BilingualTextBlock
-                                            text={renderDisplayText(pendingOfflineUserText, 1, true)}
-                                            mode="markdown"
-                                            defaultExpanded={session.collapseBilingualTranslation !== false ? false : true}
-                                        />
-                                    </div>
-                                </div>
-                                {offlineStreamPreview?.content ? (
-                                    /* 流式预览原地长出：与正式剧情正文同结构（头像/角色名/正文区），
-                                       正文用轻量 pre-wrap 渲染（避免每帧 markdown/双语解析），落库时原地换成正式排版 */
-                                    <div className="chat-offline-entry" data-role="assistant">
-                                        <div className="chat-offline-avatar" aria-hidden="true">
-                                            {character?.avatar ? <img src={character.avatar} alt="" /> : <ChatFallbackAvatar />}
-                                        </div>
-                                        <div className="chat-offline-label-row">
-                                            <div className="chat-offline-label">{session.isGroup ? (session.groupName || "群聊") : (character?.name || "对方")}</div>
-                                        </div>
-                                        <div className="chat-offline-text">
-                                            <div className="chat-stream-text whitespace-pre-wrap break-words">{offlineStreamPreview.content}</div>
-                                            <span className="chat-stream-cursor" aria-hidden="true" />
-                                        </div>
-                                    </div>
-                                ) : (
-                                    <div className="chat-offline-generating">
-                                        <span>线下回复生成中</span>
-                                    </div>
-                                )}
-                            </div>
-                        )}
-                    </div>
-                )}
-                {!offlineMode && hasMore && (
-                    <button
-                        type="button"
-                        className="chat-sys-msg chat-load-more-button"
-                        onClick={loadMore}
-                    >
-                        <span>查看更多消息</span>
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                            <polyline points="18 15 12 9 6 15" />
-                        </svg>
-                    </button>
-                )}
-                {!offlineMode && projectedMessages.map((msg, idx) => {
-                    // ── Voice call group: collapsed widget ──
-                    const vcGroup = voiceCallGroups.groups.find(g => g.startIdx === idx);
-                    if (vcGroup) {
-                        const isExpanded = expandedVoiceCallIds.has(vcGroup.startId);
-                        const groupMessages = projectedMessages.slice(vcGroup.startIdx, vcGroup.endIdx + 1);
-                        const chatCount = groupMessages.filter(m => uiRole(m) !== "system").length;
-                        return (
-                            <div key={`vc-${vcGroup.startId}`} className="flex flex-col gap-2">
-                                <div
-                                    onPointerDown={(e) => { e.stopPropagation(); handleMessagePointerDown(e, `vc-${vcGroup.startId}`); }}
-                                    onPointerUp={(e) => handleMessagePointerUp(e)}
-                                    onPointerCancel={handleMessagePointerCancel}
-                                    onPointerLeave={handleMessagePointerCancel}
-                                    onPointerMove={(e) => {
-                                        if (startPosRef.current) {
-                                            const dx = Math.abs(e.clientX - startPosRef.current.x);
-                                            const dy = Math.abs(e.clientY - startPosRef.current.y);
-                                            if (dx > 10 || dy > 10) handleMessagePointerCancel();
-                                        }
-                                    }}
-                                    onContextMenu={(e) => { e.preventDefault(); openMessageContextMenu(`vc-${vcGroup.startId}`, { x: e.clientX, y: e.clientY }); }}
-                                    onClick={() => {
-                                        if (activeMessageId === `vc-${vcGroup.startId}`) return;
-                                        setExpandedVoiceCallIds(prev => {
-                                            const next = new Set(prev);
-                                            if (next.has(vcGroup.startId)) next.delete(vcGroup.startId);
-                                            else next.add(vcGroup.startId);
-                                            return next;
-                                        });
-                                    }}
-                                    className="chat-sys-msg flex items-center justify-center gap-[6px] py-[6px] px-[14px] mx-auto rounded-2xl cursor-pointer relative"
-                                    {...(activeMessageId === `vc-${vcGroup.startId}` ? { "data-active": "" } : {})}
+                            <div className="flex justify-center py-2">
+                                <button
+                                    type="button"
+                                    onClick={loadMoreOfflineTurns}
+                                    className="ui-btn ui-btn-outline ts-12 px-3 py-1"
                                 >
-                                    {vcGroup.callType === "video" ? (
-                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                                            <path d="M23 7l-7 5 7 5V7z" /><rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
-                                        </svg>
-                                    ) : (
-                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                                            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
-                                        </svg>
+                                    加载更早线下记录
+                                </button>
+                            </div>
+                        )}
+                        {visibleOfflineTurns.map((turn, index) => {
+                            const prevTurn = index > 0 ? visibleOfflineTurns[index - 1] : null;
+                            const showTs = shouldShowTimestamp(turn.createdAt, prevTurn?.createdAt || null);
+                            const isUserMenuOpen = activeOfflineTarget?.turnId === turn.id && activeOfflineTarget?.role === "user";
+                            const isAssistantMenuOpen = activeOfflineTarget?.turnId === turn.id && activeOfflineTarget?.role === "assistant";
+                            const isEditingUser = editingOfflineTarget?.turnId === turn.id && editingOfflineTarget?.role === "user";
+                            const isEditingAssistant = editingOfflineTarget?.turnId === turn.id && editingOfflineTarget?.role === "assistant";
+                            const displayTurn = offlineDisplayByTurnId.get(turn.id) || {
+                                userContent: turn.userContent,
+                                assistantContent: turn.assistantContent,
+                                summary: turn.summary,
+                            };
+                            const isLatestAssistantTurn = index === visibleOfflineTurns.length - 1;
+                            const hasHtmlPreview = hasOfflineHtmlPreview(displayTurn.assistantContent);
+                            const defaultHtmlExpanded = isLatestAssistantTurn || hasHtmlPreview;
+
+                            return (
+                                <Fragment key={turn.id}>
+                                    {showTs && (
+                                        <div className="chat-timestamp">{formatChatUiTime(turn.createdAt)}</div>
                                     )}
-                                    <span>{vcGroup.callType === "video" ? "视频通话" : "语音通话"}{vcGroup.duration ? ` ${vcGroup.duration}` : ""}{chatCount > 0 ? ` · ${chatCount}条消息` : ""}</span>
-                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
-                                        className="ui-chevron-down-flip" {...(isExpanded ? { "data-open": "" } : {})}>
-                                        <polyline points="6 9 12 15 18 9" />
-                                    </svg>
-                                    {activeMessageId === `vc-${vcGroup.startId}` && renderDeleteOnlyContextMenu(() => {
-                                        const groupMsgIds = groupMessages.map(m => m.id);
-                                        void deleteWeixinCloudBeforeLocal(groupMessages, () => {
-                                            groupMsgIds.forEach(id => deleteChatMessage(id));
-                                            setMessages(prev => prev.filter(m => !groupMsgIds.includes(m.id)));
-                                        });
-                                    })}
-                                </div>
-                                {isExpanded && (
-                                    <div className="chat-vc-group-border">
-                                        {groupMessages.map((gMsg) => (
-                                            uiRole(gMsg) === "system" ? (
-                                                <div key={gMsg.id} className="flex justify-center">
-                                                    <div
-                                                        onPointerDown={(e) => { e.stopPropagation(); handleMessagePointerDown(e, gMsg.id); }}
-                                                        onPointerUp={(e) => handleMessagePointerUp(e)}
-                                                        onPointerCancel={handleMessagePointerCancel}
-                                                        onPointerLeave={handleMessagePointerCancel}
-                                                        onPointerMove={(e) => {
-                                                            if (startPosRef.current) {
-                                                                const dx = Math.abs(e.clientX - startPosRef.current.x);
-                                                                const dy = Math.abs(e.clientY - startPosRef.current.y);
-                                                                if (dx > 10 || dy > 10) handleMessagePointerCancel();
-                                                            }
-                                                        }}
-                                                        onContextMenu={(e) => { e.preventDefault(); openMessageContextMenu(gMsg.id, { x: e.clientX, y: e.clientY }); }}
-                                                        className="chat-sys-msg relative cursor-pointer"
-                                                        {...(activeMessageId === gMsg.id ? { "data-active": "" } : {})}
-                                                    >
-                                                        {formatSysMsgForUI(gMsg.content, gMsg)}
-                                                        {activeMessageId === gMsg.id && renderDeleteOnlyContextMenu(() => handleDeleteMessage(getStoredActionMessageId(gMsg)))}
-                                                    </div>
-                                                </div>
-                                            ) : (
-                                                <div key={gMsg.id} className={`flex ${gMsg.role === "user" ? "justify-end" : "justify-start"}`}>
-                                                    <div className="flex flex-col min-w-0 max-w-[75%]">
-                                                        {session.isGroup && gMsg.role !== "user" && (
-                                                            <span className="chat-group-sender-name">{gMsg.senderName || ""}{renderGroupRoleBadge(gMsg.senderCharacterId)}</span>
-                                                        )}
-                                                        <div
-                                                            onPointerDown={(e) => { e.stopPropagation(); handleMessagePointerDown(e, gMsg.id); }}
-                                                            onPointerUp={(e) => handleMessagePointerUp(e)}
-                                                            onPointerCancel={handleMessagePointerCancel}
-                                                            onPointerLeave={handleMessagePointerCancel}
-                                                            onPointerMove={(e) => {
-                                                                if (startPosRef.current) {
-                                                                    const dx = Math.abs(e.clientX - startPosRef.current.x);
-                                                                    const dy = Math.abs(e.clientY - startPosRef.current.y);
-                                                                    if (dx > 10 || dy > 10) handleMessagePointerCancel();
-                                                                }
-                                                            }}
-                                                            onContextMenu={(e) => { e.preventDefault(); openMessageContextMenu(gMsg.id, { x: e.clientX, y: e.clientY }); }}
-                                                            className={`chat-bubble-role-${gMsg.role} py-2 px-3 rounded-md break-words relative cursor-pointer`}
-                                                            {...(activeMessageId === gMsg.id ? { "data-active": "" } : {})}
-                                                        >
-                                                            <BilingualTextBlock
-                                                                text={gMsg.displayProjected ? gMsg.content : renderDisplayText(gMsg.content, gMsg.role === "user" ? 1 : 2, false)}
-                                                                mode="markdown"
-                                                                defaultExpanded={session.collapseBilingualTranslation !== false ? false : true}
-                                                            />
-                                                            {activeMessageId === gMsg.id && renderBubbleContextMenu(gMsg, { allowMultiSelect: false })}
+                                    {turn.userContent && (
+                                        <div className="chat-msg-row user">
+                                            <div className="chat-msg-main user">
+                                                {isEditingUser ? (
+                                                    <div className="flex flex-col gap-2 w-full">
+                                                        <textarea
+                                                            value={editingOfflineContent}
+                                                            onChange={e => setEditingOfflineContent(e.target.value)}
+                                                            rows={3}
+                                                            className="ui-input ts-13 w-full"
+                                                        />
+                                                        <div className="flex justify-end gap-2">
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => {
+                                                                    setEditingOfflineTarget(null);
+                                                                    setEditingOfflineContent("");
+                                                                }}
+                                                                className="ui-btn ui-btn-outline ts-12 px-2.5 py-1"
+                                                            >
+                                                                取消
+                                                            </button>
+                                                            <button
+                                                                type="button"
+                                                                onClick={handleOfflineEditSave}
+                                                                className="ui-btn ui-btn-primary ts-12 px-2.5 py-1"
+                                                            >
+                                                                保存
+                                                            </button>
                                                         </div>
                                                     </div>
-                                                </div>
-                                            )
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
-                        );
-                    }
+                                                ) : (
+                                                    <div
+                                                        className="chat-bubble user chat-offline-bubble-user"
+                                                        onPointerDown={e => handleOfflinePointerDown(e, { turnId: turn.id, role: "user" })}
+                                                        onPointerUp={handleMessagePointerUp}
+                                                        onPointerCancel={handleMessagePointerCancel}
+                                                        onContextMenu={e => {
+                                                            e.preventDefault();
+                                                            openOfflineContextMenu({ turnId: turn.id, role: "user" }, { x: e.clientX, y: e.clientY });
+                                                        }}
+                                                    >
+                                                        <BilingualTextBlock text={displayTurn.userContent} mode="plain" defaultExpanded={defaultHtmlExpanded} htmlFrameVariant="offline" />
+                                                    </div>
+                                                )}
+                                                {isUserMenuOpen && renderOfflineContextMenu(turn, "user")}
+                                            </div>
+                                            <div className="chat-avatar">
+                                                {userIdentity?.avatar ? (
+                                                    <img src={userIdentity.avatar} alt="" className="w-full h-full object-cover" />
+                                                ) : (
+                                                    <User size={20} strokeWidth={1.6} color="var(--c-icon)" />
+                                                )}
+                                            </div>
+                                        </div>
+                                    )}
 
-                    // Skip messages that belong to a voice call group (rendered above)
-                    if (voiceCallGroups.memberSet.has(idx)) return null;
-
-                    const renderMsg = msg;
-                    const isSystemInstruction = isSystemInstructionMessage(renderMsg);
-                    const bubbleDisplayContent = getMessageDisplayContent(renderMsg);
-                    let prevVisibleMsg: RenderChatMessage | null = null;
-                    for (let prevIdx = idx - 1; prevIdx >= 0; prevIdx -= 1) {
-                        if (voiceCallGroups.memberSet.has(prevIdx)) continue;
-                        const candidate = projectedMessages[prevIdx];
-                        const candidateDisplayContent = getMessageDisplayContent(candidate);
-                        if (isHiddenChatFlowMessage(candidate, candidateDisplayContent)) continue;
-                        prevVisibleMsg = candidate;
-                        break;
-                    }
-                    const showTime = shouldShowTimestamp(msg.createdAt, prevVisibleMsg?.createdAt ?? null);
-                    const isConsecutive = prevVisibleMsg && !showTime && uiRole(prevVisibleMsg) === uiRole(msg) && uiRole(msg) !== "system"
-                        && (!session.isGroup || prevVisibleMsg.senderCharacterId === msg.senderCharacterId);
-                    // Hide bubbles with no visible content (empty text, stripped music tags, etc.)
-                    const visibleContent = getChatFlowVisibleContent(renderMsg, bubbleDisplayContent);
-                    const isVisualMedia = isChatVisualMedia(renderMsg);
-                    const hiddenEmpty = isHiddenChatFlowMessage(renderMsg, bubbleDisplayContent);
-                    const hasFoldedPanel = !!(renderMsg.statusPanel || renderMsg.innerMonologue);
-                    // 内心卡片只展示本轮实际输出的状态值；旧数据没有 freshStateValues 时回退到合并快照
-                    const cardStateValues = msg.freshStateValues ?? msg.stateValues;
-                    const isSilentThought = !visibleContent && !renderMsg.mediaType && hasFoldedPanel && msg.role !== "user";
-                    const isStandaloneHtmlPreview = !renderMsg.mediaType && isStandaloneHtmlPreviewContent(bubbleDisplayContent);
-                    const isMediaBubble = (renderMsg.mediaType && CHAT_MEDIA_BUBBLE_TYPES.has(renderMsg.mediaType)) || isStandaloneHtmlPreview;
-                    // Empty bubble: no visible content AND no visual media AND no folded panel.
-                    const isEmptyBubble = !isVisualMedia && !visibleContent && uiRole(msg) !== "system" && !hasFoldedPanel;
-                    const selectableStoredId = getSelectableStoredMessageId(msg);
-                    const isMultiSelectable = isMultiSelectMode && !!selectableStoredId && !hiddenEmpty;
-                    const isMultiSelected = !!selectableStoredId && selectedMessageIds.has(selectableStoredId);
-                    const multiSelectWrapperProps = isMultiSelectable ? {
-                        onClickCapture: (e: React.MouseEvent) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            toggleMultiSelectedMessage(selectableStoredId!);
-                        },
-                        "data-multi-select": "",
-                        ...(isMultiSelected ? { "data-selected": "" } : {}),
-                    } : {};
-
-                    return (
-                        <div key={msg.id} className="flex flex-col gap-4" {...(hiddenEmpty ? { style: { display: "none" } } : {})} {...(isEmptyBubble && renderMsg.reasoningText && !showTime ? { "data-reasoning-only": "" } : {})}>
-                            {showTime && (
-                                <div className="flex justify-center w-full">
-                                    <span className="chat-sys-msg py-[2px] px-2 rounded select-none">
-                                        {formatChatUiTime(msg.createdAt)}
-                                    </span>
-                                </div>
-                            )}
-                            {/* 思维链触发条（Claude app 风格）：点击打开底部弹窗 */}
-                            {renderMsg.reasoningText && msg.role !== "user" && uiRole(msg) !== "system" && (
-                                <div className="chat-msg-wrapper" data-role={uiRole(msg)} data-reasoning-row="" style={{ marginBottom: -8 }}>
-                                    <div className="w-[40px] shrink-0" />
-                                    <button
-                                        type="button"
-                                        className="chat-reasoning-trigger"
-                                        onClick={(e) => { e.stopPropagation(); setReasoningSheetText(renderMsg.reasoningText || null); }}
-                                        aria-label="查看思考过程"
-                                    >
-                                        <Clock size={13} strokeWidth={1.8} className="chat-reasoning-trigger-icon" />
-                                        <span className="chat-reasoning-trigger-text">{reasoningPreviewLine(renderMsg.reasoningText)}</span>
-                                        <ChevronRight size={14} strokeWidth={1.8} className="chat-reasoning-trigger-icon" />
-                                    </button>
-                                </div>
-                            )}
-                            <div
-                                id={`message-${msg.id}`}
-                                className="chat-msg-wrapper"
-                                data-role={uiRole(msg)}
-                                {...(isEmptyBubble && renderMsg.reasoningText ? { "data-reasoning-empty": "" } : {})}
-                                {...(isConsecutive ? { "data-consecutive": "" } : {})}
-                                {...(activeMessageId === msg.id ? { "data-active": "" } : {})}
-                                {...(highlightMessageId === msg.id ? { "data-highlight": "" } : {})}
-                                {...multiSelectWrapperProps}
-                            >
-                                {isMultiSelectable && (
-                                    <span className="chat-multi-select-check" aria-hidden="true">
-                                        {isMultiSelected && <Check size={14} strokeWidth={2.5} />}
-                                    </span>
-                                )}
-                                {uiRole(msg) === "system" ? (
-                                    <div
-                                        onPointerDown={(e) => { e.stopPropagation(); handleMessagePointerDown(e, msg.id); }}
-                                        onPointerUp={(e) => handleMessagePointerUp(e)}
-                                        onPointerCancel={handleMessagePointerCancel}
-                                        onPointerLeave={handleMessagePointerCancel}
-                                        onPointerMove={(e) => {
-                                            if (startPosRef.current) {
-                                                const dx = Math.abs(e.clientX - startPosRef.current.x);
-                                                const dy = Math.abs(e.clientY - startPosRef.current.y);
-                                                if (dx > 10 || dy > 10) handleMessagePointerCancel();
-                                            }
-                                        }}
-                                        onContextMenu={(e) => { e.preventDefault(); openMessageContextMenu(msg.id, { x: e.clientX, y: e.clientY }); }}
-                                        className={isSystemInstruction
-                                            ? "chat-system-instruction-card relative cursor-pointer"
-                                            : `chat-sys-msg break-all max-w-[90%] relative cursor-pointer${
-                                                // 骰子旁白：等骰子落定再淡入，避免剧透点数
-                                                msg.content.startsWith("🎲 掷出了") && Date.now() - new Date(msg.createdAt).getTime() < 6000
-                                                    ? " dice-aside-reveal"
-                                                    : ""
-                                            }`}
-                                        {...(activeMessageId === msg.id ? { "data-active": "" } : {})}
-                                    >
-                                        {isSystemInstruction ? (
-                                            <SystemInstructionCard content={msg.content} />
-                                        ) : msg.mediaType === "memory_write_request" ? (
-                                            <MemoryWriteRequestCard
-                                                msg={msg}
-                                                onApprove={handleApproveMemoryWrite}
-                                                onIgnore={handleIgnoreMemoryWrite}
-                                            />
-                                        ) : (
-                                            <>
-                                                {msg.mediaType === "poke"
-                                                    ? (() => {
-                                                        const sender = msg.mediaData?.pokeSender || (msg.role === "user" ? "你" : (character?.name || "对方"));
-                                                        const target = msg.mediaData?.pokeTarget || (msg.role === "user" ? (character?.name || "对方") : "你");
-                                                        const displaySender = sender === userIdentity?.name ? "你" : sender;
-                                                        const displayTarget = target === userIdentity?.name ? "你" : target;
-                                                        return `${displaySender} 拍了拍 ${displayTarget}`;
-                                                    })()
-                                                    : formatSysMsgForUI(msg.content, msg)}
-                                            </>
-                                        )}
-                                        {activeMessageId === msg.id && renderSystemContextMenu(msg)}
-                                    </div>
-                                ) : msg.isRetracted ? (
-                                    <div
-                                        onPointerDown={(e) => { e.stopPropagation(); handleMessagePointerDown(e, msg.id); }}
-                                        onPointerUp={(e) => handleMessagePointerUp(e)}
-                                        onPointerCancel={handleMessagePointerCancel}
-                                        onPointerLeave={handleMessagePointerCancel}
-                                        onPointerMove={(e) => {
-                                            if (startPosRef.current) {
-                                                const dx = Math.abs(e.clientX - startPosRef.current.x);
-                                                const dy = Math.abs(e.clientY - startPosRef.current.y);
-                                                if (dx > 10 || dy > 10) handleMessagePointerCancel();
-                                            }
-                                        }}
-                                        onContextMenu={(e) => { e.preventDefault(); openMessageContextMenu(msg.id, { x: e.clientX, y: e.clientY }); }}
-                                        className="chat-sys-msg mx-auto relative cursor-pointer"
-                                        {...(activeMessageId === msg.id ? { "data-active": "" } : {})}
-                                    >
-                                        {msg.role === "user" ? "你" : (character?.name || "对方")}撤回了一条消息
-                                        {activeMessageId === msg.id && renderDeleteOnlyContextMenu(() => handleDeleteMessage(getStoredActionMessageId(msg)), () => startMultiSelectFromMessage(msg))}
-                                    </div>
-                                ) : (
-                                    <>
-                                        {msg.role !== "user" && !isEmptyBubble && (
-                                            isSilentThought ? (
-                                                /* Silent + inner monologue: no avatar, just heart */
-                                                <div
-                                                    onPointerDown={(e) => { e.stopPropagation(); handleMessagePointerDown(e, msg.id); }}
-                                                    onPointerUp={(e) => handleMessagePointerUp(e)}
-                                                    onPointerCancel={handleMessagePointerCancel}
-                                                    onPointerLeave={handleMessagePointerCancel}
-                                                    onPointerMove={(e) => {
-                                                        if (startPosRef.current) {
-                                                            const dx = Math.abs(e.clientX - startPosRef.current.x);
-                                                            const dy = Math.abs(e.clientY - startPosRef.current.y);
-                                                            if (dx > 10 || dy > 10) handleMessagePointerCancel();
-                                                        }
-                                                    }}
-                                                    onContextMenu={(e) => { e.preventDefault(); openMessageContextMenu(msg.id, { x: e.clientX, y: e.clientY }); }}
-                                                    onClick={(e) => {
-                                                        if (activeMessageId === msg.id) return;
-                                                        e.stopPropagation();
-                                                        setExpandedThinkingId(prev => prev === msg.id ? null : msg.id);
-                                                    }}
-                                                    className="chat-monologue-heart flex items-center justify-center shrink-0 w-[40px] h-[24px] relative cursor-pointer"
-                                                    title={session.isGroup ? `${msg.senderName || "群成员"}的折叠状态` : "查看折叠状态"}
-                                                    aria-label={session.isGroup ? `${msg.senderName || "群成员"}的折叠状态` : "查看折叠状态"}
-                                                    {...(activeMessageId === msg.id ? { "data-active": "" } : {})}
-                                                >
-                                                    <span className="chat-monologue-heart ts-18 leading-none inline-block" {...(expandedMonologueId === msg.id ? { "data-active": "" } : {})}><svg viewBox="0 0 16 16" width="18" height="18" style={{display:"block"}}><path d="M8 14s-6-4-6-8c0-2.5 1.5-4 3.5-4 1 0 2 .5 2.5 1.5C8.5 2.5 9.5 2 10.5 2 12.5 2 14 3.5 14 6c0 4-6 8-6 8z" fill="currentColor"/></svg></span>
-                                                    {activeMessageId === msg.id && renderDeleteOnlyContextMenu(() => handleDeleteMessage(getStoredActionMessageId(msg)), () => startMultiSelectFromMessage(msg))}
+                                    <div className="chat-msg-row assistant chat-offline-row-assistant">
+                                        <div className="chat-msg-main assistant chat-offline-main-assistant">
+                                            {isEditingAssistant ? (
+                                                <div className="flex flex-col gap-2 w-full">
+                                                    <textarea
+                                                        value={editingOfflineContent}
+                                                        onChange={e => setEditingOfflineContent(e.target.value)}
+                                                        rows={6}
+                                                        className="ui-input ts-13 w-full"
+                                                    />
+                                                    <div className="flex justify-end gap-2">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => {
+                                                                setEditingOfflineTarget(null);
+                                                                setEditingOfflineContent("");
+                                                            }}
+                                                            className="ui-btn ui-btn-outline ts-12 px-2.5 py-1"
+                                                        >
+                                                            取消
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            onClick={handleOfflineEditSave}
+                                                            className="ui-btn ui-btn-primary ts-12 px-2.5 py-1"
+                                                        >
+                                                            保存
+                                                        </button>
+                                                    </div>
                                                 </div>
                                             ) : (
-                                                <div className="chat-msg-avatar flex flex-col items-center gap-1 shrink-0">
-                                                    {(() => {
-                                                        const senderChar = session.isGroup && msg.senderCharacterId
-                                                            ? groupCharMap.get(msg.senderCharacterId) || character
-                                                            : character;
-                                                        return (
-                                                            <>
-                                                    <div onDoubleClick={() => {
-                                                        const targetChar = session.isGroup && msg.senderCharacterId
-                                                            ? groupCharMap.get(msg.senderCharacterId) || character
-                                                            : character;
-                                                        if (targetChar) sendRichMessage("poke", { pokeTarget: targetChar.name });
-                                                    }} className="w-[40px] h-[40px] rounded-[20px] bg-[var(--c-input)] overflow-hidden cursor-pointer">
-                                                        {senderChar?.avatar ? (
-                                                            <img src={senderChar.avatar} className="w-full h-full object-cover" alt="" />
-                                                        ) : (
-                                                            <ChatFallbackAvatar />
-                                                        )}
+                                                <>
+                                                    {(turn.reasoningText || turn.thinkingText) && (
+                                                        <div className="chat-reasoning-trigger-wrap">
+                                                            <button
+                                                                type="button"
+                                                                className="chat-reasoning-trigger"
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    setReasoningSheetText(turn.reasoningText || turn.thinkingText || "");
+                                                                }}
+                                                            >
+                                                                <span className="chat-reasoning-trigger-dot" />
+                                                                <span className="chat-reasoning-trigger-label">
+                                                                    {reasoningPreviewLine(turn.reasoningText || turn.thinkingText || "")}
+                                                                </span>
+                                                                <ChevronRight size={14} className="chat-reasoning-trigger-chevron" />
+                                                            </button>
+                                                        </div>
+                                                    )}
+                                                    <div
+                                                        className="chat-bubble assistant chat-offline-bubble-assistant"
+                                                        onPointerDown={e => handleOfflinePointerDown(e, { turnId: turn.id, role: "assistant" })}
+                                                        onPointerUp={handleMessagePointerUp}
+                                                        onPointerCancel={handleMessagePointerCancel}
+                                                        onContextMenu={e => {
+                                                            e.preventDefault();
+                                                            openOfflineContextMenu({ turnId: turn.id, role: "assistant" }, { x: e.clientX, y: e.clientY });
+                                                        }}
+                                                    >
+                                                        <OfflineAssistantTextBlock text={displayTurn.assistantContent} defaultExpanded={defaultHtmlExpanded} />
                                                     </div>
-                                                            </>
-                                                        );
-                                                    })()}
-                                                </div>
-                                            )
-                                        )}
-                                        {!isSilentThought && !isEmptyBubble && <div
-                                            className={`chat-msg-content-wrap flex flex-col min-w-0 max-w-[70%] ${isStandaloneHtmlPreview ? "chat-msg-content-wrap-html" : ""}`}
-                                            {...(isStandaloneHtmlPreview ? { "data-html": "true" } : {})}
-                                        >
-                                            {session.isGroup && msg.role !== "user" && (
-                                                <span className="chat-group-sender-name">{msg.senderName || ""}{renderGroupRoleBadge(msg.senderCharacterId)}</span>
+                                                </>
                                             )}
-                                            <div
-                                            {...(editingMessageId !== msg.id ? {
-                                                onPointerDown: (e: React.PointerEvent) => { e.stopPropagation(); handleMessagePointerDown(e, msg.id); },
-                                                onPointerUp: (e: React.PointerEvent) => handleMessagePointerUp(e),
-                                                onPointerCancel: handleMessagePointerCancel,
-                                                onPointerLeave: handleMessagePointerCancel,
-                                                onPointerMove: (e: React.PointerEvent) => {
-                                                    if (startPosRef.current) {
-                                                        const dx = Math.abs(e.clientX - startPosRef.current.x);
-                                                        const dy = Math.abs(e.clientY - startPosRef.current.y);
-                                                        if (dx > 10 || dy > 10) handleMessagePointerCancel();
-                                                    }
-                                                },
-                                                onContextMenu: (e: React.MouseEvent) => { e.preventDefault(); openMessageContextMenu(msg.id, { x: e.clientX, y: e.clientY }); },
-                                            } : {})}
-                                            className={`chat-bubble-role-${msg.role} ${isMediaBubble ? "chat-bubble-media" : ""} ${isStandaloneHtmlPreview ? "chat-bubble-html-preview" : ""} ${renderMsg.mediaType === "music_share" ? "chat-bubble-music-share" : ""} ${renderMsg.mediaType === "gift" || renderMsg.mediaType === "image" || isStandaloneHtmlPreview ? "rounded-none" : "rounded-md"} break-words relative cursor-pointer select-none`}
-                                            style={isStandaloneHtmlPreview ? STANDALONE_CARD_BUBBLE_STYLE : undefined}
-                                            data-ui={msg.role === "user" ? "bubble-user" : "bubble-bot"}
-                                            data-msg-id={msg.id}
-                                            {...(activeMessageId === msg.id ? { "data-active": "" } : {})}
-                                            >
-                                            {/* Message Actions Popup */}
-                                            {activeMessageId === msg.id && renderBubbleContextMenu(msg)}
-
-                                            <MessageBubble
-                                                msg={renderMsg}
-                                                displayContent={msg.displayProjected ? undefined : bubbleDisplayContent}
-                                                charName={character?.name}
-                                                userName={userIdentity?.name || "你"}
-                                                groupSize={session.isGroup ? (session.participantIds?.length || 0) + (session.isSpectator ? 0 : 1) : undefined}
-                                                onShowDetail={setMediaDetailMsg}
-                                                characterId={msg.senderCharacterId || session.contactId}
-                                                onUpdate={(updated) => setMessages(prev => prev.map(m => m.id === updated.id ? updated : m))}
-                                                onSystemMessage={(text) => {
-                                                    const sysMsg = pushChatMessage({
-                                                        sessionId: session.id,
-                                                        role: "system",
-                                                        content: text,
-                                                    });
-                                                    setMessages(prev => [...prev, sysMsg]);
-                                                }}
-                                                onMusicPlay={handleMusicCardPlay}
-                                                onActionSelect={(text) => chatTextInputRef.current?.appendText(text)}
-                                                defaultTranslationExpanded={session.collapseBilingualTranslation !== false ? false : true}
-                                            />
+                                            {isAssistantMenuOpen && renderOfflineContextMenu(turn, "assistant")}
                                         </div>
-                                        </div>}
-                                        {msg.role !== "user" && !isSilentThought && !isEmptyBubble && hasFoldedPanel && (
-                                            <button
-                                                onClick={(e) => { e.stopPropagation(); setExpandedThinkingId(prev => prev === msg.id ? null : msg.id); }}
-                                                className="chat-monologue-heart bg-none border-none cursor-pointer p-1 ts-14 leading-none self-end shrink-0 -ml-2"
-                                                {...(expandedMonologueId === msg.id ? { "data-active": "" } : {})}
-                                                title="查看折叠状态"
-                                                aria-label="查看折叠状态"
-                                            >
-                                                <svg viewBox="0 0 16 16" width="14" height="14" style={{display:"block"}}>
-                                                    <path d="M8 14s-6-4-6-8c0-2.5 1.5-4 3.5-4 1 0 2 .5 2.5 1.5C8.5 2.5 9.5 2 10.5 2 12.5 2 14 3.5 14 6c0 4-6 8-6 8z" fill="currentColor"/>
-                                                </svg>
-                                            </button>
+                                    </div>
+                                </Fragment>
+                            );
+                        })}
+
+                        {isOfflineGenerating && (
+                            <>
+                                {pendingOfflineUserText && (
+                                    <div className="chat-msg-row user">
+                                        <div className="chat-msg-main user">
+                                            <div className="chat-bubble user chat-offline-bubble-user">
+                                                <BilingualTextBlock text={pendingOfflineUserText} mode="plain" defaultExpanded={true} htmlFrameVariant="offline" />
+                                            </div>
+                                        </div>
+                                        <div className="chat-avatar">
+                                            {userIdentity?.avatar ? (
+                                                <img src={userIdentity.avatar} alt="" className="w-full h-full object-cover" />
+                                            ) : (
+                                                <User size={20} strokeWidth={1.6} color="var(--c-icon)" />
+                                            )}
+                                        </div>
+                                    </div>
+                                )}
+                                <div className="chat-msg-row assistant chat-offline-row-assistant">
+                                    <div className="chat-msg-main assistant chat-offline-main-assistant">
+                                        {offlineStreamPreview?.content ? (
+                                            <div className="chat-bubble assistant chat-offline-bubble-assistant chat-streaming-bubble">
+                                                <OfflineAssistantTextBlock text={offlineStreamPreview.content} defaultExpanded={true} />
+                                            </div>
+                                        ) : (
+                                            <div className="chat-bubble assistant chat-offline-bubble-assistant text-[var(--c-icon)] ts-13">
+                                                正在生成线下回复...
+                                            </div>
                                         )}
-                                        {msg.role === "user" && !isEmptyBubble && (
-                                            <div className="chat-msg-avatar w-[40px] h-[40px] rounded-[20px] bg-[var(--c-page-body-bg)] shrink-0 flex items-center justify-center overflow-hidden">
-                                                {userIdentity?.avatarUrl ? (
-                                                    <img src={userIdentity.avatarUrl} alt="Me" className="w-full h-full object-cover rounded-[20px]" />
+                                    </div>
+                                </div>
+                            </>
+                        )}
+                    </>
+                ) : (
+                    <>
+                        {hasMore && (
+                            <div className="flex justify-center py-2">
+                                <button onClick={loadMore} className="ui-btn ui-btn-outline ts-12 px-3 py-1">加载更早消息</button>
+                            </div>
+                        )}
+
+                        {projectedMessages.map((msg, idx) => {
+                            const role = uiRole(msg);
+                            const displayContent = getMessageDisplayContent(msg);
+                            const storedActionMessageId = getStoredActionMessageId(msg);
+                            const selectableStoredId = getSelectableStoredMessageId(msg);
+                            // Menyembunyikan pesan panggilan suara/video yang berurutan menjadi satu bilah yang dapat diklik
+                            if (voiceCallGroups.memberSet.has(idx)) {
+                                const group = voiceCallGroups.groups.find(g => g.startIdx === idx);
+                                if (!group) return null; // Bukan pesan pertama dalam kelompok, dilewati
+                                const isExpanded = expandedVoiceCallIds.has(group.startId);
+                                const prevMsg = idx > 0 ? projectedMessages[idx - 1] : null;
+                                const showTs = shouldShowTimestamp(msg.createdAt, prevMsg?.createdAt || null);
+                                const typeLabel = group.callType === "video" ? "视频通话" : "语音通话";
+                                const isSelected = selectableStoredId ? multiDeleteTargetIds.includes(selectableStoredId) : false;
+
+                                return (
+                                    <Fragment key={group.startId}>
+                                        {showTs && <div className="chat-timestamp">{formatChatUiTime(msg.createdAt)}</div>}
+                                        <div
+                                            id={`message-${msg.id}`}
+                                            className={`chat-sys-msg flex flex-col items-center gap-1${highlightMessageId === msg.id ? " chat-msg-highlight" : ""}${isMultiSelectMode && selectableStoredId ? " chat-msg-selectable" : ""}${isSelected ? " is-selected" : ""}`}
+                                            onClick={() => {
+                                                if (isMultiSelectMode && selectableStoredId) {
+                                                    toggleMultiSelectedMessage(selectableStoredId);
+                                                    return;
+                                                }
+                                                setExpandedVoiceCallIds(prev => {
+                                                    const next = new Set(prev);
+                                                    if (next.has(group.startId)) next.delete(group.startId);
+                                                    else next.add(group.startId);
+                                                    return next;
+                                                });
+                                            }}
+                                            onPointerDown={e => {
+                                                if (isMultiSelectMode) return;
+                                                if (e.pointerType === 'mouse' && e.button !== 0) return;
+                                                e.preventDefault();
+                                                const anchor = { x: e.clientX, y: e.clientY };
+                                                startPosRef.current = anchor;
+                                                longPressTriggeredRef.current = false;
+                                                if (longPressTimerRef.current) clearTimeout(longPressTimerRef.current);
+                                                longPressTimerRef.current = setTimeout(() => {
+                                                    longPressTriggeredRef.current = true;
+                                                    openMessageContextMenu(msg.id, anchor);
+                                                    longPressTimerRef.current = null;
+                                                }, 500);
+                                            }}
+                                            onPointerUp={handleMessagePointerUp}
+                                            onPointerCancel={handleMessagePointerCancel}
+                                            onContextMenu={e => {
+                                                if (isMultiSelectMode) {
+                                                    e.preventDefault();
+                                                    return;
+                                                }
+                                                e.preventDefault();
+                                                openMessageContextMenu(msg.id, { x: e.clientX, y: e.clientY });
+                                            }}
+                                        >
+                                            <div className="flex items-center gap-1.5 cursor-pointer py-0.5 px-2.5 rounded-full">
+                                                {isMultiSelectMode && selectableStoredId && (
+                                                    <span className={`chat-multi-select-box${isSelected ? " is-checked" : ""}`} aria-hidden="true">
+                                                        {isSelected && <Check size={12} strokeWidth={2.5} />}
+                                                    </span>
+                                                )}
+                                                <span className="ts-12 text-[var(--c-icon)]">
+                                                    {group.duration ? `已结束${typeLabel} · ${group.duration}` : `已结束${typeLabel}`}
+                                                </span>
+                                                <span className="ts-10 text-[var(--c-icon)]">{isExpanded ? "▾" : "▸"}</span>
+                                            </div>
+                                            {isExpanded && (
+                                                <div className="flex flex-col items-center gap-0.5 ts-11 text-[var(--c-icon)] opacity-85 pt-0.5">
+                                                    {projectedMessages.slice(group.startIdx, group.endIdx + 1).map((sub, subIdx) => (
+                                                        <div key={sub.id || subIdx}>{formatSysMsgForUI(sub.content, sub)}</div>
+                                                    ))}
+                                                </div>
+                                            )}
+                                            {activeMessageId === msg.id && renderDeleteOnlyContextMenu(
+                                                () => {
+                                                    for (let k = group.startIdx; k <= group.endIdx; k++) {
+                                                        const m = projectedMessages[k];
+                                                        if (m) deleteChatMessage(getStoredActionMessageId(m));
+                                                    }
+                                                    syncMessagesFromStorage();
+                                                },
+                                                selectableStoredId ? () => startMultiSelectFromMessage(msg) : undefined,
+                                            )}
+                                        </div>
+                                    </Fragment>
+                                );
+                            }
+
+                            if (isHiddenChatFlowMessage(msg, displayContent)) {
+                                return null;
+                            }
+
+                            const prevMsg = idx > 0 ? projectedMessages[idx - 1] : null;
+                            const showTs = shouldShowTimestamp(msg.createdAt, prevMsg?.createdAt || null);
+
+                            if (role === "system") {
+                                if (msg.mediaType === "memory_write_request") {
+                                    const isSelected = selectableStoredId ? multiDeleteTargetIds.includes(selectableStoredId) : false;
+                                    return (
+                                        <Fragment key={msg.id}>
+                                            {showTs && <div className="chat-timestamp">{formatChatUiTime(msg.createdAt)}</div>}
+                                            <div
+                                                id={`message-${msg.id}`}
+                                                className={`chat-sys-msg flex flex-col items-center relative${highlightMessageId === msg.id ? " chat-msg-highlight" : ""}${isMultiSelectMode && selectableStoredId ? " chat-msg-selectable" : ""}${isSelected ? " is-selected" : ""}`}
+                                                onClick={() => {
+                                                    if (isMultiSelectMode && selectableStoredId) {
+                                                        toggleMultiSelectedMessage(selectableStoredId);
+                                                    }
+                                                }}
+                                                onPointerDown={e => handleMessagePointerDown(e, msg.id)}
+                                                onPointerUp={handleMessagePointerUp}
+                                                onPointerCancel={handleMessagePointerCancel}
+                                                onContextMenu={e => {
+                                                    if (isMultiSelectMode) {
+                                                        e.preventDefault();
+                                                        return;
+                                                    }
+                                                    e.preventDefault();
+                                                    openMessageContextMenu(msg.id, { x: e.clientX, y: e.clientY });
+                                                }}
+                                            >
+                                                <div className="flex items-center gap-2">
+                                                    {isMultiSelectMode && selectableStoredId && (
+                                                        <span className={`chat-multi-select-box${isSelected ? " is-checked" : ""}`} aria-hidden="true">
+                                                            {isSelected && <Check size={12} strokeWidth={2.5} />}
+                                                        </span>
+                                                    )}
+                                                    <MemoryWriteRequestCard
+                                                        msg={msg}
+                                                        onApprove={handleApproveMemoryWrite}
+                                                        onIgnore={handleIgnoreMemoryWrite}
+                                                    />
+                                                </div>
+                                                {activeMessageId === msg.id && renderSystemContextMenu(msg)}
+                                            </div>
+                                        </Fragment>
+                                    );
+                                }
+                                // Pemberitahuan tindakan sistem (kolek/pemberitahuan admin grup): notifikasi sistem kecil berwarna abu-abu di tengah, mendukung tekan lama untuk menghapus
+                                if (ACTION_MEDIA_TYPES.has(msg.mediaType || "")) {
+                                    const isSelected = selectableStoredId ? multiDeleteTargetIds.includes(selectableStoredId) : false;
+                                    return (
+                                        <Fragment key={msg.id}>
+                                            {showTs && <div className="chat-timestamp">{formatChatUiTime(msg.createdAt)}</div>}
+                                            <div
+                                                id={`message-${msg.id}`}
+                                                className={`chat-sys-msg relative${highlightMessageId === msg.id ? " chat-msg-highlight" : ""}${isMultiSelectMode && selectableStoredId ? " chat-msg-selectable" : ""}${isSelected ? " is-selected" : ""}`}
+                                                onClick={() => {
+                                                    if (isMultiSelectMode && selectableStoredId) {
+                                                        toggleMultiSelectedMessage(selectableStoredId);
+                                                    }
+                                                }}
+                                                onPointerDown={e => handleMessagePointerDown(e, msg.id)}
+                                                onPointerUp={handleMessagePointerUp}
+                                                onPointerCancel={handleMessagePointerCancel}
+                                                onContextMenu={e => {
+                                                    if (isMultiSelectMode) {
+                                                        e.preventDefault();
+                                                        return;
+                                                    }
+                                                    e.preventDefault();
+                                                    openMessageContextMenu(msg.id, { x: e.clientX, y: e.clientY });
+                                                }}
+                                            >
+                                                {isMultiSelectMode && selectableStoredId && (
+                                                    <span className={`chat-multi-select-box${isSelected ? " is-checked" : ""}`} aria-hidden="true">
+                                                        {isSelected && <Check size={12} strokeWidth={2.5} />}
+                                                    </span>
+                                                )}
+                                                {displayContent}
+                                                {activeMessageId === msg.id && renderSystemContextMenu(msg)}
+                                            </div>
+                                        </Fragment>
+                                    );
+                                }
+                                if (isSystemInstructionMessage(msg)) {
+                                    const isEditingInstruction = editingMessageId === msg.id;
+                                    const isSelected = selectableStoredId ? multiDeleteTargetIds.includes(selectableStoredId) : false;
+                                    return (
+                                        <Fragment key={msg.id}>
+                                            {showTs && <div className="chat-timestamp">{formatChatUiTime(msg.createdAt)}</div>}
+                                            <div
+                                                id={`message-${msg.id}`}
+                                                className={`chat-sys-msg flex flex-col items-center relative${highlightMessageId === msg.id ? " chat-msg-highlight" : ""}${isMultiSelectMode && selectableStoredId ? " chat-msg-selectable" : ""}${isSelected ? " is-selected" : ""}`}
+                                                onClick={() => {
+                                                    if (isMultiSelectMode && selectableStoredId) {
+                                                        toggleMultiSelectedMessage(selectableStoredId);
+                                                    }
+                                                }}
+                                                onPointerDown={e => {
+                                                    if (isEditingInstruction) return;
+                                                    handleMessagePointerDown(e, msg.id);
+                                                }}
+                                                onPointerUp={handleMessagePointerUp}
+                                                onPointerCancel={handleMessagePointerCancel}
+                                                onContextMenu={e => {
+                                                    if (isMultiSelectMode || isEditingInstruction) {
+                                                        e.preventDefault();
+                                                        return;
+                                                    }
+                                                    e.preventDefault();
+                                                    openMessageContextMenu(msg.id, { x: e.clientX, y: e.clientY });
+                                                }}
+                                            >
+                                                <div className="flex items-center gap-2 w-full justify-center">
+                                                    {isMultiSelectMode && selectableStoredId && (
+                                                        <span className={`chat-multi-select-box${isSelected ? " is-checked" : ""}`} aria-hidden="true">
+                                                            {isSelected && <Check size={12} strokeWidth={2.5} />}
+                                                        </span>
+                                                    )}
+                                                    {isEditingInstruction ? (
+                                                        <div className="chat-system-instruction-card flex flex-col gap-2 w-full">
+                                                            <SystemInstructionCard content={editingContent} />
+                                                            <textarea
+                                                                value={editingContent}
+                                                                onChange={e => setEditingContent(e.target.value)}
+                                                                rows={3}
+                                                                className="ui-input ts-13 w-full"
+                                                            />
+                                                            <div className="flex justify-end gap-2">
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => {
+                                                                        setEditingMessageId(null);
+                                                                        setEditingContent("");
+                                                                    }}
+                                                                    className="ui-btn ui-btn-outline ts-12 px-2.5 py-1"
+                                                                >
+                                                                    取消
+                                                                </button>
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={handleEditMessageSave}
+                                                                    className="ui-btn ui-btn-primary ts-12 px-2.5 py-1"
+                                                                >
+                                                                    保存
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    ) : (
+                                                        <div className="chat-system-instruction-card">
+                                                            <SystemInstructionCard content={msg.content} />
+                                                        </div>
+                                                    )}
+                                                </div>
+                                                {activeMessageId === msg.id && renderSystemContextMenu(msg)}
+                                            </div>
+                                        </Fragment>
+                                    );
+                                }
+                                const isSelected = selectableStoredId ? multiDeleteTargetIds.includes(selectableStoredId) : false;
+                                return (
+                                    <Fragment key={msg.id}>
+                                        {showTs && <div className="chat-timestamp">{formatChatUiTime(msg.createdAt)}</div>}
+                                        <div
+                                            id={`message-${msg.id}`}
+                                            className={`chat-sys-msg relative${highlightMessageId === msg.id ? " chat-msg-highlight" : ""}${isMultiSelectMode && selectableStoredId ? " chat-msg-selectable" : ""}${isSelected ? " is-selected" : ""}`}
+                                            onClick={() => {
+                                                if (isMultiSelectMode && selectableStoredId) {
+                                                    toggleMultiSelectedMessage(selectableStoredId);
+                                                }
+                                            }}
+                                            onPointerDown={e => handleMessagePointerDown(e, msg.id)}
+                                            onPointerUp={handleMessagePointerUp}
+                                            onPointerCancel={handleMessagePointerCancel}
+                                            onContextMenu={e => {
+                                                if (isMultiSelectMode) {
+                                                    e.preventDefault();
+                                                    return;
+                                                }
+                                                e.preventDefault();
+                                                openMessageContextMenu(msg.id, { x: e.clientX, y: e.clientY });
+                                            }}
+                                        >
+                                            {isMultiSelectMode && selectableStoredId && (
+                                                <span className={`chat-multi-select-box${isSelected ? " is-checked" : ""}`} aria-hidden="true">
+                                                    {isSelected && <Check size={12} strokeWidth={2.5} />}
+                                                </span>
+                                            )}
+                                            {msg.mediaType === "music_not_found" ? (
+                                                <>
+                                                    {displayContent} <span className="music-search-link" onClick={() => window.dispatchEvent(new CustomEvent("music-open-search", { detail: { q: msg.mediaData?.musicTitle || "" } }))}>去音乐库搜索</span>
+                                                </>
+                                            ) : displayContent.startsWith("没有找到这个音乐哦~") ? (
+                                                <>
+                                                    没有找到这个音乐哦~ <span className="music-search-link" onClick={() => window.dispatchEvent(new CustomEvent("music-open-search", { detail: { q: "" } }))}>去音乐库搜索</span>
+                                                </>
+                                            ) : formatSysMsgForUI(displayContent, msg)}
+                                            {activeMessageId === msg.id && renderSystemContextMenu(msg)}
+                                        </div>
+                                    </Fragment>
+                                );
+                            }
+
+                            if (msg.isRetracted) {
+                                const who = role === "user" ? "你" : (msg.senderName || character?.name || "对方");
+                                const isSelected = selectableStoredId ? multiDeleteTargetIds.includes(selectableStoredId) : false;
+                                return (
+                                    <Fragment key={msg.id}>
+                                        {showTs && <div className="chat-timestamp">{formatChatUiTime(msg.createdAt)}</div>}
+                                        <div
+                                            id={`message-${msg.id}`}
+                                            className={`chat-sys-msg relative${highlightMessageId === msg.id ? " chat-msg-highlight" : ""}${isMultiSelectMode && selectableStoredId ? " chat-msg-selectable" : ""}${isSelected ? " is-selected" : ""}`}
+                                            onClick={() => {
+                                                if (isMultiSelectMode && selectableStoredId) {
+                                                    toggleMultiSelectedMessage(selectableStoredId);
+                                                }
+                                            }}
+                                            onPointerDown={e => handleMessagePointerDown(e, msg.id)}
+                                            onPointerUp={handleMessagePointerUp}
+                                            onPointerCancel={handleMessagePointerCancel}
+                                            onContextMenu={e => {
+                                                if (isMultiSelectMode) {
+                                                    e.preventDefault();
+                                                    return;
+                                                }
+                                                e.preventDefault();
+                                                openMessageContextMenu(msg.id, { x: e.clientX, y: e.clientY });
+                                            }}
+                                        >
+                                            {isMultiSelectMode && selectableStoredId && (
+                                                <span className={`chat-multi-select-box${isSelected ? " is-checked" : ""}`} aria-hidden="true">
+                                                    {isSelected && <Check size={12} strokeWidth={2.5} />}
+                                                </span>
+                                            )}
+                                            {who}撤回了一条消息
+                                            {activeMessageId === msg.id && renderDeleteOnlyContextMenu(
+                                                () => handleDeleteMessage(storedActionMessageId),
+                                                selectableStoredId ? () => startMultiSelectFromMessage(msg) : undefined,
+                                            )}
+                                        </div>
+                                    </Fragment>
+                                );
+                            }
+
+                            // ── Pesan biasa (user / assistant) ──
+                            const isUser = role === "user";
+                            const senderChar = isUser ? null : (msg.senderCharacterId ? groupCharMap.get(msg.senderCharacterId) : character);
+                            const senderName = isUser ? (userIdentity?.name || "") : (msg.senderName || senderChar?.name || "");
+                            const isStandaloneMedia = isChatVisualMedia(msg) && !displayContent.trim();
+                            const isCardMedia = !isStandaloneMedia && !!msg.mediaType && CHAT_MEDIA_BUBBLE_TYPES.has(msg.mediaType);
+                            const hasStateValues = Boolean(msg.stateValues && msg.stateValues.length > 0);
+                            // Bilah status kustom: cap hanya dicap pada pesan baru yang dibuat saat custom aktif;
+                            // pesan historis/lama tanpa cap tetap merender bilah status bawaan secara stabil
+                            const useCustomStatus = msg.statusRegionMode === "custom" && customStatusActive;
+                            const hasStatusBlock = Boolean(msg.statusPanel) && !useCustomStatus;
+                            const isSelected = selectableStoredId ? multiDeleteTargetIds.includes(selectableStoredId) : false;
+
+                            return (
+                                <Fragment key={msg.id}>
+                                    {showTs && <div className="chat-timestamp">{formatChatUiTime(msg.createdAt)}</div>}
+                                    <div
+                                        id={`message-${msg.id}`}
+                                        className={`chat-msg-row ${role}${highlightMessageId === msg.id ? " chat-msg-highlight" : ""}${isMultiSelectMode && selectableStoredId ? " chat-msg-selectable" : ""}${isSelected ? " is-selected" : ""}`}
+                                        onClick={() => {
+                                            if (isMultiSelectMode && selectableStoredId) {
+                                                toggleMultiSelectedMessage(selectableStoredId);
+                                            }
+                                        }}
+                                    >
+                                        {isMultiSelectMode && selectableStoredId && (
+                                            <span className={`chat-multi-select-box${isSelected ? " is-checked" : ""}`} aria-hidden="true">
+                                                {isSelected && <Check size={12} strokeWidth={2.5} />}
+                                            </span>
+                                        )}
+                                        {!isUser && (
+                                            <div className="chat-avatar">
+                                                {senderChar?.avatar ? (
+                                                    <img src={senderChar.avatar} alt="" className="w-full h-full object-cover" />
                                                 ) : (
-                                                    <User size={20} color="var(--c-text)" />
+                                                    <ChatFallbackAvatar
+                                                        name={senderName}
+                                                        characterId={msg.senderCharacterId || session.contactId}
+                                                        size={38}
+                                                    />
                                                 )}
                                             </div>
                                         )}
-                                    </>
-                                )}
-                            </div>
-                            {/* Voice message: text transcription bubble */}
-                            {renderMsg.mediaType === "audio" && voiceTextIds.has(msg.id) && renderMsg.mediaData?.label && (
-                                <div className={`chat-msg-wrapper`} data-role={uiRole(msg)} style={{ marginTop: -12 }}>
-                                    {msg.role !== "user" && <div className="w-[40px] shrink-0" />}
-                                    <div className="voice-msg-text-bubble">
-                                        <BilingualTextBlock
-                                            text={msg.displayProjected ? (renderMsg.mediaData?.label || "") : renderDisplayText(renderMsg.mediaData?.label || "", msg.role === "user" ? 1 : 2, false)}
-                                            mode="markdown"
-                                            defaultExpanded={session.collapseBilingualTranslation !== false ? false : true}
-                                        />
+                                        <div className={`chat-msg-main ${role}`}>
+                                            {!isUser && session.isGroup && senderName && (
+                                                <div className="chat-group-sender-name">
+                                                    <span>{senderName}</span>
+                                                    {renderGroupRoleBadge(msg.senderCharacterId)}
+                                                </div>
+                                            )}
+
+                                            {/* Rantai penalaran asisten (pintu masuk ringkas satu baris, diklik untuk membuka lembar bawah) */}
+                                            {!isUser && msg.reasoningText && (
+                                                <div className="chat-reasoning-trigger-wrap">
+                                                    <button
+                                                        type="button"
+                                                        className="chat-reasoning-trigger"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            setReasoningSheetText(msg.reasoningText!);
+                                                        }}
+                                                    >
+                                                        <span className="chat-reasoning-trigger-dot" />
+                                                        <span className="chat-reasoning-trigger-label">
+                                                            {reasoningPreviewLine(msg.reasoningText)}
+                                                        </span>
+                                                        <ChevronRight size={14} className="chat-reasoning-trigger-chevron" />
+                                                    </button>
+                                                </div>
+                                            )}
+
+                                            {/* Area lipat asisten: bilah status / monolog batin / nilai status / bilah status kustom */}
+                                            {!isUser && (hasStatusBlock || msg.innerMonologue || hasStateValues || (useCustomStatus && msg.statusPanel)) && (
+                                                <div className="chat-folded-bar">
+                                                    <div className="flex flex-wrap gap-1.5">
+                                                        {hasStatusBlock && (
+                                                            <button
+                                                                onClick={(e) => { e.stopPropagation(); setExpandedThinkingId(prev => prev === `${msg.id}_status` ? null : `${msg.id}_status`); }}
+                                                                className={`chat-folded-pill${expandedMonologueId === `${msg.id}_status` ? " is-active" : ""}`}
+                                                            >
+                                                                <span>✦</span>
+                                                                <span>状态栏</span>
+                                                            </button>
+                                                        )}
+                                                        {msg.innerMonologue && (
+                                                            <button
+                                                                onClick={(e) => { e.stopPropagation(); setExpandedThinkingId(prev => prev === `${msg.id}_mono` ? null : `${msg.id}_mono`); }}
+                                                                className={`chat-folded-pill${expandedMonologueId === `${msg.id}_mono` ? " is-active" : ""}`}
+                                                            >
+                                                                <span>💭</span>
+                                                                <span>内心独白</span>
+                                                            </button>
+                                                        )}
+                                                        {hasStateValues && (
+                                                            <button
+                                                                onClick={(e) => { e.stopPropagation(); setExpandedThinkingId(prev => prev === `${msg.id}_state` ? null : `${msg.id}_state`); }}
+                                                                className={`chat-folded-pill${expandedMonologueId === `${msg.id}_state` ? " is-active" : ""}`}
+                                                            >
+                                                                <span>📊</span>
+                                                                <span>状态值</span>
+                                                            </button>
+                                                        )}
+                                                    </div>
+                                                    {hasStatusBlock && expandedMonologueId === `${msg.id}_status` && (
+                                                        <div className="chat-folded-content">
+                                                            <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>
+                                                                {msg.statusPanel!}
+                                                            </ReactMarkdown>
+                                                        </div>
+                                                    )}
+                                                    {msg.innerMonologue && expandedMonologueId === `${msg.id}_mono` && (
+                                                        <div className="chat-folded-content">
+                                                            {msg.innerMonologue}
+                                                        </div>
+                                                    )}
+                                                    {hasStateValues && expandedMonologueId === `${msg.id}_state` && (
+                                                        <div className="chat-folded-content">
+                                                            <StateValuesPanel values={msg.stateValues!} />
+                                                        </div>
+                                                    )}
+                                                    {useCustomStatus && msg.statusPanel && (
+                                                        <CustomStatusFrame
+                                                            config={statusRegionCfg}
+                                                            statusPanel={msg.statusPanel}
+                                                            innerMonologue={msg.innerMonologue}
+                                                            stateValues={msg.stateValues}
+                                                            rawResponseText={msg.rawResponseText}
+                                                            sessionId={session.id}
+                                                            characterId={msg.senderCharacterId || session.contactId}
+                                                            messageId={msg.id}
+                                                        />
+                                                    )}
+                                                </div>
+                                            )}
+
+                                            {/* Edit mode vs normal display */}
+                                            {editingMessageId === msg.id ? (
+                                                <div className="flex flex-col gap-1.5 w-full max-w-[260px]">
+                                                    <textarea
+                                                        value={editingContent}
+                                                        onChange={e => setEditingContent(e.target.value)}
+                                                        onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleEditMessageSave(); } }}
+                                                        className="ui-input ts-13 py-1.5 px-2.5 w-full"
+                                                        rows={2}
+                                                        autoFocus
+                                                    />
+                                                    <div className="flex gap-1.5 justify-end">
+                                                        <button onClick={() => setEditingMessageId(null)} className="ui-btn ui-btn-outline ts-11 py-[3px] px-2">取消</button>
+                                                        <button onClick={handleEditMessageSave} className="ui-btn ui-btn-primary ts-11 py-[3px] px-2">保存</button>
+                                                    </div>
+                                                </div>
+                                            ) : (
+                                                <div
+                                                    onPointerDown={e => handleMessagePointerDown(e, msg.id)}
+                                                    onPointerUp={handleMessagePointerUp}
+                                                    onPointerCancel={handleMessagePointerCancel}
+                                                    onContextMenu={e => {
+                                                        if (isMultiSelectMode) {
+                                                            e.preventDefault();
+                                                            return;
+                                                        }
+                                                        e.preventDefault();
+                                                        openMessageContextMenu(msg.id, { x: e.clientX, y: e.clientY });
+                                                    }}
+                                                    className={`chat-bubble ${role}${isStandaloneMedia || isCardMedia ? " chat-bubble-media" : ""}`}
+                                                    style={isStandaloneMedia ? STANDALONE_CARD_BUBBLE_STYLE : undefined}
+                                                    data-media-type={msg.mediaType || undefined}
+                                                >
+                                                    <MessageBubble
+                                                        msg={msg}
+                                                        displayContent={displayContent}
+                                                        stickerReady={stickerReady}
+                                                        isUser={isUser}
+                                                        characterId={session.contactId}
+                                                        characterIds={session.isGroup ? session.participantIds : [session.contactId]}
+                                                        characterName={senderName || character?.name || "对方"}
+                                                        userName={userIdentity?.name || "你"}
+                                                        showVoiceText={voiceTextIds.has(msg.id)}
+                                                        onToggleVoiceText={() => setVoiceTextIds(prev => { const next = new Set(prev); if (next.has(msg.id)) next.delete(msg.id); else next.add(msg.id); return next; })}
+                                                        onJumpToQuote={jumpToStoredMessage}
+                                                        onPlayMusic={handleMusicCardPlay}
+                                                        onMediaDetail={setMediaDetailMsg}
+                                                        onSendMessage={(content) => handleSendText(content)}
+                                                        onOpenCustomApp={(targetSessionId, payload) => {
+                                                            window.dispatchEvent(new CustomEvent("open-app", {
+                                                                detail: {
+                                                                    appId: toCustomAppIconId(payload.appId),
+                                                                    launchContext: {
+                                                                        source: "chat_app_card",
+                                                                        sessionId: targetSessionId,
+                                                                        characterId: session.contactId,
+                                                                        isGroup: Boolean(session.isGroup),
+                                                                        ...payload,
+                                                                    },
+                                                                },
+                                                            }));
+                                                        }}
+                                                        onRedPacketAction={(actionType, targetMsg) => {
+                                                            const charN = senderName || character?.name || "对方";
+                                                            const userN = userIdentity?.name || "你";
+                                                            const sysText = actionType === "accept_red_packet"
+                                                                ? `${userN}领取了${charN}的红包`
+                                                                : actionType === "accept_transfer"
+                                                                    ? `${userN}领取了${charN}的转账`
+                                                                    : actionType === "accept_payment_request"
+                                                                        ? `${userN}接受了${charN}的代付请求`
+                                                                        : actionType === "decline_payment_request"
+                                                                            ? `${userN}拒绝了${charN}的代付请求`
+                                                                            : `${userN}退回了${charN}的转账`;
+                                                            let updatedMediaData = {
+                                                                ...targetMsg.mediaData,
+                                                                status: actionType === "accept_red_packet"
+                                                                    ? ("opened" as const)
+                                                                    : actionType === "accept_transfer"
+                                                                        ? ("received" as const)
+                                                                        : actionType === "accept_payment_request"
+                                                                            ? ("paid" as const)
+                                                                            : ("declined" as const),
+                                                            };
+                                                            if (actionType === "accept_payment_request" || actionType === "decline_payment_request") {
+                                                                settleShoppingPaymentRequest({
+                                                                    orderId: targetMsg.mediaData?.shoppingOrderId,
+                                                                    requestId: targetMsg.mediaData?.paymentRequestId,
+                                                                    accepted: actionType === "accept_payment_request",
+                                                                    payerCharacterId: GROUP_SELF_KEY,
+                                                                    payerCharacterName: userN,
+                                                                });
+                                                                updatedMediaData = {
+                                                                    ...updatedMediaData,
+                                                                    paymentResolvedAt: new Date().toISOString(),
+                                                                    paymentPayerId: GROUP_SELF_KEY,
+                                                                    paymentPayerName: userN,
+                                                                };
+                                                            }
+                                                            updateMessageMediaData(targetMsg.id, updatedMediaData);
+                                                            let creditedMsg: ChatMessage = { ...targetMsg, mediaData: updatedMediaData };
+                                                            if (actionType === "accept_red_packet" || actionType === "accept_transfer") {
+                                                                creditedMsg = creditIncomingMoneyMessage(creditedMsg, actionType);
+                                                            }
+                                                            setMessages(prev => prev.map(m => m.id === targetMsg.id ? creditedMsg : m));
+                                                            // Memasukkan pemberitahuan tindakan ke riwayat agar AI mengetahuinya
+                                                            const sysMsg = pushChatMessage({
+                                                                sessionId: session.id,
+                                                                role: "user",
+                                                                content: sysText,
+                                                                mediaType: actionType as ChatMessage["mediaType"],
+                                                            });
+                                                            setMessages(prev => [...prev, sysMsg]);
+                                                            setPendingGenerate(true);
+                                                        }}
+                                                    />
+                                                </div>
+                                            )}
+
+                                            {/* Menu konteks melayang */}
+                                            {activeMessageId === msg.id && renderBubbleContextMenu(msg)}
+                                        </div>
                                     </div>
-                                    {msg.role === "user" && <div className="w-[40px] shrink-0" />}
-                                </div>
-                            )}
-                            {/* 状态栏：一律裸渲染，不套便利贴外框（自定义模式下交给用户的渲染代码，
-                                否则 [状态栏] 原文直接走 markdown/内联 HTML，让 AI 直出的卡片自己当外框）。
-                                状态值跟内心独白走（留在便利贴里）；这轮没有内心独白时便利贴不出现，
-                                数值裸放在状态栏上方。 */}
-                            {hasFoldedPanel && expandedMonologueId === msg.id
-                                && (renderMsg.statusPanel || (!renderMsg.innerMonologue && cardStateValues && cardStateValues.length > 0)) && (
-                                <div className="chat-status-bare">
-                                    {!renderMsg.innerMonologue && cardStateValues && cardStateValues.length > 0 && (
-                                        <StateValuesPanel stateValues={cardStateValues} />
-                                    )}
-                                    {renderMsg.statusPanel && (
-                                        msg.statusRegionMode === "custom" && statusRegionCfg.renderHtml.trim() ? (
-                                            <CustomStatusFrame html={statusRegionCfg.renderHtml} raw={renderMsg.statusPanel} />
-                                        ) : (
-                                            <BilingualTextBlock text={msg.displayProjected ? renderMsg.statusPanel : renderDisplayText(renderMsg.statusPanel, 6, false)} mode="markdown" defaultExpanded={session.collapseBilingualTranslation !== false ? false : true} />
-                                        )
-                                    )}
-                                </div>
-                            )}
-                            {/* Inner monologue card (sticky note / journal style) */}
-                            {hasFoldedPanel && expandedMonologueId === msg.id && renderMsg.innerMonologue && (
-                                <div className="chat-thought-card">
-                                    {/* Decorative washi tape */}
-                                    <div className="chat-thought-tape-left" />
-                                    <div className="chat-thought-tape-right" />
-                                    {/* Title */}
-                                    <div className="chat-thought-title">
-                                        💭 内心独白
-                                    </div>
-                                    {/* State values panel */}
-                                    {cardStateValues && cardStateValues.length > 0 && (
-                                        <StateValuesPanel stateValues={cardStateValues} />
-                                    )}
-                                    <div className="chat-thought-body">
-                                        <BilingualTextBlock text={msg.displayProjected ? renderMsg.innerMonologue : renderDisplayText(renderMsg.innerMonologue, 6, false)} mode="markdown" defaultExpanded={session.collapseBilingualTranslation !== false ? false : true} />
-                                    </div>
-                                    {/* Signature */}
-                                    <div className="chat-thought-sig">
-                                        — {session.isGroup ? (msg.senderName || "群成员") : (character?.name || "TA")}
-                                    </div>
-                                </div>
-                            )}
-                        </div>
-                    );
-                })}
-                {/* 流式生成预览：生成中实时显示原文增量，结束后由正式消息替换 */}
-                {!offlineMode && streamPreview && (
-                    <div className="chat-stream-preview" data-ui="stream-preview">
-                        {session.isGroup && streamPreview.parts && streamPreview.parts.length > 0 ? (
-                            /* 按空行定型：写完的段落立即成为独立气泡（与最终拆条同规则），只有最后一段带光标打字 */
-                            streamPreview.parts.map((part, i) => {
-                                const senderChar = groupCharMap.get(part.characterId) || character;
-                                const isLastPart = i === (streamPreview.parts?.length ?? 0) - 1;
-                                return part.texts.map((segText, j) => {
-                                    const isTyping = isLastPart && j === part.texts.length - 1;
-                                    return (
-                                        <div key={`stream-${part.characterId}-${i}-${j}`} className="chat-msg-wrapper" data-role="assistant">
-                                            <div className="chat-msg-avatar flex flex-col items-center gap-1 shrink-0">
-                                                <div className="w-[40px] h-[40px] rounded-[20px] bg-[var(--c-input)] overflow-hidden">
-                                                    {senderChar?.avatar ? <img src={senderChar.avatar} className="w-full h-full object-cover" alt="" /> : <ChatFallbackAvatar />}
+                                </Fragment>
+                            );
+                        })}
+
+                        {/* Gelembung pratinjau pembuatan streaming online (chat pribadi / grup): langsung menghilang saat teks penuh tiba, digantikan oleh pesan asli di atas */}
+                        {streamPreview && !isMultiSelectMode && (
+                            streamPreview.parts ? (
+                                streamPreview.parts.map((part, pIdx) => {
+                                    const senderChar = groupCharMap.get(part.characterId);
+                                    const lastIdx = part.texts.length - 1;
+                                    return part.texts.map((seg, sIdx) => {
+                                        const isTypingSeg = sIdx === lastIdx;
+                                        return (
+                                            <div key={`stream-${pIdx}-${sIdx}`} className="chat-msg-row assistant">
+                                                <div className="chat-avatar">
+                                                    {senderChar?.avatar ? (
+                                                        <img src={senderChar.avatar} alt="" className="w-full h-full object-cover" />
+                                                    ) : (
+                                                        <ChatFallbackAvatar name={part.characterName} characterId={part.characterId} size={38} />
+                                                    )}
+                                                </div>
+                                                <div className="chat-msg-main assistant">
+                                                    {sIdx === 0 && part.characterName && (
+                                                        <div className="chat-group-sender-name">
+                                                            <span>{part.characterName}</span>
+                                                            {renderGroupRoleBadge(part.characterId)}
+                                                        </div>
+                                                    )}
+                                                    <div className={`chat-bubble assistant chat-streaming-bubble${isTypingSeg ? " is-typing" : ""}`}>
+                                                        <BilingualTextBlock text={seg} mode="plain" defaultExpanded={true} />
+                                                    </div>
                                                 </div>
                                             </div>
-                                            <div className="chat-msg-content-wrap flex flex-col min-w-0 max-w-[70%]">
-                                                <span className="chat-group-sender-name">{part.characterName}</span>
-                                                <div className="chat-bubble-role-assistant chat-stream-bubble break-words rounded-md px-3 py-2">
-                                                    {/* 流式预览用轻量 pre-wrap 渲染：避免每帧跑 markdown/双语解析导致闪烁卡顿 */}
-                                                    <div className="chat-stream-text whitespace-pre-wrap break-words">{segText}</div>
-                                                    {isTyping && <span className="chat-stream-cursor" aria-hidden="true" />}
+                                        );
+                                    });
+                                })
+                            ) : (
+                                (streamPreview.texts || []).map((seg, sIdx, arr) => {
+                                    const isTypingSeg = sIdx === arr.length - 1;
+                                    return (
+                                        <div key={`stream-${sIdx}`} className="chat-msg-row assistant">
+                                            <div className="chat-avatar">
+                                                {character?.avatar ? (
+                                                    <img src={character.avatar} alt="" className="w-full h-full object-cover" />
+                                                ) : (
+                                                    <ChatFallbackAvatar name={character?.name || "对方"} characterId={session.contactId} size={38} />
+                                                )}
+                                            </div>
+                                            <div className="chat-msg-main assistant">
+                                                <div className={`chat-bubble assistant chat-streaming-bubble${isTypingSeg ? " is-typing" : ""}`}>
+                                                    <BilingualTextBlock text={seg} mode="plain" defaultExpanded={true} />
                                                 </div>
                                             </div>
                                         </div>
                                     );
-                                });
-                            })
-                        ) : streamPreview.texts && streamPreview.texts.length > 0 ? (
-                            streamPreview.texts.map((segText, j) => {
-                                const isTyping = j === (streamPreview.texts?.length ?? 0) - 1;
-                                return (
-                                    <div key={`stream-seg-${j}`} className="chat-msg-wrapper" data-role="assistant">
-                                        <div className="chat-msg-avatar flex flex-col items-center gap-1 shrink-0">
-                                            <div className="w-[40px] h-[40px] rounded-[20px] bg-[var(--c-input)] overflow-hidden">
-                                                {character?.avatar ? <img src={character.avatar} className="w-full h-full object-cover" alt="" /> : <ChatFallbackAvatar />}
-                                            </div>
-                                        </div>
-                                        <div className="chat-msg-content-wrap flex flex-col min-w-0 max-w-[70%]">
-                                            <div className="chat-bubble-role-assistant chat-stream-bubble break-words rounded-md px-3 py-2">
-                                                {/* 流式预览用轻量 pre-wrap 渲染：避免每帧跑 markdown/双语解析导致闪烁卡顿 */}
-                                                <div className="chat-stream-text whitespace-pre-wrap break-words">{segText}</div>
-                                                {isTyping && <span className="chat-stream-cursor" aria-hidden="true" />}
-                                            </div>
-                                        </div>
-                                    </div>
-                                );
-                            })
-                        ) : null}
-                    </div>
+                                })
+                            )
+                        )}
+                    </>
                 )}
-                {/* Scroll anchor: browser keeps this in view when content above changes height */}
-                <div style={{ overflowAnchor: 'auto', height: 1 }} />
+
+                {/* Slot plugin di bagian bawah daftar pesan */}
+                <ChatPluginSlot name="chat.messageListBottom" slotProps={{ isGroup, offlineMode }} />
             </div>
 
-            {/* Input Bar — absolute at bottom, same layer as header */}
-            {isMultiSelectMode && !offlineMode && (
-                <div className="chat-multi-select-bar chat-room-main-pane" data-ui="multi-select">
+            {/* Efek layar penuh (hujan emoji / kembang api / dadu), tidak mengganggu klik tombol di bawah */}
+            <ChatScreenEffectOverlay
+                effect={activeScreenEffect}
+                onDone={() => setActiveScreenEffect(null)}
+            />
+
+            {/* Panel bawah: bilah aksi multi-pilih atau bilah input normal */}
+            {isMultiSelectMode ? (
+                <div className="chat-multi-select-bar chat-room-main-pane" data-ui="multi-select-bar">
                     <button
-                        type="button"
-                        className="chat-multi-select-icon-btn"
                         onClick={cancelMultiSelect}
-                        aria-label="退出多选"
-                        title="退出多选"
+                        className="ui-btn ui-btn-outline"
                     >
-                        <X size={20} strokeWidth={1.8} />
+                        取消
                     </button>
-                    <div className="chat-multi-select-summary">
-                        <strong>已选 {selectedMessageIds.size} 条</strong>
-                        <span>
-                            {multiDeleteTargetIds.length > selectedMessageIds.size
-                                ? `实际删除 ${multiDeleteTargetIds.length} 条，含隐藏历史`
-                                : `实际删除 ${multiDeleteTargetIds.length} 条`}
-                        </span>
-                    </div>
                     <button
-                        type="button"
-                        className="chat-multi-select-delete-btn"
-                        disabled={selectedMessageIds.size === 0 || multiDeleteTargetIds.length === 0}
                         onClick={confirmMultiDelete}
+                        className="ui-btn ui-btn-danger"
                     >
-                        <Trash2 size={18} strokeWidth={1.8} />
-                        删除
+                        删除 ({multiDeleteTargetIds.length})
                     </button>
                 </div>
-            )}
-            {!isMultiSelectMode && (offlineMode ? (
+            ) : offlineMode ? (
                 <OfflineTextInputBar
-                    key={session.id}
                     ref={offlineTextInputRef}
                     isOfflineGenerating={isOfflineGenerating}
-                    isSpectator={!!session.isGroup && !!session.isSpectator}
+                    isSpectator={Boolean(session.isGroup && session.isSpectator)}
                     showEmojiPanel={showEmojiPanel}
                     enterToSendEnabled={enterToSendEnabled}
                     onToggleOfflineMode={toggleOfflineMode}
                     onCloseEmojiPanel={() => setShowEmojiPanel(false)}
-                    onToggleEmojiPanel={() => { setShowEmojiPanel(!showEmojiPanel); setShowStickerPanel(false); setShowPlusMenu(false); }}
+                    onToggleEmojiPanel={() => setShowEmojiPanel(prev => !prev)}
                     onSendText={handleOfflineSend}
                     onStopGeneration={clearOfflineGeneration}
                 />
             ) : (
-            <ChatTextInputBar
-                ref={chatTextInputRef}
-                characterName={character?.name || "对方"}
-                characterId={session.contactId}
-	                stickerCharacterIds={session.isGroup ? session.participantIds : undefined}
-	                isGroup={!!session.isGroup}
-	                isSpectator={!!session.isGroup && !!session.isSpectator}
-	                muteUntilMs={session.isGroup && session.groupMutes?.[GROUP_SELF_KEY] ? new Date(session.groupMutes[GROUP_SELF_KEY]).getTime() : 0}
-	                isGenerating={isGenerating}
-	                theaterMode={theaterMode}
-	                enterToSendEnabled={enterToSendEnabled}
-	                quotingMessage={quotingMessage}
-                showEmojiPanel={showEmojiPanel}
-                showStickerPanel={showStickerPanel}
-                showPlusMenu={showPlusMenu}
-                customPlusActions={customPlusActions}
-                onClearQuote={() => setQuotingMessage(null)}
-                onToggleOfflineMode={toggleOfflineMode}
-                onClosePanels={() => { setShowEmojiPanel(false); setShowStickerPanel(false); setShowPlusMenu(false); }}
-	                onToggleEmojiPanel={() => { setShowEmojiPanel(!showEmojiPanel); setShowStickerPanel(false); setShowPlusMenu(false); }}
-	                onToggleStickerPanel={() => { setShowStickerPanel(!showStickerPanel); setShowEmojiPanel(false); setShowPlusMenu(false); }}
-	                onTogglePlusMenu={() => { setShowPlusMenu(!showPlusMenu); setShowEmojiPanel(false); setShowStickerPanel(false); }}
-	                onToggleTheaterMode={toggleTheaterMode}
-	                onCloseTheaterMode={closeTheaterMode}
-	                onOpenRichModal={(modal) => { setShowPlusMenu(false); setRichModal(modal); }}
-                onOpenCustomPlusAction={handleOpenCustomPlusAction}
-                onStartVideoCall={() => { cancelFollowUp(session.id); setShowPlusMenu(false); setCallInitiator("user"); setShowVideoCall(true); }}
-                onStartVoiceCall={() => { cancelFollowUp(session.id); setShowPlusMenu(false); setCallInitiator("user"); setShowVoiceCall(true); }}
-                onSendText={handleSendText}
-                onStopGeneration={clearStuckGeneration}
-                onTriggerAIResponse={triggerAIResponse}
-                onSendSticker={(name, url) => { setShowStickerPanel(false); sendRichMessage("sticker", { label: name, stickerUrl: url }); }}
-            />
-            ))}
+                <ChatTextInputBar
+                    ref={chatTextInputRef}
+                    characterName={character?.name || "对方"}
+                    characterId={session.contactId}
+                    stickerCharacterIds={session.isGroup ? session.participantIds : undefined}
+                    isGroup={Boolean(session.isGroup)}
+                    isSpectator={Boolean(session.isGroup && session.isSpectator)}
+                    muteUntilMs={session.isGroup ? (session.groupMutes?.[GROUP_SELF_KEY] || 0) : 0}
+                    isGenerating={isGenerating}
+                    theaterMode={theaterMode}
+                    enterToSendEnabled={enterToSendEnabled}
+                    quotingMessage={quotingMessage}
+                    showEmojiPanel={showEmojiPanel}
+                    showStickerPanel={showStickerPanel}
+                    showPlusMenu={showPlusMenu}
+                    customPlusActions={customPlusActions}
+                    onClearQuote={() => setQuotingMessage(null)}
+                    onToggleOfflineMode={toggleOfflineMode}
+                    onClosePanels={() => {
+                        setShowPlusMenu(false);
+                        setShowEmojiPanel(false);
+                        setShowStickerPanel(false);
+                    }}
+                    onToggleEmojiPanel={() => {
+                        setShowEmojiPanel(prev => !prev);
+                        setShowStickerPanel(false);
+                        setShowPlusMenu(false);
+                    }}
+                    onToggleStickerPanel={() => {
+                        setShowStickerPanel(prev => !prev);
+                        setShowEmojiPanel(false);
+                        setShowPlusMenu(false);
+                    }}
+                    onTogglePlusMenu={() => {
+                        setShowPlusMenu(prev => !prev);
+                        setShowEmojiPanel(false);
+                        setShowStickerPanel(false);
+                    }}
+                    onToggleTheaterMode={toggleTheaterMode}
+                    onCloseTheaterMode={closeTheaterMode}
+                    onOpenRichModal={(modal) => {
+                        setRichModal(modal);
+                        setShowPlusMenu(false);
+                    }}
+                    onOpenCustomPlusAction={handleOpenCustomPlusAction}
+                    onStartVideoCall={() => {
+                        setCallInitiator("user");
+                        setShowVideoCall(true);
+                        setShowPlusMenu(false);
+                    }}
+                    onStartVoiceCall={() => {
+                        setCallInitiator("user");
+                        setShowVoiceCall(true);
+                        setShowPlusMenu(false);
+                    }}
+                    onSendText={handleSendText}
+                    onStopGeneration={clearStuckGeneration}
+                    onTriggerAIResponse={() => void triggerAIResponse()}
+                    onSendSticker={(name, url) => sendRichMessage("sticker", { label: name, ...(url ? { stickerUrl: url } : {}) }, "", url)}
+                />
+            )}
 
+            {/* Modal media kaya */}
+            {richModal === "photo" && (
+                <PhotoInputModal
+                    onClose={() => setRichModal(null)}
+                    onSend={(desc, dataUrl) => sendRichMessage("image", { label: desc }, "", dataUrl)}
+                />
+            )}
+            {richModal === "text_photo" && (
+                <TextPhotoModal
+                    onClose={() => setRichModal(null)}
+                    onSend={(text) => sendRichMessage("image", { label: text, textPhoto: true }, text)}
+                />
+            )}
+            {richModal === "system_instruction" && (
+                <SystemInstructionModal
+                    onClose={() => setRichModal(null)}
+                    onSend={(text) => sendSystemInstruction(text)}
+                />
+            )}
+            {richModal === "red_packet" && (
+                <RedPacketModal
+                    type="red_packet"
+                    isGroup={Boolean(session.isGroup)}
+                    onClose={() => setRichModal(null)}
+                    onSend={(amount, note, count) => {
+                        if (isGenerating) {
+                            showChatToast("请先等待对方回复");
+                            return false;
+                        }
+                        return sendRichMessage("red_packet", {
+                            amount,
+                            label: note || "恭喜发财",
+                            status: "pending",
+                            senderName: userIdentity?.name || "你",
+                            ...(count ? { count, claimedBy: [] } : {}),
+                        });
+                    }}
+                />
+            )}
+            {richModal === "transfer_target" && (
+                <TransferTargetModal
+                    title="选择转账对象"
+                    characters={groupCharacters}
+                    onClose={() => setRichModal(null)}
+                    onSelect={(char) => {
+                        setTransferTarget(char);
+                        setRichModal("transfer");
+                    }}
+                />
+            )}
+            {richModal === "transfer" && (
+                <RedPacketModal
+                    type="transfer"
+                    targetName={transferTarget?.name}
+                    onClose={() => { setRichModal(null); setTransferTarget(null); }}
+                    onSend={(amount, note) => {
+                        if (isGenerating) {
+                            showChatToast("请先等待对方回复");
+                            return false;
+                        }
+                        const sent = sendRichMessage("transfer", {
+                            amount,
+                            label: note || "转账",
+                            status: "pending",
+                            senderName: userIdentity?.name || "你",
+                            ...(transferTarget ? { recipientId: transferTarget.id, recipientName: transferTarget.name } : {}),
+                        });
+                        if (sent) setTransferTarget(null);
+                        return sent;
+                    }}
+                />
+            )}
+            {richModal === "gift" && (
+                <GiftPickerModal
+                    isGroup={Boolean(session.isGroup)}
+                    characters={groupCharacters}
+                    deliveredGifts={availableShoppingGifts}
+                    onClose={() => setRichModal(null)}
+                    onSend={sendShoppingGiftMessage}
+                    onOpenShop={() => {
+                        setRichModal(null);
+                        window.dispatchEvent(new CustomEvent("open-app", { detail: { appId: "shopping" } }));
+                    }}
+                />
+            )}
+            {richModal === "location" && (
+                <LocationInputModal
+                    onClose={() => setRichModal(null)}
+                    onSend={(place, address) => sendRichMessage("location", { label: place, address })}
+                />
+            )}
+            {richModal === "voice_msg" && (
+                <VoiceRecordModal
+                    onClose={() => setRichModal(null)}
+                    onSend={(text, duration) => sendRichMessage("audio", { label: text, duration })}
+                />
+            )}
+
+            {/* Modal detail amplop merah / transfer */}
+            {mediaDetailMsg && (
+                <MediaDetailModal
+                    msg={mediaDetailMsg}
+                    characterName={character?.name || "对方"}
+                    userName={userIdentity?.name || "你"}
+                    onClose={() => setMediaDetailMsg(null)}
+                />
+            )}
+
+            {/* Modal dialog konfirmasi hapus multi-pilih */}
             {showConfirmMultiDelete && (
                 <ConfirmDialog
-                    title="删除选中消息？"
-                    message={
-                        multiDeleteTargetIds.length > selectedMessageIds.size
-                            ? `将删除已选消息，并一并删除相邻已选消息之间的隐藏历史。实际删除 ${multiDeleteTargetIds.length} 条，删除后无法恢复。`
-                            : `将删除已选的 ${multiDeleteTargetIds.length} 条消息，删除后无法恢复。`
-                    }
-                    icon={AlertCircle}
-                    variant="danger"
-                    confirmLabel="删除"
-                    cancelLabel="取消"
+                    title="确认删除"
+                    message={`确定要删除选中的 ${multiDeleteTargetIds.length} 条历史记录吗？`}
+                    confirmText="确认删除"
+                    cancelText="取消"
+                    danger
                     onConfirm={handleMultiDeleteConfirmed}
                     onCancel={() => setShowConfirmMultiDelete(false)}
                 />
             )}
 
-            {/* Settings Panel — portaled outside session-scoped CSS, preserves chat room mount */}
-            {showSettings && wrapperRef.current?.parentElement && createPortal(
-                <div className="chat-settings-layer absolute inset-0 z-50">
-                    <ChatSettingsPanel
-                        session={session}
-                        onClose={() => {
-                            setShowSettings(false);
-                            // Reload messages in case history was cleared
-                            syncMessagesFromStorage();
-                        }}
-                        onJumpToMessage={(messageId) => {
-                            setShowSettings(false);
-                            jumpToStoredMessage(messageId);
-                        }}
-                        onToolHistoryCleared={syncMessagesFromStorage}
-                        offlineHistoryBusy={isOfflineGenerating}
-                        onOfflineHistoryCleared={() => {
-                            setOfflineTurns([]);
-                            setOfflineVisibleCount(OFFLINE_INITIAL_LOAD);
-                            setPendingOfflineUserText("");
-                            offlineGenerationInputRef.current = "";
-                            setActiveOfflineTarget(null);
-                            setContextMenuAnchor(null);
-                            setEditingOfflineTarget(null);
-                            setEditingOfflineContent("");
-                            showChatToast("已清空线下聊天记录");
-                        }}
-                        onDeleteFriend={() => onBack()}
-                        onSessionDeleted={() => {
-                            setShowSettings(false);
-                            (onDeleted ?? onBack)();
-                        }}
-                    />
-                </div>,
-                wrapperRef.current.parentElement
-            )}
+            {/* Modal dialog gagal pembuatan gambar otomatis */}
+            <GeneratedImageErrorDialog
+                message={imageGenerationFailure}
+                onClose={() => setImageGenerationFailure(null)}
+            />
 
-            {activeCustomChatPlus && activeCustomChatPlus.presentation === "none" && (
-                <div className="chat-custom-app-headless" aria-hidden="true">
-                    <CustomAppRunner
-                        app={activeCustomChatPlus.app}
-                        launchContext={activeCustomChatPlus.launchContext}
-                        embedded
-                        onClose={() => setActiveCustomChatPlus(null)}
-                        onNotice={showChatToast}
-                    />
+            {/* Lembar bawah proses berpikir (rantai penalaran) */}
+            {reasoningSheetText !== null && (
+                <div
+                    className="chat-reasoning-sheet-backdrop"
+                    onClick={() => setReasoningSheetText(null)}
+                >
+                    <div
+                        className="chat-reasoning-sheet"
+                        onClick={e => e.stopPropagation()}
+                    >
+                        <div className="chat-reasoning-sheet-header">
+                            <span className="chat-reasoning-sheet-title">思考过程</span>
+                            <div className="chat-reasoning-sheet-actions">
+                                <button
+                                    type="button"
+                                    className={`chat-reasoning-sheet-translate${reasoningTranslation ? " is-translated" : ""}`}
+                                    onClick={() => void handleTranslateReasoning()}
+                                    disabled={reasoningTranslating}
+                                >
+                                    {reasoningTranslating ? (
+                                        <Loader2 size={14} className="animate-spin" />
+                                    ) : (
+                                        <Languages size={14} />
+                                    )}
+                                    <span>{reasoningTranslating ? "翻译中" : reasoningTranslation ? "取消翻译" : "翻译"}</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    className="chat-reasoning-sheet-close"
+                                    onClick={() => setReasoningSheetText(null)}
+                                    aria-label="关闭"
+                                >
+                                    <X size={18} />
+                                </button>
+                            </div>
+                        </div>
+                        {reasoningTranslation && (
+                            <div className="chat-reasoning-mode-bar">
+                                {(["both", "zh", "orig"] as const).map(mode => (
+                                    <button
+                                        key={mode}
+                                        type="button"
+                                        className={`chat-reasoning-mode-btn${reasoningViewMode === mode ? " is-active" : ""}`}
+                                        onClick={() => setReasoningViewMode(mode)}
+                                    >
+                                        {mode === "both" ? "中英对照" : mode === "zh" ? "仅中文" : "仅原文"}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                        <div className="chat-reasoning-sheet-body">
+                            {reasoningTranslateError && (
+                                <div className="chat-reasoning-translate-error">{reasoningTranslateError}</div>
+                            )}
+                            {reasoningTranslation ? (
+                                <>
+                                    {reasoningViewMode !== "orig" && (
+                                        <div className="chat-reasoning-translated-block">{reasoningTranslation}</div>
+                                    )}
+                                    {reasoningViewMode === "both" && <div className="chat-reasoning-divider" />}
+                                    {reasoningViewMode !== "zh" && reasoningSheetText}
+                                </>
+                            ) : (
+                                reasoningSheetText
+                            )}
+                        </div>
+                    </div>
                 </div>
             )}
 
-            {activeCustomChatPlus && activeCustomChatPlus.presentation !== "none" && (
+            {/* Modal / panel aksi tambah (+) aplikasi kustom */}
+            {activeCustomChatPlus && (
                 <div
-                    className={`chat-custom-app-layer is-${activeCustomChatPlus.presentation}`}
-                    role="presentation"
+                    className={`chat-custom-plus-backdrop${activeCustomChatPlus.presentation === "modal" ? " is-modal" : " is-panel"}`}
                     onClick={() => setActiveCustomChatPlus(null)}
                 >
                     <div
-                        className="chat-custom-app-shell"
-                        role="dialog"
-                        aria-modal="true"
-                        aria-label={activeCustomChatPlus.action.label}
-                        style={{
-                            "--chat-custom-app-panel-height": normalizeCustomPanelHeight(activeCustomChatPlus.action.panelHeight) ?? undefined,
-                        } as React.CSSProperties}
-                        onClick={event => event.stopPropagation()}
+                        className={`chat-custom-plus-sheet${activeCustomChatPlus.presentation === "modal" ? " is-modal" : " is-panel"}`}
+                        style={
+                            activeCustomChatPlus.presentation === "panel" && normalizeCustomPanelHeight(activeCustomChatPlus.action.panelHeight)
+                                ? { height: normalizeCustomPanelHeight(activeCustomChatPlus.action.panelHeight) }
+                                : undefined
+                        }
+                        onClick={e => e.stopPropagation()}
                     >
-                        <div className="chat-custom-app-head">
-                            <div className="chat-custom-app-title">
-                                <span className="chat-custom-app-icon" aria-hidden="true">
-                                    {activeCustomChatPlus.app.iconDataUrl ? <img src={activeCustomChatPlus.app.iconDataUrl} alt="" /> : <Blocks size={18} />}
-                                </span>
-                                <span>{activeCustomChatPlus.action.label}</span>
-                            </div>
+                        <div className="chat-custom-plus-header">
+                            <span className="chat-custom-plus-title">
+                                {activeCustomChatPlus.action.label || activeCustomChatPlus.app.name}
+                            </span>
                             <button
                                 type="button"
-                                className="chat-custom-app-close"
+                                className="chat-custom-plus-close"
                                 onClick={() => setActiveCustomChatPlus(null)}
                                 aria-label="关闭"
                             >
-                                <X size={18} strokeWidth={2} />
+                                <X size={18} />
                             </button>
                         </div>
-                        <div className="chat-custom-app-body">
-                            <CustomAppForegroundBoundary
-                                key={activeCustomChatPlus.app.id}
-                                appName={activeCustomChatPlus.app.name}
-                                appId={activeCustomChatPlus.app.id}
-                                appVersion={activeCustomChatPlus.app.version}
-                                manifestId={activeCustomChatPlus.app.manifest?.id}
-                                closeLabel="返回聊天"
-                                onClose={() => setActiveCustomChatPlus(null)}
-                            >
+                        <div className="chat-custom-plus-body">
+                            <CustomAppForegroundBoundary app={activeCustomChatPlus.app}>
                                 <CustomAppRunner
                                     app={activeCustomChatPlus.app}
                                     launchContext={activeCustomChatPlus.launchContext}
-                                    embedded
-                                    onClose={() => setActiveCustomChatPlus(null)}
-                                    onNotice={showChatToast}
                                 />
                             </CustomAppForegroundBoundary>
                         </div>
@@ -6379,380 +6731,43 @@ export function ChatRoom({ session, onBack, onDeleted }: ChatRoomProps) {
                 </div>
             )}
 
-            {/* Rich Media Input Modals */}
-            {richModal === "voice_msg" && (
-                <VoiceRecordModal
-                    characterId={session.contactId}
-                    onSend={(text, audioDataUrl) => {
-                        setRichModal(null);
-                        sendRichMessage("audio", { label: text }, "", audioDataUrl);
-                    }}
-                    onClose={() => setRichModal(null)}
-                />
-            )}
-            {richModal === "text_photo" && (
-                <TextPhotoModal
-                    onSend={(text) => { setRichModal(null); sendRichMessage("image", { label: text }); }}
-                    onClose={() => setRichModal(null)}
-                />
-            )}
-            {richModal === "photo" && (
-                <PhotoInputModal
-                    onSend={(desc, imageDataUrl) => { setRichModal(null); sendRichMessage("image", { label: desc }, "", imageDataUrl); }}
-                    onClose={() => setRichModal(null)}
-                />
-            )}
-            {richModal === "gift" && (
-                <GiftPickerModal
-                    gifts={availableShoppingGifts}
-                    isGroup={session.isGroup}
-                    recipients={groupCharacters}
-                    onSend={(gift, recipient) => {
-                        const sent = sendShoppingGiftMessage(gift, recipient);
-                        if (sent) setRichModal(null);
-                    }}
-                    onClose={() => setRichModal(null)}
-                />
-            )}
-            {richModal === "red_packet" && (
-                <RedPacketModal
-                    mode="red_packet"
-                    isGroup={session.isGroup}
-                    onSend={(amount, label, count) => {
-                        const sent = sendRichMessage("red_packet", { amount, label, status: "pending", count: count || 1 });
-                        if (sent) setRichModal(null);
-                    }}
-                    onClose={() => setRichModal(null)}
-                />
-            )}
-            {richModal === "transfer_target" && session.isGroup && (
-                <TransferTargetModal
-                    participants={groupCharacters}
-                    onSelect={(char) => {
-                        setTransferTarget(char);
-                        setRichModal("transfer");
-                    }}
-                    onClose={() => setRichModal(null)}
-                />
-            )}
-            {richModal === "transfer" && (
-                <RedPacketModal
-                    mode="transfer"
-                    onSend={(amount, label) => {
-                        if (session.isGroup && transferTarget) {
-                            const sent = sendRichMessage("transfer", {
-                                amount, label, status: "pending",
-                                senderName: userIdentity?.name || "你",
-                                recipientId: transferTarget.id,
-                                recipientName: transferTarget.name,
-                            });
-                            if (sent) {
-                                setRichModal(null);
-                                setTransferTarget(null);
-                            }
-                        } else {
-                            const sent = sendRichMessage("transfer", { amount, label, status: "pending" });
-                            if (sent) setRichModal(null);
-                        }
-                    }}
-                    onClose={() => { setRichModal(null); setTransferTarget(null); }}
-                />
-            )}
-            {richModal === "location" && (
-                <LocationInputModal
-                    onSend={(loc) => { setRichModal(null); sendRichMessage("location", { label: loc }); }}
-                    onClose={() => setRichModal(null)}
-                />
-            )}
-            {richModal === "system_instruction" && (
-                <SystemInstructionModal
-                    onSend={(text) => {
-                        const sent = sendSystemInstruction(text);
-                        if (sent) setRichModal(null);
-                    }}
-                    onClose={() => setRichModal(null)}
-                />
-            )}
-
-            {/* 思维链底部弹窗（Claude app 风格） */}
-            {reasoningSheetText !== null && (
-                <div
-                    className="modal-overlay modal-overlay-bottom"
-                    data-ui="modal"
-                    role="dialog"
-                    aria-modal="true"
-                    aria-label="思考过程"
-                    onClick={() => setReasoningSheetText(null)}
-                >
-                    <div className="modal-sheet chat-reasoning-sheet" onClick={(e) => e.stopPropagation()}>
-                        <div className="chat-reasoning-sheet-handle" />
-                        <div className="chat-reasoning-sheet-header">
-                            <button
-                                type="button"
-                                className="chat-reasoning-sheet-close"
-                                onClick={handleTranslateReasoning}
-                                aria-label={reasoningTranslation ? "隐藏译文" : "翻译思考过程"}
-                                title={reasoningTranslation ? "隐藏译文" : "翻译思考过程"}
-                            >
-                                {reasoningTranslating
-                                    ? <Loader2 size={18} strokeWidth={2} className="animate-spin" />
-                                    : <Languages size={18} strokeWidth={2} {...(reasoningTranslation ? { color: "var(--c-icon-active)" } : {})} />}
-                            </button>
-                            <span className="chat-reasoning-sheet-title">思考过程</span>
-                            <button
-                                type="button"
-                                className="chat-reasoning-sheet-close"
-                                onClick={() => setReasoningSheetText(null)}
-                                aria-label="关闭"
-                            >
-                                <X size={18} strokeWidth={2} />
-                            </button>
-                        </div>
-                        <div className="chat-reasoning-sheet-body">
-                            {reasoningTranslateError && (
-                                <div className="chat-reasoning-translate-error">{reasoningTranslateError}</div>
-                            )}
-                            {reasoningTranslation && (
-                                <div className="chat-reasoning-view-switch">
-                                    {([["zh", "中文"], ["orig", "原文"], ["both", "对照"]] as const).map(([mode, text]) => (
-                                        <button
-                                            key={mode}
-                                            type="button"
-                                            className="chat-reasoning-view-btn"
-                                            {...(reasoningViewMode === mode ? { "data-active": "" } : {})}
-                                            onClick={() => setReasoningViewMode(mode)}
-                                        >{text}</button>
-                                    ))}
-                                </div>
-                            )}
-                            {reasoningTranslation && reasoningViewMode !== "orig" && (
-                                <div className={reasoningViewMode === "both" ? "chat-reasoning-translation" : undefined}>
-                                    <BilingualTextBlock text={reasoningTranslation} mode="markdown" defaultExpanded />
-                                </div>
-                            )}
-                            {(reasoningViewMode !== "zh" || !reasoningTranslation) && (
-                                <BilingualTextBlock text={reasoningSheetText} mode="markdown" defaultExpanded />
-                            )}
-                        </div>
-                    </div>
+            {/* Panel Pengaturan Obrolan: overlay di dalam ruang obrolan, mempertahankan posisi gulir daftar pesan */}
+            {showSettings && (
+                <div className="chat-settings-overlay">
+                    <ChatSettingsPanel
+                        session={session}
+                        character={character}
+                        onClose={() => {
+                            setShowSettings(false);
+                            setCharacter(loadCharacters().find(c => c.id === session.contactId) || null);
+                        }}
+                        onMessagesCleared={() => {
+                            setMessages([]);
+                            setTransientMessages([]);
+                            setHasMore(false);
+                            hasMoreRef.current = false;
+                            visibleMessagesRef.current = [];
+                            setOfflineTurns([]);
+                            setOfflineVisibleCount(OFFLINE_INITIAL_LOAD);
+                            setPendingOfflineUserText("");
+                            offlineGenerationInputRef.current = "";
+                            setIsOfflineGenerating(false);
+                            setActiveOfflineTarget(null);
+                            setContextMenuAnchor(null);
+                            setEditingOfflineTarget(null);
+                            setEditingOfflineContent("");
+                        }}
+                        onBackgroundChanged={(bgId) => {
+                            session.backgroundImage = bgId;
+                            if (!bgId) setBgImageResolved(null);
+                        }}
+                        onDeleted={() => {
+                            setShowSettings(false);
+                            onDeleted?.();
+                        }}
+                    />
                 </div>
             )}
-
-            {/* Red Packet / Transfer Detail Modal */}
-            {mediaDetailMsg && (
-                <MediaDetailModal
-                    msg={mediaDetailMsg}
-                    userName={userIdentity?.name || "你"}
-                    groupSize={session.isGroup ? (session.participantIds?.length || 0) + (session.isSpectator ? 0 : 1) : undefined}
-                    onAccept={(updatedMsg, sysText, actionType) => {
-                        const walletUpdatedMsg = updatedMsg.role === "assistant"
-                            ? creditIncomingMoneyMessage(updatedMsg, actionType)
-                            : updatedMsg;
-                        setMessages(prev => prev.map(m => m.id === walletUpdatedMsg.id ? walletUpdatedMsg : m));
-                        setMediaDetailMsg(null);
-                        const claimerN = userIdentity?.name || "你";
-                        const ownerN = walletUpdatedMsg.senderName || (walletUpdatedMsg.role === "assistant" ? (character?.name || "对方") : claimerN);
-                        const sysMsg = pushChatMessage({
-                            sessionId: session.id, role: "user", content: sysText,
-                            mediaType: actionType as ChatMessage["mediaType"],
-                            ...(session.isGroup ? { mediaData: { claimer: claimerN, owner: ownerN }, senderName: claimerN } : {}),
-                        });
-                        setMessages(prev => [...prev, sysMsg]);
-                    }}
-                    onClose={() => setMediaDetailMsg(null)}
-                />
-            )}
-
-            {editingOfflineTarget && (
-                <div className="chat-html-overlay" onClick={() => { setEditingOfflineTarget(null); setEditingOfflineContent(""); }}>
-                    <div
-                        className="g-card w-[min(84vw,420px)] max-h-[78vh] p-4 flex flex-col gap-3"
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        <div className="flex items-center justify-between gap-3">
-                            <div className="flex flex-col gap-1">
-                                <span className="menu-label">
-                                    {editingOfflineTarget.role === "user" ? "编辑线下输入" : "编辑线下回复"}
-                                </span>
-                                <span className="menu-desc !mt-0">
-                                    {editingOfflineTarget.role === "user"
-                                        ? "保存后会更新这一轮线下历史"
-                                        : "保存后会重新解析 content 和摘要，并更新短期记忆事件流"}
-                                </span>
-                            </div>
-                            <button
-                                onClick={() => { setEditingOfflineTarget(null); setEditingOfflineContent(""); }}
-                                className="ui-bare-btn text-[var(--c-icon)] ts-18 leading-none"
-                                type="button"
-                            >✕</button>
-                        </div>
-                        <textarea
-                            autoFocus
-                            value={editingOfflineContent}
-                            onChange={(e) => setEditingOfflineContent(e.target.value)}
-                            className="w-full min-h-[220px] max-h-[52vh] resize-none rounded-2xl border border-[var(--c-border)] bg-[var(--c-input)] px-4 py-3 ts-14 text-[var(--c-text)] outline-none"
-                        />
-                        <div className="flex justify-end gap-2">
-                            <button
-                                onClick={() => { setEditingOfflineTarget(null); setEditingOfflineContent(""); }}
-                                className="ui-btn ui-btn-outline"
-                                type="button"
-                            >取消</button>
-                            <button
-                                onClick={handleOfflineEditSave}
-                                disabled={!editingOfflineContent.trim()}
-                                className="ui-btn ui-btn-primary"
-                                type="button"
-                            >保存</button>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {editingMessageId && (
-                <div className="chat-html-overlay" onClick={() => { setEditingMessageId(null); setEditingContent(""); }}>
-                    <div
-                        className="g-card w-[min(84vw,420px)] max-h-[78vh] p-4 flex flex-col gap-3"
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        <div className="flex items-center justify-between gap-3">
-                            <div className="flex flex-col gap-1">
-                                <span className="menu-label">{editingSystemInstruction ? "编辑系统指令" : "编辑消息"}</span>
-                                <span className="menu-desc !mt-0">{editingSystemInstruction ? "保存后会按当前位置更新后续上下文" : "保存后会同步更新聊天记录和后续上下文"}</span>
-                            </div>
-                            <button
-                                onClick={() => { setEditingMessageId(null); setEditingContent(""); }}
-                                className="ui-bare-btn text-[var(--c-icon)] ts-18 leading-none"
-                                type="button"
-                            >✕</button>
-                        </div>
-                        <textarea
-                            autoFocus
-                            value={editingContent}
-                            onChange={(e) => setEditingContent(e.target.value)}
-                            className="w-full min-h-[180px] max-h-[52vh] resize-none rounded-2xl border border-[var(--c-border)] bg-[var(--c-input)] px-4 py-3 ts-14 text-[var(--c-text)] outline-none"
-                        />
-                        <div className="flex justify-end gap-2">
-                            <button
-                                onClick={() => { setEditingMessageId(null); setEditingContent(""); }}
-                                className="ui-btn ui-btn-outline"
-                                type="button"
-                            >取消</button>
-                            <button
-                                onClick={handleEditMessageSave}
-                                disabled={!editingContent.trim()}
-                                className="ui-btn ui-btn-primary"
-                                type="button"
-                            >保存</button>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {(editingResponseBatchId || editingResponseRoundId) && (
-                <div className="chat-html-overlay" onClick={() => { setEditingResponseBatchId(null); setEditingResponseRoundId(null); setEditingResponseContent(""); }}>
-                    <div
-                        className="g-card w-[min(84vw,420px)] max-h-[78vh] p-4 flex flex-col gap-3"
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        <div className="flex items-center justify-between gap-3">
-                            <div className="flex flex-col gap-1">
-                                <span className="menu-label">编辑本次回复</span>
-                                <span className="menu-desc !mt-0">保存后会按新的编辑文本重新拆分这次 AI 回复</span>
-                            </div>
-                            <button
-                                onClick={() => { setEditingResponseBatchId(null); setEditingResponseRoundId(null); setEditingResponseContent(""); }}
-                                className="ui-bare-btn text-[var(--c-icon)] ts-18 leading-none"
-                                type="button"
-                            >✕</button>
-                        </div>
-                        <textarea
-                            autoFocus
-                            value={editingResponseContent}
-                            onChange={(e) => setEditingResponseContent(e.target.value)}
-                            className="w-full min-h-[220px] max-h-[52vh] resize-none rounded-2xl border border-[var(--c-border)] bg-[var(--c-input)] px-4 py-3 ts-14 text-[var(--c-text)] outline-none"
-                        />
-                        <div className="flex justify-end gap-2">
-                            <button
-                                onClick={() => { setEditingResponseBatchId(null); setEditingResponseRoundId(null); setEditingResponseContent(""); }}
-                                className="ui-btn ui-btn-outline"
-                                type="button"
-                            >取消</button>
-                            <button
-                                onClick={handleEditResponseSave}
-                                disabled={!editingResponseContent.trim()}
-                                className="ui-btn ui-btn-primary"
-                                type="button"
-                            >保存</button>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {cloudDeletePending && (
-                <div className="modal-overlay" data-ui="modal" role="alertdialog" aria-modal="true" aria-label="正在删除云端记录">
-                    <div className="modal-dialog" data-ui="modal-dialog" onClick={(e) => e.stopPropagation()}>
-                        <Loader2 size={30} className="animate-spin text-[var(--c-accent)]" />
-                        <div className="flex flex-col items-center gap-2 text-center">
-                            <h3 className="modal-title">正在删除云端记录</h3>
-                            <p className="menu-desc !mt-0">
-                                正在删除 {cloudDeletePending.count} 条微信云端记录，请不要关闭页面。
-                            </p>
-                            <p className="menu-desc !mt-0">
-                                超过 {Math.round(WEIXIN_CLOUD_DELETE_TIMEOUT_MS / 1000)} 秒未完成会自动判定失败。
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {imageGenerationFailure && (
-                <GeneratedImageErrorDialog
-                    message={imageGenerationFailure}
-                    onClose={() => setImageGenerationFailure(null)}
-                />
-            )}
-
-            {/* Chat toast notification (overlay, does not affect layout) */}
-            {chatToast && (
-                <div className="chat-toast-overlay">
-                    <div className="wp-toast chat-toast-floating">
-                        {chatToast === "加载音乐中..." ? (
-                            <span className="ui-loading-toast-content">
-                                <span className="ui-loading-spinner" />
-                                <span>{chatToast}</span>
-                            </span>
-                        ) : chatToast}
-                    </div>
-                </div>
-            )}
-
-            {/* 单聊语音/视频通话：内联挂载（而非提前 return），使缩小为悬浮窗时通话组件
-                不被卸载，计时/字幕等状态得以保留；组件内部依据 minimized 决定渲染
-                全屏界面还是左侧悬浮窗 */}
-            {showVoiceCall && character && (
-                <VoiceCallScreen
-                    session={session}
-                    character={character}
-                    initiator={callInitiator}
-                    minimized={callMinimized}
-                    onMinimize={() => setCallMinimized(true)}
-                    onRestore={() => setCallMinimized(false)}
-                    onEnd={() => returnFromCall(() => setShowVoiceCall(false))}
-                />
-            )}
-            {showVideoCall && character && (
-                <VideoCallScreen
-                    session={session}
-                    character={character}
-                    initiator={callInitiator}
-                    minimized={callMinimized}
-                    onMinimize={() => setCallMinimized(true)}
-                    onRestore={() => setCallMinimized(false)}
-                    onEnd={() => returnFromCall(() => setShowVideoCall(false))}
-                />
-            )}
-
-        </div >
+        </div>
     );
 }
