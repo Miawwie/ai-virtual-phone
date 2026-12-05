@@ -7,12 +7,12 @@ import type { MenstrualDayState } from "@/lib/menstrual-storage";
 import { formatIsoDate, parseIsoDate, timeToMinutes } from "@/lib/calendar-utils";
 import { getLunarInfoByIso } from "@/lib/lunar";
 
-const WEEKDAY_CN = ["日", "一", "二", "三", "四", "五", "六"];
-const WEEK_LABEL = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+const WEEKDAY_CN = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+const WEEK_LABEL = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
 const HOUR_H = 48;
 const DAY_MS = 86400000;
-const STRIP_RADIUS = 8;   // 周条 ±8 周
-const DAY_RADIUS = 21;    // 时间轴 ±21 天（7 天/页时也够滑三页，且整周对齐）
+const STRIP_RADIUS = 8;   // Bilah minggu ±8 minggu
+const DAY_RADIUS = 21;    // Linimasa ±21 hari (cukup untuk digeser tiga halaman saat 7 hari/halaman, dan sejajar penuh per minggu)
 
 const addDaysIso = (iso: string, n: number) => formatIsoDate(new Date(parseIsoDate(iso).getTime() + n * DAY_MS));
 const sundayStartOf = (iso: string) => {
@@ -28,7 +28,7 @@ type PositionedEvent = {
   width: number;  // %
 };
 
-/** 重叠事件“列分配”布局 */
+/** Tata letak "alokasi kolom" untuk acara yang tumpang tindih */
 function layoutDayEvents(items: CalendarScheduleItem[]): PositionedEvent[] {
   const sorted = [...items]
     .map(item => ({
@@ -95,13 +95,13 @@ export function CalendarDetailPage({
   todayIso: string;
   itemsByDate: Map<string, CalendarScheduleItem[]>;
   cycleMap: Map<string, MenstrualDayState> | null;
-  /** 经期打卡行（仅用户视图传入），渲染在周条下方 */
+  /** Baris pencatatan siklus menstruasi (hanya diteruskan pada tampilan pengguna), dirender di bawah bilah minggu */
   cyclePanel: ReactNode;
-  /** 时间轴一页显示的天数（1/2/3/5/7） */
+  /** Jumlah hari yang ditampilkan per halaman pada linimasa (1/2/3/5/7) */
   daysPerPage: number;
-  /** 打开“每页天数”选择弹窗 */
+  /** Membuka dialog pemilih "Jumlah Hari per Halaman" */
   onOpenDaysPicker: () => void;
-  /** 周期设置入口（仅用户视图传入），渲染在右上角 */
+  /** Pintu masuk pengaturan siklus (hanya diteruskan pada tampilan pengguna), dirender di pojok kanan atas */
   onOpenCycleSettings: (() => void) | null;
   onBack: () => void;
   onSelectedChange: (iso: string) => void;
@@ -135,7 +135,7 @@ export function CalendarDetailPage({
   const dppRef = useRef(daysPerPage);
   dppRef.current = daysPerPage;
 
-  // ── 选中高亮（黑/红圆 + 双日灰胶囊），命令式定位 ──
+  // ── Sorotan terpilih (lingkaran hitam/merah + kapsul abu-abu dua hari), penentuan posisi imperatif ──
   const paintSelection = (animate: boolean, prevIso?: string) => {
     const strip = stripRef.current;
     if (!strip) return;
@@ -234,7 +234,7 @@ export function CalendarDetailPage({
     if (!opts?.fromTimeline) snapStripTo(iso, true);
   };
 
-  // 数据范围（weeks/days）变化后：重新定位所有滚动与高亮
+  // Setelah rentang data (weeks/days) berubah: posisikan ulang semua guliran dan sorotan
   useEffect(() => {
     requestAnimationFrame(() => {
       const sel = selectedRef.current;
@@ -243,14 +243,14 @@ export function CalendarDetailPage({
       paintSelection(false);
       updateRangePill(daysRef.current.indexOf(sel));
       if (tlVRef.current && tlVRef.current.scrollTop === 0) {
-        // 默认视角从 08:00 开始，往上滚动可查看更早时间
+        // Tampilan bawaan dimulai dari 08:00, gulir ke atas untuk melihat waktu yang lebih awal
         tlVRef.current.scrollTop = 8 * HOUR_H;
       }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [center]);
 
-  // 每页天数变化后：按新列宽重新对齐选中日
+  // Setelah jumlah hari per halaman berubah: sejajarkan ulang tanggal terpilih sesuai lebar kolom baru
   const didMountDppRef = useRef(false);
   useEffect(() => {
     if (!didMountDppRef.current) {
@@ -264,7 +264,7 @@ export function CalendarDetailPage({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [daysPerPage]);
 
-  // 时间轴横向滚动：灰胶囊逐帧跟随；索引变化立即联动选中
+  // Gulir horizontal linimasa: kapsul abu-abu mengikuti per bingkai; perubahan indeks langsung menyinkronkan pilihan
   const handleTimelineScroll = () => {
     const tl = tlHRef.current;
     if (!tl) return;
@@ -286,7 +286,7 @@ export function CalendarDetailPage({
     }
   };
 
-  // 当前时间红线（每分钟刷新）
+  // Garis merah waktu saat ini (diperbarui tiap menit)
   const [nowMinutes, setNowMinutes] = useState(() => {
     const now = new Date();
     return now.getHours() * 60 + now.getMinutes();
@@ -313,7 +313,7 @@ export function CalendarDetailPage({
   };
 
   const selectedDate = parseIsoDate(selectedIso);
-  const backLabel = `${selectedDate.getMonth() + 1}月`;
+  const backLabel = `Bulan ${selectedDate.getMonth() + 1}`;
 
   return (
     <div className="calendar-page calendar-page-detail">
@@ -322,11 +322,11 @@ export function CalendarDetailPage({
           <span aria-hidden="true">‹</span> {backLabel}
         </button>
         <span className="calendar-topbar-space" />
-        <button type="button" className="calendar-icon-btn" onClick={onOpenDaysPicker} aria-label="每页天数">
+        <button type="button" className="calendar-icon-btn" onClick={onOpenDaysPicker} aria-label="Jumlah hari per halaman">
           <Columns2 size={17} />
         </button>
         {onOpenCycleSettings ? (
-          <button type="button" className="calendar-icon-btn" onClick={onOpenCycleSettings} aria-label="周期设置">
+          <button type="button" className="calendar-icon-btn" onClick={onOpenCycleSettings} aria-label="Pengaturan siklus">
             <Settings2 size={17} />
           </button>
         ) : null}
@@ -356,7 +356,7 @@ export function CalendarDetailPage({
                   data-date={iso}
                   data-today={iso === todayIso ? "true" : undefined}
                   onClick={() => applySelection(iso, { fromStrip: true })}
-                  aria-label={`${d.getMonth() + 1}月${d.getDate()}日`}
+                  aria-label={`Tanggal ${d.getDate()} Bulan ${d.getMonth() + 1}`}
                 >
                   <span className="calendar-strip-num">{d.getDate()}</span>
                   <span className="calendar-strip-lunar">{lunar?.cellLabel ?? ""}</span>
@@ -370,7 +370,7 @@ export function CalendarDetailPage({
 
       {cyclePanel}
 
-      {/* 列头版头：固定在时间轴上方，横向随时间轴同步滚动 */}
+      {/* Baris header kolom: tetap di atas linimasa, bergulir secara horizontal menyinkronkan linimasa */}
       <div className="calendar-tl-headrow">
         <div className="calendar-tl-headrow-gutter" aria-hidden="true" />
         <div
@@ -385,12 +385,12 @@ export function CalendarDetailPage({
               <div key={iso} className="calendar-tl-day-head" data-today={iso === todayIso ? "true" : undefined}>
                 {daysPerPage >= 5 ? (
                   <>
-                    <b>{d.getDate()}日</b>
+                    <b>Tgl {d.getDate()}</b>
                     <span>{WEEK_LABEL[d.getDay()]}</span>
                   </>
                 ) : (
                   <>
-                    <b>{d.getMonth() + 1}月{d.getDate()}日 – {WEEK_LABEL[d.getDay()]}</b>
+                    <b>Bln {d.getMonth() + 1} Tgl {d.getDate()} – {WEEK_LABEL[d.getDay()]}</b>
                     <span>{lunar ? `${lunar.monthLabel}${lunar.isFirstDay ? "" : lunar.dayLabel}` : ""}</span>
                   </>
                 )}
@@ -455,7 +455,7 @@ export function CalendarDetailPage({
 
       <div className="calendar-float-bar">
         <button type="button" className="calendar-pill-btn" onClick={gotoToday}>
-          今天
+          Hari Ini
         </button>
       </div>
     </div>
