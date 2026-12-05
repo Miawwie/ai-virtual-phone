@@ -37,7 +37,7 @@ export const PhoneChatApp = memo(function PhoneChatApp({ onClose, initialSession
         typeof window !== "undefined" ? kvGet("chat-app-custom-css") || "" : ""
     );
     // Cache all visited sessions so their ChatRoom stays mounted (hidden)
-    const [visitedSessions, setVisitedSessions] = useState>(new Map());
+    const [visitedSessions, setVisitedSessions] = useState<Map<string, ChatSession>>(new Map());
     const [dbReady, setDbReady] = useState(false);
     const [hideTabBar, setHideTabBar] = useState(false);
 
