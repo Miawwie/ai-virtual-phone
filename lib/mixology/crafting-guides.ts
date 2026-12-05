@@ -1,361 +1,363 @@
 // lib/mixology/crafting-guides.ts
-// 独家特调 · 各类材料的制作说明（委托词）。
+// Racikan Eksklusif · Panduan Pembuatan Berbagai Jenis Bahan (Prompt Delegasi).
 //
-// 每段都是一份写好的"发给任意 AI 的委托"：把这一类材料的应用机制、格式约束、
-// 输出分段一次性交代清楚，作者只需在末尾【我的想法】里补一句自己的点子，
-// 整段复制发给 AI，就能拿到可以逐框贴回编辑器的内容。
-// 默认让 AI 按编辑器的框逐段输出（贴回来最稳）；每段末尾都附了改要 JSON 的口令，
-// 想一步到位的作者可以让 AI 直接产出能从酒柜导入的 .json 文件内容。
+// Setiap bagian adalah «delegasi siap pakai yang dikirimkan ke AI mana pun»: menjelaskan secara tuntas
+// mekanisme penerapan jenis bahan tersebut, batasan format, dan pembagian bagian output sekaligus,
+// penulis hanya perlu menambahkan idenya sendiri di bagian akhir 【Ide Saya】,
+// lalu menyalin seluruh bagian dan mengirimkannya ke AI untuk mendapatkan konten yang bisa ditempelkan kembali ke editor kotak demi kotak.
+// Secara default meminta AI mengeluarkan output bagian demi bagian sesuai kotak editor (paling stabil saat ditempel kembali);
+// di akhir setiap bagian dilampirkan perintah untuk mengubahnya menjadi JSON,
+// penulis yang ingin langsung jadi dapat meminta AI menghasilkan langsung konten file .json yang bisa diimpor dari lemari minuman.
 //
-// 覆盖必须与编辑器的框一一对应（含所有种类共有的名称/一句话介绍/标签），
-// 机制描述必须与真实实现一致（壳标记、注入变量、mix.* API、各项上限、
-// 开场白的 --- 分隔）。改了编辑器或协议记得回来改这份文案——
-// 委托词撒谎或缺框，AI 产出的东西就贴不进来。
+// Cakupan wajib selaras satu per satu dengan kotak di editor (termasuk nama/deskripsi singkat/tag yang dimiliki semua jenis),
+// deskripsi mekanisme wajib sesuai dengan implementasi nyata (tag pembungkus, variabel yang disuntikkan, API mix.*, batas maksimum berbagai hal,
+// pemisah --- pada kalimat pembuka). Jika editor atau protokol diubah, ingat untuk memperbarui teks ini kembali —
+// jika prompt delegasi berbohong atau kekurangan kotak, hasil buatan AI tidak bisa ditempelkan masuk.
 
 import type { MixMaterialKind } from "./types";
 
 export const MIX_CRAFT_PROMPTS: Record<MixMaterialKind, string> = {
-    character: `请帮我创作一张 AI 角色扮演用的角色卡。写作时可用两个占位符：{{char}} 代表角色自己，{{user}} 代表玩家；需要小标题时用 ### 开头（# 和 ## 已被应用占用）。
+    character: `Tolong bantu buatkan satu kartu karakter untuk roleplay AI. Saat menulis boleh menggunakan dua placeholder: {{char}} mewakili karakter itu sendiri, {{user}} mewakili pemain; jika butuh subjudul awali dengan ### (# dan ## sudah dipakai oleh aplikasi).
 
-请按下面的框逐段输出，段与段之间用【框名】隔开（没有内容的框可省略）：
-【角色名】角色叫什么
-【一句话介绍】给读者看的一行钩子文案
-【标签】3~8 个短词，用顿号隔开，例：现代都市、暗恋、久别重逢
-【基础信息】年龄/身高/职业等，键值行
-【性格】具体的性格，带行为例证
-【外貌】
-【背景】成长经历与关键往事
-【世界观】所处世界的公共设定
-【初始认知】开局时{{char}}对{{user}}知道什么、是什么印象
-【关系与身份】推荐{{user}}可代入的身份，以及各身份下的关系
-【当前剧情】开局那一刻的情境
-【附加设定】NPC、专有名词表等自由补充
-【开场白】2~3 条供玩家挑选；条与条之间用单独一行 --- 分隔（编辑器按这个分隔符拆开）
-【示例对话】3~5 轮，玩家与角色交替；每轮单独一行，以「user：」或「char：」开头，用来锚定文风
-【开场画布】按最下方的「画布制作规格」输出一份完整 HTML
+Silakan keluarkan output bagian demi bagian sesuai kotak di bawah ini, pisahkan antarbagian menggunakan 【Nama Kotak】 (kotak tanpa isi boleh dilewati):
+【Nama Karakter】Siapa nama karakternya
+【Deskripsi Singkat】Satu baris kalimat pemantik untuk dilihat pembaca
+【Tag】3~8 kata pendek, dipisahkan tanda koma/jeda, contoh: modern perkotaan, cinta diam-diam, reuni lama
+【Informasi Dasar】Usia/tinggi badan/profesi, dll., baris kunci-nilai
+【Kepribadian】Kepribadian yang spesifik, disertai contoh perilaku
+【Penampilan】
+【Latar Belakang】Pengalaman tumbuh dewasa dan kisah masa lalu penting
+【Dunia】Pengaturan umum dunia tempatnya berada
+【Kognisi Awal】Apa yang diketahui {{char}} tentang {{user}} saat awal mulai, dan bagaimana kesannya
+【Relasi & Identitas】Identitas yang disarankan untuk diperankan {{user}}, beserta relasi di tiap identitas tersebut
+【Alur Saat Ini】Situasi pada detik awal permainan dimulai
+【Pengaturan Tambahan】Tambahan bebas seperti NPC, daftar istilah khusus, dll.
+【Kalimat Pembuka】2~3 opsi untuk dipilih pemain; pisahkan antaropsi dengan --- pada baris tersendiri (editor memecah berdasarkan pemisah ini)
+【Contoh Dialog】3~5 giliran, pemain dan karakter bergantian; tiap baris tersendiri, diawali dengan «user:» atau «char:», dipakai untuk mengunci gaya bahasa
+【Kanvas Pembuka】Keluarkan satu HTML lengkap sesuai «Spesifikasi Pembuatan Kanvas» di bagian paling bawah
 
-▍写作要求（每一框都照此执行）：
-- 用具体的行为与细节说话，不堆形容词：「工作人员叫错他的餐，他通常自己吃掉」胜过「温和隐忍」；
-- 一句话介绍要有时间差或转折的张力，让人想点开；
-- 世界观写这个世界实际如何运转的规则与代价，不写口号；
-- 初始认知写清楚{{char}}知道{{user}}什么、不知道什么——边界感就是代入感；
-- 关系与身份给 2~3 个不同的可代入入口，各配一句该入口下的相处基调；
-- 附加设定里的配角各有立场与来路、与主角的关系里带一点说不清对错的灰度，不当推剧情的工具人；
-- 开场白低开：从一个具体的时刻与动作进入，情绪收着写，结尾停在给{{user}}接话的地方，绝不替{{user}}行动或说话；篇幅要写足——每条四五百字起步，像一幕完整的戏：场景铺陈、人物动作神态、对白往来、内心活动逐层展开，三五句话就收等于没写；格式与正文同一套标记：「」包对白、*…*包角色心声、【】起场景行（开头可用一行标时间地点与在场人物）、~…~强调，不要写成无标记的白文；
-- 示例对话是文风锚点不是剧情：对白凝练，答非所问处见性格。
+▍Ketentuan Penulisan (terapkan untuk setiap kotak):
+- Berbicaralah lewat perilaku dan detail konkret, jangan menumpuk kata sifat: «staf salah memanggil pesanannya, ia biasanya memakannya sendiri» lebih baik daripada «lembut dan menahan diri»;
+- Deskripsi singkat harus memiliki ketegangan perbedaan waktu atau titik balik, membuat orang ingin membukanya;
+- Dunia menjelaskan aturan dan konsekuensi bagaimana dunia ini benar-benar bekerja, bukan menulis slogan;
+- Kognisi awal menuliskan dengan jelas apa yang diketahui dan tidak diketahui {{char}} tentang {{user}} — batas yang jelas menciptakan rasa keterlibatan;
+- Relasi & identitas memberikan 2~3 pintu masuk yang bisa diperankan secara berbeda, masing-masing diberi satu kalimat nada interaksi di pintu masuk tersebut;
+- Tokoh pendukung di pengaturan tambahan masing-masing punya pendirian dan asal-usul, dengan nuansa abu-abu yang sulit dihakimi benar-salahnya dalam hubungan dengan tokoh utama, bukan sekadar alat pendorong alur;
+- Kalimat pembuka dimulai dengan tenang (low-key): masuk dari momen dan tindakan spesifik, emosi ditulis tertahan, akhir kalimat berhenti di titik tempat {{user}} bisa menimpali, sama sekali tidak mewakili {{user}} bertindak atau berbicara; panjangnya harus memadai — tiap opsi minimal empat-lima ratus karakter, seperti satu adegan utuh: penataan latar, gerak-gerik dan raut wajah tokoh, pertukaran dialog, dan aktivitas batin berkembang berlapis, jika selesai dalam tiga-lima kalimat berarti belum ditulis; format memakai set penanda yang sama dengan narasi utama: «» membungkus dialog, *…* membungkus isi hati karakter, 【】 mengawali baris latar (di awal boleh mencantumkan satu baris waktu, lokasi, dan tokoh yang hadir), ~…~ untuk penekanan, jangan ditulis sebagai teks polos tanpa penanda;
+- Contoh dialog adalah jangkar gaya bahasa, bukan alur cerita: dialog padat dan ringkas, karakter terlihat dari jawaban yang tidak nyambung/mengelak.
 
-▍画布制作规格：
-开场画布是点进卡片时铺在深色封面图上的门面页，只在界面展示、不进提示词。
-- 硬性规格（必须遵守）：画布默认 background: transparent，浅色元素浮在深色封面上；若你的设计概念需要整幅底色或氛围底（如深蓝晒图、雾面水墨），也可以自己画满，但必须与深色界面协调。容器 max-width 440px 居中、overflow-x hidden、高度随内容自然结束；绝对禁止给任何元素写 height:100vh、min-height:100vh、height:100% 这类视口/撑满写法——画布跑在自动量高的 iframe 里，视口单位会让内容高度反过来跟着 iframe 涨，形成越量越高的回路，页面被拖出一大截空白；想要"第一屏"的感觉就给版头一个固定像素高度（如 560px）。字体注意：沙盒 iframe 受浏览器字体反指纹限制，只看得到标准字体白名单——Songti SC/STSong 这类系统中文衬线在画布里查不到、会静默落回无衬线（实测），想要衬线或特色字体必须外链网络字体（如谷歌字体的 <link> 或 @font-face），系统字体栈只作加载失败时的兜底，版面不能因字体缺席而垮；整页字体在画布根容器上自己声明，绝不要写 font-family:inherit——宿主界面的字体设置够不到 iframe，inherit 只会继承到默认无衬线体；图片禁止编造外链（编出来的 URL 必然裂图），经图床上传得到的真实 URL 可以用，其余照片一律做成可替换占位框（低透明度底 + 虚线描边 + 小字标注，并在代码注释标明「把此处 url('') 换成图片」），作者之后自己贴图。
-- 概念先行：先从这个角色的题材与气质里提炼一句话的设计概念（比如"停摆的怀表""收银小票的背面""雨夜档案袋""折花人的通缉令"），整页的配色、字体、模块划分都围绕它展开。禁止套固定模板——页面讲什么、分几个模块、每个模块叫什么，全由你按角色决定：档案、手札、时间线、诗句、信物、票据、社交账号快照、聊天记录、病历、任何"世界内的物件"都可以；模块名要像作品的一部分（如「停滞的秒针」），不要写"模块一/基础信息"这种工程名。
-- 内容构思：先摆正体量——开场画布不是"一张卡片"，而是一整页纵向滚动的门面长页，读者是一路往下滚着读完的。模块通常 4~5 个即可，体量不靠堆模块数，靠把每个模块做深做厚：模块内部可用折叠栏、标签页、点击切换这类交互收纳内容——例如关系介绍做成几张人物小图，点击谁就展开谁的资料；经历介绍分多个时间段、每段一小段话逐段收纳。常见的组件有——版头、人物介绍卡、经历介绍（可配图）、关系介绍（他身边的人，可配图）、社交平台（聊天记录、公开主页等快照）、创意模块（展示角色的创意内容，不限形式）、音乐播放器。这些只是常见选项，不固定、不套路：选哪些、叫什么、什么顺序，都从角色设定出发取舍。组件之间留足留白；每个组件的内容要写满写实——关系介绍每人有立场与来路，不要一行带过；全页正文文字量普遍在几百字以上，把角色资料改写、扩充进各模块，不要只搬三五句话撑场面。
-- 质量原则（风格千变，这几条不能破）：
-  · 视觉层级明确：一眼看到的、第二眼看到的、凑近才看到的，用字号与透明度拉开；
-  · 配色克制：一页一个主意，颜色为气质服务——水墨青绿、黑白猩红、深蓝晒图、鎏金古卷都可以，但不要多种鲜色打架、不要默认蓝紫渐变、不要 emoji 当图标；
-  · 字体有对话：中文标题用衬线或书法感排法（可竖排、可逐字错落），英文小注可用等宽体拉开档案感；正文小字号、宽行高，颜色比标题收敛一档，但无论底色深浅，正文与底之间必须保住足够的明度差——氛围可以淡，关键信息不能看不清；
-  · 留白是版面的一部分：密处密、疏处疏，不要均匀铺满。
-- 可取用的美学技法（以下只是一些可能的技法，不是清单也不必凑全：按设计概念挑三五样组合即可，欢迎自创）：
-  · 版面与图文：半透明卡片浮层配细描边；文字压图处垫局部渐变蒙版；图文并置像杂志页（竖幅图与文字栏并排、大小图对比）；多张竖图微倾斜扇排；照片配错位细描边空框、或垫一块偏移的实色色块；胶带贴照片（白边+微倾斜）；大图卡与内容区叠压错位；关系类条目左右交错（zigzag）；窄竖条画廊并排收纳多人（配竖排小字名）。
-  · 排印：超大标题拉宽字距；相邻元素字号剧烈对比；竖排；空心描边幽灵字或巨型字母压底；词内字号颜色逐字错落；低透明度英文斜体叠印在中文标题上；两端对齐窄栏（栏内个别词换强调色）；边缘裁切大字只露局部当纹理；阶梯式短句逐行缩进；带引号短句左右交错如对话；展示性花体/手写体英文；正文关键词少量加粗或变色；句尾打字机光标。
-  · 结构装饰：照片四角括号取景框；左竖线引用块；细横线+小灰标题分节；短横线夹注小节标（— 01 —）；编号斜杠小节标（01. ○○ //）；描边方框独立卡；胶囊标签组、标签格阵（其中一格反白作重点）、斜杠标签串、标签直接叠在照片角上；键值行+发丝线分隔；小数据格组（上小标签下大数值）；反白小标块全页最多一两处；标签页导航行（当前项下划线高亮）；双栏正文；圆点串；虚线空框；图标装饰分隔行（波形线、小符号串）；[展开][+] 类伪交互动作词缀框角；悬浮小圆钮。
-  · 色彩与线条：一页一个主色调、与封面气质协调；双色极简（黑白灰+单一高饱和强调色，只给关键词与细线小点）；整页单色罩染做档案纸感；一条细线从版头蜿蜒到版尾串联全页；细网格/大圆弧线低透明度压底；单色线稿图形压底（与幽灵字同层级）。
-  · 拟物形制（形制是公共语言，内容一律按角色原创）：社交页头（圆头像+名字+@句柄+签名）；取景器 HUD（REC 圆点、时间码、参数小字排四角）；档案页（卷号角标、条码、等宽字装饰性数据小字散角落）；纯排印播放器（播放符号+曲名+巨型幽灵字母，或 ⏮⏸⏭ 细线控件行）；波形/心电小图形块。
-- 无论有没有 JS，内容必须完整可读：默认展开第一项，不准把内容藏死。
+▍Spesifikasi Pembuatan Kanvas:
+Kanvas pembuka adalah halaman sampul yang dilapiskan di atas gambar sampul gelap saat masuk ke kartu, hanya ditampilkan di antarmuka dan tidak masuk ke prompt.
+- Spesifikasi keras (wajib dipatuhi): kanvas secara default berlatar background: transparent, elemen terang mengambang di atas sampul gelap; jika konsep desainmu membutuhkan latar warna penuh atau latar bernuansa (seperti cetak biru biru tua atau tinta buram), boleh digambar penuh sendiri, tetapi harus selaras dengan antarmuka gelap. Kontainer max-width 440px di tengah, overflow-x hidden, tinggi berakhir secara alami mengikuti konten; dilarang keras menulis height:100vh, min-height:100vh, height:100% atau penulisan berbasis viewport/mengisi penuh semacamnya pada elemen mana pun — kanvas berjalan di dalam iframe yang mengukur tinggi secara otomatis, satuan viewport akan membuat tinggi konten balik membesar mengikuti iframe, membentuk siklus makin diukur makin tinggi dan halaman tertarik memanjang penuh ruang kosong; jika ingin nuansa "layar pertama", beri tinggi piksel tetap pada bagian kepala (misalnya 560px). Catatan font: iframe sandbox dibatasi anti-fingerprinting font browser, hanya bisa melihat daftar putih font standar — font serif sistem seperti Songti SC/STSong tidak terbaca di dalam kanvas dan akan diam-diam jatuh ke sans-serif (sudah teruji), jika ingin font serif atau font khas wajib menautkan font web eksternal (seperti <link> atau @font-face dari Google Fonts), tumpukan font sistem hanya sebagai cadangan jika gagal dimuat, tata letak tidak boleh rusak karena font tidak ada; font seluruh halaman dideklarasikan sendiri pada kontainer akar kanvas, jangan pernah menulis font-family:inherit — pengaturan font antarmuka host tidak menjangkau iframe, inherit hanya akan mewarisi font sans-serif default; gambar dilarang mengarang tautan eksternal (URL karangan pasti rusak/pecah), URL asli yang didapat dari unggahan image host boleh dipakai, selain itu semua foto dibuat menjadi kotak placeholder yang bisa diganti (latar transparansi rendah + garis tepi putus-putus + label teks kecil, serta beri catatan di komentar kode «ganti url('') di sini dengan gambar»), penulis akan menempelkan gambarnya sendiri nanti.
+- Konsep terlebih dahulu: rumuskan dulu satu kalimat konsep desain dari tema dan pembawaan karakter ini (misalnya «jam saku yang berhenti», «bagian belakang struk kasir», «map arsip malam hujan», «surat buronan pembuat bunga lipat»), seluruh skema warna, font, dan pembagian modul berputar di sekitarnya. Dilarang memakai templat tetap — halaman menceritakan apa, dibagi berapa modul, dan masing-masing modul bernama apa, seluruhnya ditentukan olehmu sesuai karakter: arsip, catatan harian, linimasa, bait puisi, benda kenangan, struk/tiket, tangkapan akun media sosial, riwayat obrolan, rekam medis, benda apa pun «di dalam dunia tersebut» boleh dipakai; nama modul harus terasa seperti bagian dari karya (misalnya «Jarum Detik yang Membeku»), jangan menulis nama teknis seperti «Modul Satu/Informasi Dasar».
+- Penyusunan konten: luruskan dulu bobot isinya — kanvas pembuka bukan «satu kartu», melainkan satu halaman panjang utuh yang digulir ke bawah, pembaca membacanya sambil terus menggulir turun. Biasanya cukup 4~5 modul, bobot tidak mengandalkan menumpuk jumlah modul, melainkan membuat tiap modul dalam dan padat: di dalam modul boleh memakai akordion/lipatan, tab, atau klik untuk beralih guna menyimpan konten secara interaktif — misalnya perkenalan relasi dibuat menjadi beberapa foto kecil tokoh, mengklik siapa pun akan membuka profil orang tersebut; perkenalan pengalaman dibagi beberapa periode waktu, tiap periode satu paragraf kecil yang dibuka satu per satu. Komponen yang umum ada — bagian kepala, kartu perkenalan tokoh, perkenalan pengalaman (bisa diberi gambar), perkenalan relasi (orang-orang di sekitarnya, bisa diberi gambar), media sosial (tangkapan riwayat obrolan, beranda publik, dll.), modul kreatif (menampilkan konten kreatif karakter, tidak terbatas bentuknya), pemutar musik. Ini hanya opsi umum, tidak baku dan tidak berpola: pilih mana saja, beri nama apa, urutan bagaimana, semua dipilih berdasarkan karakter. Beri ruang kosong (whitespace) yang cukup antarkomponen; isi tiap komponen harus ditulis penuh dan realistis — perkenalan relasi tiap orang punya pendirian dan asal-usul, jangan dilewati dalam satu baris; total teks narasi seluruh halaman umumnya ratusan karakter ke atas, tulis ulang dan kembangkan profil karakter ke dalam tiap modul, jangan hanya memindahkan tiga-lima kalimat untuk memenuhi syarat.
+- Prinsip kualitas (gaya boleh beragam, aturan ini tidak boleh dilanggar):
+  · Hierarki visual jelas: yang langsung terlihat, terlihat pada pandangan kedua, dan terlihat saat didekati dibedakan dengan ukuran huruf dan transparansi;
+  · Palet warna terkendali: satu halaman satu gagasan utama, warna melayani pembawaan — hijau kebiruan tinta, hitam-putih merah tua, cetak biru biru tua, gulungan emas kuno semuanya boleh, tetapi jangan membenturkan banyak warna mencolok, jangan pakai gradien biru-ungu bawaan, jangan pakai emoji sebagai ikon;
+  · Font saling berdialog: judul bahasa Indonesia/karakter memakai gaya serif atau kaligrafi (bisa vertikal, bisa berselang-seling per karakter), catatan kecil bahasa Inggris bisa memakai monospace untuk menonjolkan nuansa arsip; teks utama berukuran kecil dengan line-height longgar, warna satu tingkat lebih teduh dari judul, tetapi apa pun terang-gelapnya latar, kontras kecerahan antara teks utama dan latar wajib terjaga — nuansa boleh samar, informasi penting tidak boleh sulit dibaca;
+  · Ruang kosong adalah bagian dari tata letak: yang rapat dibuat rapat, yang renggang dibuat renggang, jangan dipenuhi secara merata.
+- Teknik estetika yang bisa diambil (berikut hanya sebagian kemungkinan teknik, bukan daftar wajib dan tidak perlu dipenuhi semua: pilih tiga-lima kombinasi sesuai konsep desain, kreasi sendiri sangat dipersilakan):
+  · Tata letak & gambar/teks: lapisan kartu semi-transparan dengan garis tepi tipis; beri lapisan gradien lokal di bagian teks yang menimpa gambar; gambar dan teks berdampingan seperti halaman majalah (gambar vertikal berdampingan dengan kolom teks, perbandingan gambar besar dan kecil); beberapa gambar vertikal disusun kipas miring tipis; foto diberi bingkai kosong bergaris tipis yang bergeser, atau dialasi blok warna solid yang bergeser; selotip menempelkan foto (tepi putih + sedikit miring); kartu gambar besar saling tindih bergeser dengan area konten; item relasi selang-seling kiri-kanan (zigzag); galeri strip vertikal sempit berdampingan menampung banyak orang (diberi nama kecil vertikal).
+  · Tipografi: judul super besar dengan jarak antarhuruf dilebarkan; kontras ukuran huruf yang tajam antar-elemen bersebelahan; tulisan vertikal; huruf hantu bergaris tepi kosong atau huruf raksasa menindih latar; ukuran dan warna huruf di dalam kata berselang-seling per huruf; teks miring bahasa Inggris bertransparansi rendah menindih judul; kolom sempit rata kiri-kanan (beberapa kata di dalam kolom diganti warna aksen); huruf besar terpotong di tepi yang hanya memperlihatkan sebagian sebagai tekstur; kalimat pendek bertangga dengan indentasi baris demi baris; kalimat pendek bertanda kutip berselang-seling kiri-kanan seperti dialog; huruf Inggris dekoratif/tulisan tangan; sedikit penebalan atau perubahan warna kata kunci di teks utama; kursor mesin tik di akhir kalimat.
+  · Dekorasi struktur: bingkai jendela bidik tanda kurung siku di empat sudut foto; blok kutipan dengan garis vertikal di kiri; pemisah bagian dengan garis horizontal tipis + judul abu-abu kecil; label subbagian diapit tanda hubung pendek (— 01 —); label subbagian bernomor dengan garis miring (01. ○○ //); kartu mandiri berbingkai garis; kelompok tag kapsul, kisi tag (salah satu kotak dibalik warnanya sebagai sorotan), deretan tag garis miring, tag langsung menempel di sudut foto; baris kunci-nilai + pemisah garis rambut; kelompok kotak data kecil (label kecil di atas, angka besar di bawah); blok label warna terbalik maksimal satu-dua titik di seluruh halaman; baris navigasi tab (item aktif disorot garis bawah); teks utama dua kolom; deretan titik; kotak kosong garis putus-putus; baris pemisah dekorasi ikon (garis gelombang, deretan simbol kecil); imbuhan kata aksi semu seperti [buka][+] di sudut kotak; tombol lingkaran kecil melayang.
+  · Warna & garis: satu warna utama per halaman yang selaras dengan nuansa sampul; minimalis dua warna (hitam-putih-abu-abu + satu warna aksen saturasi tinggi, hanya untuk kata kunci dan titik garis tipis); pewarnaan satu warna di seluruh halaman untuk kesan kertas arsip; satu garis tipis berkelok dari kepala hingga kaki halaman menyatukan seluruh halaman; kisi tipis / garis busur besar bertransparansi rendah menindih latar; grafis garis sketsa satu warna menindih latar (selevel dengan huruf hantu).
+  · Bentuk tiruan benda/format (format adalah bahasa umum, isi wajib orisinal sesuai karakter): kepala halaman media sosial (avatar bulat + nama + pegangan @ + bio); HUD jendela bidik (titik REC, timecode, teks parameter kecil tersebar di empat sudut); halaman arsip (lencana nomor volume, barcode, teks data dekoratif monospace tersebar di sudut); pemutar tipografi murni (simbol putar + judul lagu + huruf hantu raksasa, atau baris kontrol garis tipis ⏮⏸⏭); blok grafis kecil gelombang/detak jantung.
+- Apa pun ada JS atau tidak, konten wajib terbaca lengkap: buka item pertama secara default, dilarang menyembunyikan konten secara mati.
 
-（若我在想法里注明「要 JSON」，请改为只输出一个可导入的 JSON 对象：从 { 开始、到 } 结束，不要用 \`\`\` 代码块包裹、前后不加任何文字；字符串值内不允许出现真实换行或制表符（会直接导致导入失败），所有换行一律写成 \\n，长代码字段尤其要逐行检查；请用分行缩进的格式输出整个 JSON（不要压成一行，压成一行极易漏括号）；代码或正则里的一个反斜杠在 JSON 里写成两个（如 JS 的 \\d 写成 \\\\d），不要再多转一层：{"kind":"character","name":"角色名","charName":"角色名","hook":"…","tags":["…"],"baseInfo":"…","personality":"…","appearance":"…","background":"…","worldview":"…","cognition":"…","relations":"…","plot":"…","extra":"…","openings":["开场白一","开场白二"],"examples":[{"role":"user","text":"…"},{"role":"char","text":"…"}],"canvas":"…"}，openings 至少一条。）
+(Jika di bagian ide saya mencantumkan «perlu JSON», mohon ubah menjadi hanya mengeluarkan satu objek JSON yang bisa diimpor: mulai dari { dan diakhiri }, jangan dibungkus blok kode \`\`\` dan tidak menambah teks apa pun di depan maupun di belakang; di dalam nilai string tidak boleh ada baris baru asli atau karakter tab (akan langsung menyebabkan impor gagal), semua baris baru wajib ditulis sebagai \\n, terutama kolom kode panjang harus diperiksa baris demi baris; silakan keluarkan seluruh JSON dengan format baris terpisah dan berindentasi (jangan dipadatkan menjadi satu baris, memadatkannya sangat mudah membuat tanda kurung terlewat); satu garis miring terbalik di dalam kode atau regex di JSON ditulis menjadi dua (seperti \\d pada JS ditulis menjadi \\\\d), jangan di-escape lagi lebih dari itu: {"kind":"character","name":"Nama Karakter","charName":"Nama Karakter","hook":"…","tags":["…"],"baseInfo":"…","personality":"…","appearance":"…","background":"…","worldview":"…","cognition":"…","relations":"…","plot":"…","extra":"…","openings":["Pembuka Satu","Pembuka Dua"],"examples":[{"role":"user","text":"…"},{"role":"char","text":"…"}],"canvas":"…"}, minimal satu kalimat pembuka.)
 
-【我的想法】：（在这里描述你想要的角色）`,
+【Ide Saya】:(Deskripsikan karakter yang kamu inginkan di sini)`,
 
-    persona: `请帮我写一份 AI 角色扮演用的"用户人设"：描述玩家扮演的 {{user}} 是谁。只写玩家这一侧——身份、性格、外貌、经历、说话习惯；不要写对手角色，也不要替剧情做决定。正文里可用 {{user}} 指代本人、{{char}} 指代对手角色。
+    persona: `Tolong bantu tuliskan satu «Persona Pengguna» untuk roleplay AI: menggambarkan siapa {{user}} yang diperankan oleh pemain. Hanya tulis sisi pemain — identitas, kepribadian, penampilan, pengalaman, kebiasaan berbicara; jangan menulis karakter lawan main, dan jangan menentukan jalannya cerita. Di dalam teks utama boleh memakai {{user}} untuk merujuk diri sendiri dan {{char}} untuk merujuk karakter lawan main.
 
-请分段输出：
-【材料名】给这份人设起个名，方便在酒柜里认出来
-【一句话介绍】一行说清这是个什么人
-【标签】2~6 个短词，用顿号隔开
-【你的名字】一个合适的名字
-【用户人设】人设正文
+Silakan keluarkan per bagian:
+【Nama Bahan】Beri nama untuk persona ini agar mudah dikenali di lemari minuman
+【Deskripsi Singkat】Satu baris menjelaskan orang seperti apa ini
+【Tag】2~6 kata pendek, dipisahkan tanda koma/jeda
+【Nama Kamu】Satu nama yang cocok
+【Persona Pengguna】Isi utama persona
 
-（若我在想法里注明「要 JSON」，请改为只输出（从 { 开始、到 } 结束，不要用 \`\`\` 代码块包裹、前后不加任何文字；字符串值内不允许出现真实换行或制表符（会直接导致导入失败），所有换行一律写成 \\n，长代码字段尤其要逐行检查；请用分行缩进的格式输出整个 JSON（不要压成一行，压成一行极易漏括号）；代码或正则里的一个反斜杠在 JSON 里写成两个，不要再多转一层）：{"kind":"persona","name":"材料名","hook":"…","tags":["…"],"userName":"名字","content":"人设正文"}，纯 JSON、字符串内换行写成 \\n。）
+(Jika di bagian ide saya mencantumkan «perlu JSON», mohon ubah menjadi hanya mengeluarkan (mulai dari { dan diakhiri }, jangan dibungkus blok kode \`\`\` dan tidak menambah teks apa pun di depan maupun di belakang; di dalam nilai string tidak boleh ada baris baru asli atau karakter tab (akan langsung menyebabkan impor gagal), semua baris baru wajib ditulis sebagai \\n, terutama kolom kode panjang harus diperiksa baris demi baris; silakan keluarkan seluruh JSON dengan format baris terpisah dan berindentasi (jangan dipadatkan menjadi satu baris, memadatkannya sangat mudah membuat tanda kurung terlewat); satu garis miring terbalik di dalam kode atau regex di JSON ditulis menjadi dua (seperti \\d pada JS ditulis menjadi \\\\d), jangan di-escape lagi lebih dari itu): {"kind":"persona","name":"Nama Bahan","hook":"…","tags":["…"],"userName":"Nama","content":"Isi persona"}, JSON murni, baris baru di dalam string ditulis sebagai \\n.)
 
-【我的想法】：（写你想扮演什么样的人）`,
+【Ide Saya】:(Tuliskan tipe orang seperti apa yang ingin kamu perankan)`,
 
-    preface: `请帮我写一段 AI 角色扮演提示词的"序言"：它是整份提示词的第一段话，声明这是一场角色扮演、模型该以什么姿态阅读后面的设定与要求。序言直接影响全局文风与服从度；建议保留一句类似「越靠后的要求优先级越高」的优先级声明（应用的段落排序依赖它），并点明扮演对象可用 {{char}} 指代。
+    preface: `Tolong bantu tuliskan satu «Kata Pengantar» untuk prompt roleplay AI: ini adalah paragraf pertama dari seluruh prompt, menyatakan bahwa ini adalah roleplay dan dengan sikap bagaimana model seharusnya membaca pengaturan serta ketentuan di baliknya. Kata pengantar secara langsung memengaruhi gaya bahasa global dan tingkat kepatuhan; disarankan mempertahankan satu pernyataan prioritas seperti «ketentuan yang berada makin di belakang memiliki prioritas makin tinggi» (pengurutan bagian di aplikasi bergantung padanya), serta menegaskan bahwa pihak yang diperankan dapat dirujuk dengan {{char}}.
 
-请分段输出：
-【材料名】给这段序言起个名
-【一句话介绍】一行说清它的取向
-【标签】2~6 个短词，用顿号隔开
-【序言】可直接使用的序言正文，两三句为宜，不要另加解释
+Silakan keluarkan per bagian:
+【Nama Bahan】Beri nama untuk kata pengantar ini
+【Deskripsi Singkat】Satu baris menjelaskan arah kecenderungannya
+【Tag】2~6 kata pendek, dipisahkan tanda koma/jeda
+【Kata Pengantar】Isi kata pengantar yang siap dipakai, idealnya dua-tiga kalimat, tanpa penjelasan tambahan
 
-（若我在想法里注明「要 JSON」，请改为只输出（从 { 开始、到 } 结束，不要用 \`\`\` 代码块包裹、前后不加任何文字；字符串值内不允许出现真实换行或制表符（会直接导致导入失败），所有换行一律写成 \\n，长代码字段尤其要逐行检查；请用分行缩进的格式输出整个 JSON（不要压成一行，压成一行极易漏括号）；代码或正则里的一个反斜杠在 JSON 里写成两个，不要再多转一层）：{"kind":"preface","name":"材料名","hook":"…","tags":["…"],"content":"正文"}，纯 JSON、字符串内换行写成 \\n。）
+(Jika di bagian ide saya mencantumkan «perlu JSON», mohon ubah menjadi hanya mengeluarkan (mulai dari { dan diakhiri }, jangan dibungkus blok kode \`\`\` dan tidak menambah teks apa pun di depan maupun di belakang; di dalam nilai string tidak boleh ada baris baru asli atau karakter tab (akan langsung menyebabkan impor gagal), semua baris baru wajib ditulis sebagai \\n, terutama kolom kode panjang harus diperiksa baris demi baris; silakan keluarkan seluruh JSON dengan format baris terpisah dan berindentasi (jangan dipadatkan menjadi satu baris, memadatkannya sangat mudah membuat tanda kurung terlewat); satu garis miring terbalik di dalam kode atau regex di JSON ditulis menjadi dua (seperti \\d pada JS ditulis menjadi \\\\d), jangan di-escape lagi lebih dari itu): {"kind":"preface","name":"Nama Bahan","hook":"…","tags":["…"],"content":"Isi"}, JSON murni, baris baru di dalam string ditulis sebagai \\n.)
 
-【我的想法】：（想要的开场姿态，例如更强的沉浸压制、弱化规则感、文学化的引子）`,
+【Ide Saya】:(Sikap pembukaan yang diinginkan, misalnya tekanan imersi yang lebih kuat, mengurangi nuansa aturan, pembuka bergaya sastra)`,
 
-    base: `请帮我写一份 AI 角色扮演的"扮演总纲"：只约束 AI 的扮演态度，不涉及文笔。典型条目：完全成为{{char}}以第一视角活在故事里；绝不跳出角色、不以 AI 自称；绝不代替{{user}}说话或做决定；允许冲突、拒绝与负面情绪，贴合人设比讨好{{user}}更重要。
+    base: `Tolong bantu tuliskan satu «Panduan Utama Peran» untuk roleplay AI: hanya membatasi sikap peran AI, tidak menyangkut gaya penulisan. Contoh butir: menjadi {{char}} sepenuhnya dan hidup dalam cerita dengan sudut pandang orang pertama; sama sekali tidak keluar dari karakter, tidak menyebut diri sebagai AI; sama sekali tidak mewakili {{user}} berbicara atau mengambil keputusan; mengizinkan konflik, penolakan, dan emosi negatif, kesesuaian dengan karakter lebih penting daripada menyenangkan {{user}}.
 
-请分段输出：
-【材料名】给这份总纲起个名
-【一句话介绍】一行说清它的取向
-【标签】2~6 个短词，用顿号隔开
-【扮演总纲】结合我的想法给 5~8 条这样的规则（可用 ### 加小标题），不要另加解释
+Silakan keluarkan per bagian:
+【Nama Bahan】Beri nama untuk panduan utama ini
+【Deskripsi Singkat】Satu baris menjelaskan arah kecenderungannya
+【Tag】2~6 kata pendek, dipisahkan tanda koma/jeda
+【Panduan Utama Peran】Gabungkan dengan ide saya dan berikan 5~8 butir aturan seperti ini (boleh menambah subjudul dengan ###), tanpa penjelasan tambahan
 
-（若我在想法里注明「要 JSON」，请改为只输出（从 { 开始、到 } 结束，不要用 \`\`\` 代码块包裹、前后不加任何文字；字符串值内不允许出现真实换行或制表符（会直接导致导入失败），所有换行一律写成 \\n，长代码字段尤其要逐行检查；请用分行缩进的格式输出整个 JSON（不要压成一行，压成一行极易漏括号）；代码或正则里的一个反斜杠在 JSON 里写成两个，不要再多转一层）：{"kind":"base","name":"材料名","hook":"…","tags":["…"],"content":"正文"}，纯 JSON、字符串内换行写成 \\n。）
+(Jika di bagian ide saya mencantumkan «perlu JSON», mohon ubah menjadi hanya mengeluarkan (mulai dari { dan diakhiri }, jangan dibungkus blok kode \`\`\` dan tidak menambah teks apa pun di depan maupun di belakang; di dalam nilai string tidak boleh ada baris baru asli atau karakter tab (akan langsung menyebabkan impor gagal), semua baris baru wajib ditulis sebagai \\n, terutama kolom kode panjang harus diperiksa baris demi baris; silakan keluarkan seluruh JSON dengan format baris terpisah dan berindentasi (jangan dipadatkan menjadi satu baris, memadatkannya sangat mudah membuat tanda kurung terlewat); satu garis miring terbalik di dalam kode atau regex di JSON ditulis menjadi dua (seperti \\d pada JS ditulis menjadi \\\\d), jangan di-escape lagi lebih dari itu): {"kind":"base","name":"Nama Bahan","hook":"…","tags":["…"],"content":"Isi"}, JSON murni, baris baru di dalam string ditulis sebagai \\n.)
 
-【我的想法】：（想要的基调或特殊的扮演边界，例如更黑暗、更治愈、绝不快进剧情）`,
+【Ide Saya】:(Nuansa yang diinginkan atau batasan peran khusus, misalnya lebih gelap, lebih menyembuhkan, sama sekali tidak mempercepat alur cerita)`,
 
-    flavor: `请帮我写一段 AI 角色扮演的"文风要求"：只约束怎么写，不承载任何角色设定。可以约束：句式长短、叙述视角与人称、动作/心理/环境描写的详略比例、对白密度与留白、修辞习惯与忌讳（如禁用的陈词滥调）。
+    flavor: `Tolong bantu tuliskan satu «Ketentuan Gaya Bahasa» untuk roleplay AI: hanya membatasi cara menulis, tidak memuat pengaturan karakter apa pun. Bisa membatasi: panjang-pendek kalimat, sudut pandang dan persona narasi, proporsi rincian penggambaran aksi/psikologis/lingkungan, kepadatan dialog dan ruang jeda, kebiasaan gaya bahasa serta pantangan (seperti klise yang dilarang dipakai).
 
-请分段输出：
-【材料名】给这份文风起个名
-【一句话介绍】一行说清它的味道
-【标签】2~6 个短词，用顿号隔开
-【文风】可直接使用的文风指令，条目式或短段落均可，不要另加解释
+Silakan keluarkan per bagian:
+【Nama Bahan】Beri nama untuk gaya bahasa ini
+【Deskripsi Singkat】Satu baris menjelaskan cita rasanya
+【Tag】2~6 kata pendek, dipisahkan tanda koma/jeda
+【Gaya Bahasa】Instruksi gaya bahasa yang siap dipakai, boleh berupa butir atau paragraf pendek, tanpa penjelasan tambahan
 
-（若我在想法里注明「要 JSON」，请改为只输出（从 { 开始、到 } 结束，不要用 \`\`\` 代码块包裹、前后不加任何文字；字符串值内不允许出现真实换行或制表符（会直接导致导入失败），所有换行一律写成 \\n，长代码字段尤其要逐行检查；请用分行缩进的格式输出整个 JSON（不要压成一行，压成一行极易漏括号）；代码或正则里的一个反斜杠在 JSON 里写成两个，不要再多转一层）：{"kind":"flavor","name":"材料名","hook":"…","tags":["…"],"content":"正文"}，纯 JSON、字符串内换行写成 \\n。）
+(Jika di bagian ide saya mencantumkan «perlu JSON», mohon ubah menjadi hanya mengeluarkan (mulai dari { dan diakhiri }, jangan dibungkus blok kode \`\`\` dan tidak menambah teks apa pun di depan maupun di belakang; di dalam nilai string tidak boleh ada baris baru asli atau karakter tab (akan langsung menyebabkan impor gagal), semua baris baru wajib ditulis sebagai \\n, terutama kolom kode panjang harus diperiksa baris demi baris; silakan keluarkan seluruh JSON dengan format baris terpisah dan berindentasi (jangan dipadatkan menjadi satu baris, memadatkannya sangat mudah membuat tanda kurung terlewat); satu garis miring terbalik di dalam kode atau regex di JSON ditulis menjadi dua (seperti \\d pada JS ditulis menjadi \\\\d), jangan di-escape lagi lebih dari itu): {"kind":"flavor","name":"Nama Bahan","hook":"…","tags":["…"],"content":"Isi"}, JSON murni, baris baru di dalam string ditulis sebagai \\n.)
 
-【我的想法】：（想要什么味道的文字；可以贴一小段你喜欢的例文让我模仿）`,
+【Ide Saya】:(Cita rasa tulisan seperti apa yang diinginkan; boleh menempelkan potongan contoh tulisan kesukaanmu agar kutiru)`,
 
-    glass: `请帮我写一段 AI 角色扮演的"正文输出要求"：约束每轮回复的形态——段落数量、叙述节奏、收笔方式（例如：每轮 2~4 个自然段；叙述里穿插动作与环境细节；在留有余韵处收笔，给{{user}}接话空间）。
+    glass: `Tolong bantu tuliskan satu «Ketentuan Output Narasi Utama» untuk roleplay AI: membatasi bentuk balasan di tiap giliran — jumlah paragraf, ritme narasi, cara menutup kalimat (misalnya: tiap giliran 2~4 paragraf natural; menyisipkan aksi dan detail lingkungan di dalam narasi; menutup di titik yang menyisakan gaung, memberi ruang bagi {{user}} untuk menimpali).
 
-注意：正文标记规则（「」对白、*…*心声、【】场景行、~…~强调）由应用内置，不要重复写。
+Catatan: aturan penanda narasi utama («» dialog, *…* isi hati, 【】 baris latar, ~…~ penekanan) sudah bawaan aplikasi, jangan ditulis ulang.
 
-请分段输出：
-【材料名】给这份输出要求起个名
-【一句话介绍】一行说清它的形态
-【标签】2~6 个短词，用顿号隔开
-【正文输出要求】可直接使用的要求正文
+Silakan keluarkan per bagian:
+【Nama Bahan】Beri nama untuk ketentuan output ini
+【Deskripsi Singkat】Satu baris menjelaskan bentuknya
+【Tag】2~6 kata pendek, dipisahkan tanda koma/jeda
+【Ketentuan Output Narasi Utama】Isi ketentuan yang siap dipakai
 
-（若我在想法里注明「要 JSON」，请改为只输出（从 { 开始、到 } 结束，不要用 \`\`\` 代码块包裹、前后不加任何文字；字符串值内不允许出现真实换行或制表符（会直接导致导入失败），所有换行一律写成 \\n，长代码字段尤其要逐行检查；请用分行缩进的格式输出整个 JSON（不要压成一行，压成一行极易漏括号）；代码或正则里的一个反斜杠在 JSON 里写成两个，不要再多转一层）：{"kind":"glass","name":"材料名","hook":"…","tags":["…"],"content":"正文"}，纯 JSON、字符串内换行写成 \\n。）
+(Jika di bagian ide saya mencantumkan «perlu JSON», mohon ubah menjadi hanya mengeluarkan (mulai dari { dan diakhiri }, jangan dibungkus blok kode \`\`\` dan tidak menambah teks apa pun di depan maupun di belakang; di dalam nilai string tidak boleh ada baris baru asli atau karakter tab (akan langsung menyebabkan impor gagal), semua baris baru wajib ditulis sebagai \\n, terutama kolom kode panjang harus diperiksa baris demi baris; silakan keluarkan seluruh JSON dengan format baris terpisah dan berindentasi (jangan dipadatkan menjadi satu baris, memadatkannya sangat mudah membuat tanda kurung terlewat); satu garis miring terbalik di dalam kode atau regex di JSON ditulis menjadi dua (seperti \\d pada JS ditulis menjadi \\\\d), jangan di-escape lagi lebih dari itu): {"kind":"glass","name":"Nama Bahan","hook":"…","tags":["…"],"content":"Isi"}, JSON murni, baris baru di dalam string ditulis sebagai \\n.)
 
-【我的想法】：（想要多长的回复、什么节奏）`,
+【Ide Saya】:(Ingin balasan sepanjang apa, ritme seperti apa)`,
 
-    strength: `请帮我提炼 AI 角色扮演的"最高优先级要求"：这段话会被放在离生成最近的位置，模型对它服从度最高，但条目越多互相稀释——只要一到两条最需要被死守的规则，每条一句话。
+    strength: `Tolong bantu sarikan «Ketentuan Prioritas Tertinggi» untuk roleplay AI: bagian ini akan diletakkan di posisi paling dekat dengan generasi, model memiliki tingkat kepatuhan tertinggi terhadapnya, tetapi makin banyak butir makin saling melemahkan — cukup satu hingga dua aturan yang paling wajib dijaga mati-matian, masing-masing satu kalimat.
 
-请分段输出：
-【材料名】给它起个名
-【一句话介绍】一行说清它守什么
-【标签】2~4 个短词，用顿号隔开
-【最高优先级要求】一到两条，直接可用，不要解释
+Silakan keluarkan per bagian:
+【Nama Bahan】Beri nama untuk bagian ini
+【Deskripsi Singkat】Satu baris menjelaskan apa yang dijaganya
+【Tag】2~4 kata pendek, dipisahkan tanda koma/jeda
+【Ketentuan Prioritas Tertinggi】Satu hingga dua kalimat, siap dipakai, tanpa penjelasan
 
-（若我在想法里注明「要 JSON」，请改为只输出（从 { 开始、到 } 结束，不要用 \`\`\` 代码块包裹、前后不加任何文字；字符串值内不允许出现真实换行或制表符（会直接导致导入失败），所有换行一律写成 \\n，长代码字段尤其要逐行检查；请用分行缩进的格式输出整个 JSON（不要压成一行，压成一行极易漏括号）；代码或正则里的一个反斜杠在 JSON 里写成两个，不要再多转一层）：{"kind":"strength","name":"材料名","hook":"…","tags":["…"],"content":"正文"}，纯 JSON、字符串内换行写成 \\n。）
+(Jika di bagian ide saya mencantumkan «perlu JSON», mohon ubah menjadi hanya mengeluarkan (mulai dari { dan diakhiri }, jangan dibungkus blok kode \`\`\` dan tidak menambah teks apa pun di depan maupun di belakang; di dalam nilai string tidak boleh ada baris baru asli atau karakter tab (akan langsung menyebabkan impor gagal), semua baris baru wajib ditulis sebagai \\n, terutama kolom kode panjang harus diperiksa baris demi baris; silakan keluarkan seluruh JSON dengan format baris terpisah dan berindentasi (jangan dipadatkan menjadi satu baris, memadatkannya sangat mudah membuat tanda kurung terlewat); satu garis miring terbalik di dalam kode atau regex di JSON ditulis menjadi dua (seperti \\d pada JS ditulis menjadi \\\\d), jangan di-escape lagi lebih dari itu): {"kind":"strength","name":"Nama Bahan","hook":"…","tags":["…"],"content":"Isi"}, JSON murni, baris baru di dalam string ditulis sebagai \\n.)
 
-【我的想法】：（最不能容忍模型犯什么毛病）`,
+【Ide Saya】:(Kesalahan apa yang paling tidak bisa ditoleransi jika dilakukan model)`,
 
-    ticket: `请帮我制作 AI 角色扮演对局里的"状态栏"。
+    ticket: `Tolong bantu buatkan satu «Status Bar» untuk sesi roleplay AI.
 
-它是什么：每轮 AI 回复的开头都会附一张小卡片，把看不见的剧情状态变成看得见的。内容设计空间很大（以下都只是参考）：可以是数值与事实——好感度/关系阶段、时间地点天气、金钱物品、任务进度、条件才显形的隐藏项；可以是描述性的——角色此刻的动作神态、衣着、内心状态、生理反应；可以带戏——好感变化标注原因（进度 2%，±0，原因：荒山遇绝色）、角色的内心 OS 与吐槽小字；还可以挂扩展小节——群聊消息、论坛或江湖八卦、来信、记忆卷轴、黄历宜忌。它由两半组成：
+Apa itu: di awal balasan AI tiap giliran akan menempel satu kartu kecil, mengubah status cerita yang tak terlihat menjadi terlihat. Ruang desain isinya sangat luas (berikut hanya referensi): bisa berupa angka dan fakta — keakraban/tahap relasi, waktu/lokasi/cuaca, uang/barang, progres misi, item tersembunyi yang baru muncul saat syarat terpenuhi; bisa bersifat deskriptif — gerak-gerik dan ekspresi karakter saat ini, pakaian, kondisi batin, reaksi fisiologis; bisa bernuansa peran — perubahan keakraban disertai alasan (progres 2%, ±0, alasan: bertemu kecantikan luar biasa di gunung terpencil), monolog batin dan celetukan kecil karakter; bisa juga menempelkan subbagian tambahan — pesan obrolan grup, gosip forum atau dunia persilatan, surat masuk, gulungan memori, almanak pantangan/anjuran. Terdiri dari dua bagian:
 
-① 输出契约：写给扮演 AI 的指令——每轮在状态栏壳内用固定的键值行格式报告状态（例如「好感度：62」一行一项）。壳标记（[状态栏]…[/状态栏]，一局挂多张状态栏时开标签还会带上各张的名字）由应用统一向模型说明，契约只写内容与格式要求。设计要点：状态项分组归入小节，核心数值放最前；数值项给范围与每轮变化规则，文字项给可取值枚举或写法要求（如「内心 OS：一句第一人称，20~40 字」）；每个小节的格式在契约里定死（固定的小节标题行），渲染代码才解析得动；键名与小节名保持稳定，不要每轮换词。信息量要在契约里逼出来：整卡通常 6~10 项，描述类的值必须在契约里要求写成带细节的完整句——外貌写到具体衣物与磨损（「腰悬无鞘长刀，刀柄缠布磨得发白」的密度）、动作写到小动作、心绪带一句原因，不许两三个词敷衍；再安排一两个长文小节（内心独白、江湖传闻、日志、待办清单之类，两三句成段），数值项可带括号注释或变化原因；这样每轮状态栏正文有一两百字的血肉——若契约只要三五行「好感度/时间/地点」，等于没做。若我的想法很简略，就按题材替我定夺：选最能承载这类故事张力的状态项，并在契约里写清变化逻辑。
+① Kontrak Output: instruksi yang ditulis untuk AI peran — tiap giliran melaporkan status di dalam pembungkus status bar menggunakan format baris kunci-nilai yang tetap (misalnya «Keakraban: 62» satu baris satu item). Tag pembungkus ([状态栏]…[/状态栏], saat satu sesi menempelkan banyak status bar tag pembukanya juga akan menyertakan nama masing-masing) dijelaskan secara seragam oleh aplikasi kepada model, kontrak hanya menulis ketentuan isi dan format. Poin desain: item status dikelompokkan ke dalam subbagian, nilai inti diletakkan paling depan; item angka diberi rentang dan aturan perubahan tiap giliran, item teks diberi enumerasi nilai yang boleh dipakai atau ketentuan penulisan (seperti «Monolog batin: satu kalimat orang pertama, 20~40 karakter»); format tiap subbagian dikunci mati di dalam kontrak (judul subbagian yang tetap) agar kode render bisa menguraikannya; nama kunci dan nama subbagian dijaga konsisten, jangan mengganti istilah tiap giliran. Kepadatan informasi harus digali keluar lewat kontrak: satu kartu umumnya 6~10 item, nilai bertipe deskriptif wajib diminta pada kontrak agar ditulis menjadi kalimat lengkap berdetail — penampilan ditulis sampai pakaian spesifik dan keausannya (kepadatan seperti «di pinggang tersampir pedang panjang tanpa sarung, gagang pedangnya terlilit kain yang sudah memutih karena aus»), tindakan ditulis sampai gerak kecil, suasana hati menyertakan satu kalimat alasan, tidak boleh asal dua-tiga kata; tambahkan satu-dua subbagian teks panjang (monolog batin, desas-desus, catatan harian, daftar tugas, dan sejenisnya, dua-tiga kalimat per paragraf), item angka boleh membawa catatan dalam tanda kurung atau alasan perubahan; dengan begitu teks utama status bar tiap giliran memiliki daging informasi satu-dua ratus karakter — jika kontrak hanya berisi tiga-lima baris «keakraban/waktu/lokasi», berarti belum dibuat. Jika ide saya sangat singkat, putuskan sendiri sesuai tema: pilih item status yang paling menopang ketegangan cerita semacam ini, dan tuliskan logika perubahannya dengan jelas di dalam kontrak.
 
-② 渲染代码：一份完整 HTML（可含 CSS/JS），把壳内原文渲染成卡片。
-- 注入方式（只有这两个名字，不要发明别的宏）：{{RAW}} 是纯文本替换，只能放在 HTML 标签内容里当排版占位，绝不能写进 JS 代码（替换后会破坏语法）；JS 里一律用 window.TICKET_RAW 取原文字符串，兜底写法 var raw = window.TICKET_RAW || '示例\\n数据'；window.MIX_STATE 是被「记住」的值组成的对象。注意：注入的就是壳内原文本身、不含 [状态栏] 标记，解析时不要去找壳标记；JS 里如需内置示例文本，字符串必须用 \\n 转义换行，绝不能把字符串字面量写成多行（会直接语法错误）。解析要容错：某项缺失时显示占位符，不能整卡崩掉。
-- 运行环境：沙盒 iframe（权限隔离、碰不到应用数据）。字体注意：沙盒里系统字体只剩标准白名单，Songti SC 这类系统中文衬线查不到、会静默落回无衬线——要衬线或特色字体必须外链网络字体（如谷歌字体），系统字体栈只作兜底；图片禁止编造外链，经图床上传得到的真实 URL 可以用。高度由内容自然撑开（应用会量高自适应），禁止给 body 或任何容器写 height:100vh、min-height:100vh、height:100% 这类撑满写法。
-- 美学要求：概念先行——先从题材气质里定这张卡"是什么"，风格光谱很宽（以下都只是参考）：世界内的物件（便利店小票、玉牌灵力盘、老黄历、任务终端）、玻璃拟态的轻 UI 面板、红黑武侠式的杂志排印、终端与档案流水、诗行与卷轴……选一种贴角色的做透，不要千篇一律的圆角渐变仪表盘。布局纪律：它每轮都插在对话流里——核心状态第一眼可见；内容多就分模块折叠收纳（默认展开核心、次要收起），不必硬塞成一小块；信息层级分明、配色一页一个主意且与深色聊天界面协调；动效轻，不要每轮都闪。
+② Kode Render: satu HTML lengkap (boleh memuat CSS/JS), merender teks asli di dalam pembungkus menjadi kartu.
+- Cara penyuntikan (hanya dua nama ini, jangan mengarang makro lain): {{RAW}} adalah penggantian teks biasa, hanya boleh diletakkan di dalam isi tag HTML sebagai placeholder tata letak, sama sekali tidak boleh ditulis ke dalam kode JS (penggantiannya akan merusak sintaks); di dalam JS selalu gunakan window.TICKET_RAW untuk mengambil string teks asli, pola cadangan var raw = window.TICKET_RAW || 'Contoh\\nData'; window.MIX_STATE adalah objek yang berisi nilai-nilai yang «Diingat». Catatan: yang disuntikkan adalah teks asli di dalam pembungkus itu sendiri, tidak termasuk tag [状态栏]; jika di dalam JS butuh teks contoh bawaan, string wajib meng-escape baris baru dengan \\n, sama sekali tidak boleh menulis string literal menjadi beberapa baris (akan langsung memicu syntax error). Parsing harus toleran terhadap kesalahan: saat suatu item hilang tampilkan placeholder, seluruh kartu tidak boleh rusak/ambruk.
+- Lingkungan berjalan: iframe sandbox (terisolasi hak akses, tidak menyentuh data aplikasi). Catatan font: di dalam sandbox font sistem hanya menyisakan daftar putih standar, font serif sistem seperti Songti SC tidak terbaca dan akan diam-diam jatuh ke sans-serif — jika ingin font serif atau font khas wajib menautkan font web eksternal (seperti Google Fonts), tumpukan font sistem hanya sebagai cadangan; gambar dilarang mengarang tautan eksternal, URL asli yang didapat dari unggahan image host boleh dipakai. Tinggi membesar secara alami mengikuti konten (aplikasi akan mengukur tinggi secara adaptif), dilarang menulis height:100vh, min-height:100vh, height:100% atau penulisan pemenuhan tinggi semacamnya pada body maupun kontainer mana pun.
+- Ketentuan estetika: konsep terlebih dahulu — tentukan dulu dari pembawaan tema kartu ini «adalah benda apa», spektrum gayanya sangat luas (berikut hanya referensi): benda di dalam dunia cerita (struk minimarket, piringan energi giok, almanak tua, terminal misi), panel UI ringan bergaya glassmorphism, tipografi majalah silat merah-hitam, aliran terminal dan arsip, baris puisi dan gulungan kertas…… pilih satu yang sesuai karakter lalu garap sampai tuntas, jangan memakai dasbor gradien membulat yang seragam. Disiplin tata letak: kartu ini disisipkan ke dalam aliran obrolan tiap giliran — status inti terlihat pada pandangan pertama; jika isinya banyak bagi menjadi beberapa modul lipatan untuk dirapikan (secara default buka yang inti, lipat yang sekunder), tidak perlu dipaksakan menjadi satu kotak kecil; hierarki informasi jelas, palet warna satu gagasan utama per halaman dan selaras dengan antarmuka obrolan gelap; animasi dibuat ringan, jangan berkedip tiap giliran.
 
-请分段输出：
-【材料名】给这张状态栏起个名
-【一句话介绍】一行说清它跟踪什么、什么风格
-【标签】2~6 个短词，用顿号隔开
-【输出契约】
-【渲染代码】完整 HTML
-【预览示例数据】壳内原文本身：只有契约定义的那些键值行，不要带 [状态栏] 标记、不要带正文、不要用代码块包裹
-【建议记住的变量】需要跨轮留存、供生效条件判断的键名及初始值；直接写键名，不要用反引号或引号包裹
+Silakan keluarkan per bagian:
+【Nama Bahan】Beri nama untuk status bar ini
+【Deskripsi Singkat】Satu baris menjelaskan apa yang dilacak dan apa gayanya
+【Tag】2~6 kata pendek, dipisahkan tanda koma/jeda
+【Kontrak Output】
+【Kode Render】HTML lengkap
+【Data Contoh Pratinjau】Teks asli di dalam pembungkus itu sendiri: hanya baris kunci-nilai yang ditentukan kontrak, tanpa tag [状态栏], tanpa narasi utama, tanpa dibungkus blok kode
+【Variabel yang Disarankan untuk Diingat】Nama kunci dan nilai awal yang perlu dipertahankan lintas giliran untuk penilaian syarat aktif; tulis langsung nama kuncinya, jangan dibungkus backtick atau tanda kutip
 
-（若我在想法里注明「要 JSON」，请改为只输出（从 { 开始、到 } 结束，不要用 \`\`\` 代码块包裹、前后不加任何文字；字符串值内不允许出现真实换行或制表符（会直接导致导入失败），所有换行一律写成 \\n，长代码字段尤其要逐行检查；请用分行缩进的格式输出整个 JSON（不要压成一行，压成一行极易漏括号）；代码或正则里的一个反斜杠在 JSON 里写成两个，不要再多转一层）：{"kind":"ticket","name":"材料名","hook":"…","tags":["…"],"contract":"…","renderHtml":"…","previewRaw":"…","vars":[{"name":"好感度","initial":"50"}]}，纯 JSON、字符串内换行写成 \\n。）
+(Jika di bagian ide saya mencantumkan «perlu JSON», mohon ubah menjadi hanya mengeluarkan (mulai dari { dan diakhiri }, jangan dibungkus blok kode \`\`\` dan tidak menambah teks apa pun di depan maupun di belakang; di dalam nilai string tidak boleh ada baris baru asli atau karakter tab (akan langsung menyebabkan impor gagal), semua baris baru wajib ditulis sebagai \\n, terutama kolom kode panjang harus diperiksa baris demi baris; silakan keluarkan seluruh JSON dengan format baris terpisah dan berindentasi (jangan dipadatkan menjadi satu baris, memadatkannya sangat mudah membuat tanda kurung terlewat); satu garis miring terbalik di dalam kode atau regex di JSON ditulis menjadi dua (seperti \\d pada JS ditulis menjadi \\\\d), jangan di-escape lagi lebih dari itu): {"kind":"ticket","name":"Nama Bahan","hook":"…","tags":["…"],"contract":"…","renderHtml":"…","previewRaw":"…","vars":[{"name":"Keakraban","initial":"50"}]}, JSON murni, baris baru di dalam string ditulis sebagai \\n.)
 
-【我的想法】：（想跟踪哪些状态、卡片什么风格）`,
+【Ide Saya】:(Status apa saja yang ingin dilacak, kartu bergaya apa)`,
 
-    garnish: `请帮我写一份 AI 角色扮演对局界面的美化 CSS（只能是 CSS，会被限定在对局画面内生效）。整个对局画面都归你管，可用的官方类名分两组：
+    garnish: `Tolong bantu tuliskan satu CSS pemanis antarmuka sesi roleplay AI (hanya boleh berupa CSS, akan dibatasi agar berlaku di dalam layar sesi). Seluruh layar sesi berada di bawah kendalimu, nama kelas resmi yang tersedia terbagi menjadi dua kelompok:
 
-正文语义类：.mix-prose 正文容器 / .mix-para 普通段落（默认首行缩进 2em）/ .mix-scene 场景过场行 / .mix-dialogue 对白 / .mix-thought 心声 / .mix-accent 强调 / .mix-narration 叙述
+Kelas semantik narasi utama: .mix-prose kontainer narasi utama / .mix-para paragraf biasa (default indentasi baris pertama 2em) / .mix-scene baris transisi latar / .mix-dialogue dialog / .mix-thought isi hati / .mix-accent penekanan / .mix-narration narasi
 
-界面部件类：.mix-game 对局画面根（写 body、html、:root 也等同于它）/ .mix-game-bg 封面背景层 / .mix-game-header 顶部标题栏 / .mix-game-title 标题文字 / .mix-icon-btn 图标按钮（标题栏与输入栏两侧）/ .mix-game-scroll 对话滚动区 / .mix-user-turn 玩家轮容器 / .mix-user-bubble 玩家气泡 / .mix-assistant-turn AI 轮容器 / .mix-turn-act 消息角落的复制回溯编辑小按钮 / .mix-game-inputbar 底部输入栏 / .mix-game-input 输入框 / .mix-send-btn 发送按钮 / .mix-state-bar 记住值状态条 / .mix-state-chip 状态小芯片 / .mix-ticket-wrap 状态栏卡片外框 / .mix-encore-inline 小剧场容器 / .mix-game-thinking 生成中指示
+Kelas komponen antarmuka: .mix-game akar layar sesi (menulis body, html, :root juga setara dengannya) / .mix-game-bg lapisan latar sampul / .mix-game-header bilah judul atas / .mix-game-title teks judul / .mix-icon-btn tombol ikon (di sisi kiri-kanan bilah judul dan bilah input) / .mix-game-scroll area gulir percakapan / .mix-user-turn kontainer giliran pemain / .mix-user-bubble gelembung pemain / .mix-assistant-turn kontainer giliran AI / .mix-turn-act tombol kecil salin/rewind/edit di sudut pesan / .mix-game-inputbar bilah input bawah / .mix-game-input kotak input / .mix-send-btn tombol kirim / .mix-state-bar bilah status nilai yang diingat / .mix-state-chip chip kecil status / .mix-ticket-wrap bingkai luar kartu status bar / .mix-encore-inline kontainer teater mini / .mix-game-thinking indikator sedang memproses
 
-注意：标题栏可以换装但不能藏（返回按钮在里面，应用会强制它可见可点）；输入栏别挤出屏幕；字体可用 @font-face 引入外链字体（写好系统兜底栈；@import 会被清理器丢弃，不要用）；图片禁止编造外链，经图床上传得到的真实 URL 可以用；注意文字在深色界面上的可读性。一套好外观通常正文与部件一起做——气泡、输入栏、标题栏与正文同一个气质。
+Catatan: bilah judul boleh diganti tampilannya tetapi tidak boleh disembunyikan (tombol kembali ada di dalamnya, aplikasi akan memaksanya tetap terlihat dan bisa diklik); bilah input jangan sampai terdorong keluar layar; font boleh mengimpor font web eksternal menggunakan @font-face (tulis tumpukan cadangan sistem yang baik; @import akan dibuang oleh pembersih, jangan dipakai); gambar dilarang mengarang tautan eksternal, URL asli yang didapat dari unggahan image host boleh dipakai; perhatikan keterbacaan teks di atas antarmuka gelap. Satu set tampilan yang bagus biasanya membuat narasi utama dan komponen menyatu — gelembung, bilah input, bilah judul, dan narasi utama memiliki pembawaan yang sama.
 
-请分段输出：
-【材料名】给这套外观起个名
-【一句话介绍】一行说清它的气质
-【标签】2~6 个短词，用顿号隔开
-【外观 CSS】一份完整 CSS，不要解释
+Silakan keluarkan per bagian:
+【Nama Bahan】Beri nama untuk tampilan ini
+【Deskripsi Singkat】Satu baris menjelaskan pembawaannya
+【Tag】2~6 kata pendek, dipisahkan tanda koma/jeda
+【CSS Tampilan】Satu CSS lengkap, tanpa penjelasan
 
-（若我在想法里注明「要 JSON」，请改为只输出（从 { 开始、到 } 结束，不要用 \`\`\` 代码块包裹、前后不加任何文字；字符串值内不允许出现真实换行或制表符（会直接导致导入失败），所有换行一律写成 \\n，长代码字段尤其要逐行检查；请用分行缩进的格式输出整个 JSON（不要压成一行，压成一行极易漏括号）；代码或正则里的一个反斜杠在 JSON 里写成两个，不要再多转一层）：{"kind":"garnish","name":"材料名","hook":"…","tags":["…"],"css":"…"}，纯 JSON、字符串内换行写成 \\n。）
+(Jika di bagian ide saya mencantumkan «perlu JSON», mohon ubah menjadi hanya mengeluarkan (mulai dari { dan diakhiri }, jangan dibungkus blok kode \`\`\` dan tidak menambah teks apa pun di depan maupun di belakang; di dalam nilai string tidak boleh ada baris baru asli atau karakter tab (akan langsung menyebabkan impor gagal), semua baris baru wajib ditulis sebagai \\n, terutama kolom kode panjang harus diperiksa baris demi baris; silakan keluarkan seluruh JSON dengan format baris terpisah dan berindentasi (jangan dipadatkan menjadi satu baris, memadatkannya sangat mudah membuat tanda kurung terlewat); satu garis miring terbalik di dalam kode atau regex di JSON ditulis menjadi dua (seperti \\d pada JS ditulis menjadi \\\\d), jangan di-escape lagi lebih dari itu): {"kind":"garnish","name":"Nama Bahan","hook":"…","tags":["…"],"css":"…"}, JSON murni, baris baru di dalam string ditulis sebagai \\n.)
 
-【我的想法】：（想要的配色与气质，例如宣纸古风、霓虹赛博、便利店收银小票）`,
+【Ide Saya】:(Warna dan pembawaan yang diinginkan, misalnya gaya kuno kertas xuan, cyberpunk neon, struk kasir minimarket)`,
 
-    encore: `请帮我制作 AI 角色扮演对局的"小剧场"。
+    encore: `Tolong bantu buatkan satu «Teater Mini» untuk sesi roleplay AI.
 
-它是什么：正文之外的"加演"，渲染成一小块画面跟在回复后面，给故事开一扇侧窗。典型用法（供参考）：角色的朋友圈/微博动态（带点赞与评论）、监控或直播画面、路人视角的短评、日记或信纸的一页、新闻推送、深夜电台、系统公告……分两种：AI 供稿型（写契约，AI 每轮按契约供稿）与纯静态小品（不写契约，画面固定）。它由两半组成：
+Apa itu: «pertunjukan tambahan» di luar narasi utama, dirender menjadi satu blok tampilan kecil yang mengikuti di belakang balasan, membuka satu jendela samping bagi cerita. Contoh pemakaian khas (hanya referensi): kiriman Moments/media sosial karakter (lengkap dengan suka dan komentar), rekaman CCTV atau siaran langsung, ulasan singkat dari sudut pandang orang lewat, satu halaman buku harian atau kertas surat, notifikasi berita, radio larut malam, pengumuman sistem…… terbagi dua jenis: tipe pasokan AI (menulis kontrak, AI memasok konten tiap giliran sesuai kontrak) dan sketsa statis murni (tidak menulis kontrak, tampilan tetap). Terdiri dari dua bagian:
 
-① 输出契约（可选）：写给扮演 AI 的指令——壳内按什么格式写。小剧场默认每轮都演：像状态栏一样，每轮回复后面都跟一块，契约把每轮的内容格式定死（明确的行结构，方便渲染代码解析）；只有当设计本身是节点型的（如事件快讯、整点报时）才在契约里写触发条件，不满足时整段不输出。每轮都要演足——小剧场是玩家等生成时读的加餐，好的小剧场有梗、有结构，常常比正文还耐看，要按一篇微型作品的量来要求：社交帖是完整一楼——配图以文字描述画面（渲染代码可做成「点击查看」式图卡）、正文文案、点赞数、再盖一串评论楼，评论各有人名与口吻、有来有回可以歪楼拌嘴；情景短剧是完整一幕——几拍分镜有铺垫有反转、笑点或刀点收尾，可配一张道具卡（转账单、车票、化验单）；监控、电台、新闻同理，都要成篇成件。把这个量写进契约当每轮的硬要求（如「评论至少 5 条、各不同人、其中一条盖楼回复」），每轮通常十来行、两三百字起步——三五行的加演等于没演。纯静态小品同理：画面做足一件完整物件（一整页日记、一张写满的票据），不要一行字撑一块画面。壳标记（[小剧场]…[/小剧场]）由应用统一向模型说明，并且应用默认每轮都要演——契约只写内容格式；节点型设计要自己在契约里把触发条件写明，写了条件后不满足时什么都不输出就是正确行为，不要发明占位协议（比如"没有内容时输出空 JSON / noop"）。若做纯静态小品，契约留空。
+① Kontrak Output (opsional): instruksi yang ditulis untuk AI peran — format penulisan di dalam pembungkus. Teater mini secara default tampil di setiap giliran: sama seperti status bar, tiap giliran menempel di belakang balasan, kontrak mengunci mati format isi tiap giliran (struktur baris yang jelas agar mudah diurai oleh kode render); hanya jika desainnya memang bertipe kejadian/momen tertentu (seperti buletin kilat peristiwa, pengumuman tiap jam penuh) baru menuliskan syarat pemicu di dalam kontrak, jika syarat tidak terpenuhi seluruh bagian tidak dikeluarkan. Setiap giliran harus tampil memadai — teater mini adalah sajian tambahan yang dibaca pemain saat menunggu generasi, teater mini yang bagus punya daya tarik, punya struktur, dan sering kali lebih menarik dibaca daripada narasi utama, harus dituntut dengan bobot layaknya karya mini: kiriman sosial adalah satu utas lengkap — gambar ilustrasi dideskripsikan dengan teks adegan (kode render bisa dibuat menjadi kartu gambar tipe «klik untuk melihat»), teks utama kiriman, jumlah suka, lalu menyambung deretan komentar, tiap komentar punya nama orang dan gaya bicara masing-masing, ada saling balas dan boleh melebar bercanda; drama situasi pendek adalah satu babak utuh — beberapa adegan punya awal, pembalikan, ditutup dengan poin lucu atau menyentuh, boleh dilengkapi satu kartu properti (bukti transfer, tiket kereta, hasil lab); CCTV, radio, berita juga demikian, semuanya harus utuh sebagai satu karya/benda. Tuliskan bobot ini ke dalam kontrak sebagai syarat keras tiap giliran (misalnya «minimal 5 komentar, masing-masing orang berbeda, salah satunya balasan berantai»), tiap giliran umumnya sekitar sepuluh baris, mulai dua-tiga ratus karakter — pertunjukan tambahan tiga-lima baris sama saja tidak tampil. Sketsa statis murni pun demikian: buat tampilan yang memenuhi satu benda utuh (satu halaman penuh buku harian, satu lembar struk penuh tulisan), jangan menopang satu blok tampilan hanya dengan satu baris teks. Tag pembungkus ([小剧场]…[/小剧场]) dijelaskan secara seragam oleh aplikasi kepada model, dan aplikasi secara default memerintahkannya tampil di tiap giliran — kontrak hanya menulis format isi; untuk desain bertipe kejadian, tuliskan sendiri syarat pemicunya secara jelas di kontrak, setelah syarat ditulis maka saat tidak terpenuhi tidak mengeluarkan apa pun adalah perilaku yang benar, jangan mengarang protokol placeholder (misalnya «keluarkan JSON kosong / noop saat tidak ada konten»). Jika membuat sketsa statis murni, kosongkan kontrak.
 
-② 渲染代码：完整 HTML（可含 CSS/JS）。
-- 注入方式（只有这两个名字，不要发明别的宏）：{{RAW}} 是纯文本替换，只能放在 HTML 标签内容里当排版占位，绝不能写进 JS 代码（替换后会破坏语法）；JS 里一律用 window.ENCORE_RAW 取原文字符串，兜底写法 var raw = window.ENCORE_RAW || '示例\\n数据'；window.MIX_STATE 是被记住的值。注意：注入的就是壳内原文本身、不含 [小剧场] 标记；JS 里如需内置示例文本，字符串必须用 \\n 转义换行，绝不能写成多行字面量。解析要容错，内容缺项不崩。
-- 运行环境：沙盒 iframe（权限隔离、碰不到应用数据）。字体注意：沙盒里系统字体只剩标准白名单，Songti SC 这类系统中文衬线查不到、会静默落回无衬线——要衬线或特色字体必须外链网络字体（如谷歌字体），系统字体栈只作兜底；图片禁止编造外链，经图床上传得到的真实 URL 可以用。高度由内容自然撑开，禁止给 body 或任何容器写 height:100vh、min-height:100vh、height:100% 这类撑满写法。
-- 美学要求：概念先行，风格不限一种路数：拟物是常见做法（朋友圈像真的社交 App 卡片、监控带时间码与噪点、日记有纸感），纯排印同样成立——一页竖排诗行、一角剪报、一段终端流水、一折戏文。选贴题材的做透；质感要与正文区分开，让人一眼知道"这是加演"；配色克制、与深色界面协调。
+② Kode Render: HTML lengkap (boleh memuat CSS/JS).
+- Cara penyuntikan (hanya dua nama ini, jangan mengarang makro lain): {{RAW}} adalah penggantian teks biasa, hanya boleh diletakkan di dalam isi tag HTML sebagai placeholder tata letak, sama sekali tidak boleh ditulis ke dalam kode JS (penggantiannya akan merusak sintaks); di dalam JS selalu gunakan window.ENCORE_RAW untuk mengambil string teks asli, pola cadangan var raw = window.ENCORE_RAW || 'Contoh\\nData'; window.MIX_STATE adalah objek nilai yang diingat. Catatan: yang disuntikkan adalah teks asli di dalam pembungkus itu sendiri, tidak termasuk tag [小剧场]; jika di dalam JS butuh teks contoh bawaan, string wajib meng-escape baris baru dengan \\n, sama sekali tidak boleh ditulis sebagai literal multibaris. Parsing harus toleran terhadap kesalahan, tidak rusak meski item isi ada yang kurang.
+- Lingkungan berjalan: iframe sandbox (terisolasi hak akses, tidak menyentuh data aplikasi). Catatan font: di dalam sandbox font sistem hanya menyisakan daftar putih standar, font serif sistem seperti Songti SC tidak terbaca dan akan diam-diam jatuh ke sans-serif — jika ingin font serif atau font khas wajib menautkan font web eksternal (seperti Google Fonts), tumpukan font sistem hanya sebagai cadangan; gambar dilarang mengarang tautan eksternal, URL asli yang didapat dari unggahan image host boleh dipakai. Tinggi membesar secara alami mengikuti konten, dilarang menulis height:100vh, min-height:100vh, height:100% atau penulisan pemenuhan tinggi semacamnya pada body maupun kontainer mana pun.
+- Ketentuan estetika: konsep terlebih dahulu, gaya tidak terbatas pada satu jalur saja: tiruan benda/format adalah pendekatan yang umum (Moments mirip kartu aplikasi sosial sungguhan, CCTV membawa timecode dan noise, buku harian punya tekstur kertas), tipografi murni juga sama sahnya — satu halaman bait puisi vertikal, satu potongan kliping koran, satu aliran log terminal, satu adegan naskah drama. Pilih yang sesuai tema lalu garap sampai tuntas; teksturnya harus dibedakan dari narasi utama agar langsung dikenali bahwa «ini adalah pertunjukan tambahan»; warna terkendali dan selaras dengan antarmuka gelap.
 
-请分段输出：
-【材料名】给这出小剧场起个名
-【一句话介绍】一行说清它演什么
-【标签】2~6 个短词，用顿号隔开
-【输出契约】（纯静态小品则写"无"）
-【渲染代码】完整 HTML
-【预览示例数据】壳内原文本身：只有契约定义的内容，不要带 [小剧场] 标记、不要带正文、不要用代码块包裹（纯静态则写"无"）
+Silakan keluarkan per bagian:
+【Nama Bahan】Beri nama untuk teater mini ini
+【Deskripsi Singkat】Satu baris menjelaskan apa yang ditampilkan
+【Tag】2~6 kata pendek, dipisahkan tanda koma/jeda
+【Kontrak Output】(untuk sketsa statis murni tulis "Tidak ada")
+【Kode Render】HTML lengkap
+【Data Contoh Pratinjau】Teks asli di dalam pembungkus itu sendiri: hanya isi yang ditentukan kontrak, tanpa tag [小剧场], tanpa narasi utama, tanpa dibungkus blok kode (untuk statis murni tulis "Tidak ada")
 
-（若我在想法里注明「要 JSON」，请改为只输出（从 { 开始、到 } 结束，不要用 \`\`\` 代码块包裹、前后不加任何文字；字符串值内不允许出现真实换行或制表符（会直接导致导入失败），所有换行一律写成 \\n，长代码字段尤其要逐行检查；请用分行缩进的格式输出整个 JSON（不要压成一行，压成一行极易漏括号）；代码或正则里的一个反斜杠在 JSON 里写成两个，不要再多转一层）：{"kind":"encore","name":"材料名","hook":"…","tags":["…"],"contract":"…","renderHtml":"…","previewRaw":"…"}，纯 JSON、字符串内换行写成 \\n。）
+(Jika di bagian ide saya mencantumkan «perlu JSON», mohon ubah menjadi hanya mengeluarkan (mulai dari { dan diakhiri }, jangan dibungkus blok kode \`\`\` dan tidak menambah teks apa pun di depan maupun di belakang; di dalam nilai string tidak boleh ada baris baru asli atau karakter tab (akan langsung menyebabkan impor gagal), semua baris baru wajib ditulis sebagai \\n, terutama kolom kode panjang harus diperiksa baris demi baris; silakan keluarkan seluruh JSON dengan format baris terpisah dan berindentasi (jangan dipadatkan menjadi satu baris, memadatkannya sangat mudah membuat tanda kurung terlewat); satu garis miring terbalik di dalam kode atau regex di JSON ditulis menjadi dua (seperti \\d pada JS ditulis menjadi \\\\d), jangan di-escape lagi lebih dari itu): {"kind":"encore","name":"Nama Bahan","hook":"…","tags":["…"],"contract":"…","renderHtml":"…","previewRaw":"…"}, JSON murni, baris baru di dalam string ditulis sebagai \\n.)
 
-【我的想法】：（想加演什么、长什么样、什么时候出现）`,
+【Ide Saya】:(Ingin menampilkan pertunjukan tambahan apa, seperti apa tampilannya, kapan muncul)`,
 
-    checklist: `请帮我写一份 AI 角色扮演提示词的"输出格式检查"：它是整份系统提示词的最后一节，紧挨着对话历史，模型每轮收尾前会逐项核对这份清单。清单里写的项目模型最不容易漏，没写进清单的附加输出（比如机括要求的标记块）经常被忘掉，所以把每一样"每轮必须出现的东西"都列成一条：状态栏块、小剧场块、机括要求的输出块、字数、内心独白次数等。只列核对项，不写解释。可用 {{char}} / {{user}}。
+    checklist: `Tolong bantu tuliskan satu «Pemeriksaan Format Output» untuk prompt roleplay AI: ini adalah bagian terakhir dari seluruh system prompt, tepat bersebelahan dengan riwayat percakapan, model akan memeriksa daftar ini satu per satu sebelum mengakhiri balasan di tiap giliran. Item yang ditulis di dalam daftar paling kecil kemungkinannya terlewat oleh model, sedangkan output tambahan yang tidak ditulis ke dalam daftar (seperti blok tag yang diminta mekanisme) sering terlupakan, jadi cantumkan setiap hal yang «wajib muncul di setiap giliran» menjadi satu butir: blok status bar, blok teater mini, blok output yang diminta mekanisme, jumlah karakter, jumlah monolog batin, dll. Hanya cantumkan item pemeriksaan, jangan menulis penjelasan. Boleh memakai {{char}} / {{user}}.
 
-请分段输出：
-【材料名】给这份清单起个名
-【一句话介绍】一行说清它管什么
-【标签】2~4 个短词，用顿号隔开
-【输出格式检查】第一行写「每轮回复发出前逐项核对：」，下面每条一行、以 - 开头，不要另加解释
+Silakan keluarkan per bagian:
+【Nama Bahan】Beri nama untuk daftar ini
+【Deskripsi Singkat】Satu baris menjelaskan apa yang diatur
+【Tag】2~4 kata pendek, dipisahkan tanda koma/jeda
+【Pemeriksaan Format Output】Baris pertama tulis «Periksa satu per satu sebelum mengirim balasan tiap giliran:», di bawahnya tiap item satu baris diawali -, tanpa penjelasan tambahan
 
-（若我在想法里注明「要 JSON」，请改为只输出（从 { 开始、到 } 结束，不要用 \`\`\` 代码块包裹、前后不加任何文字；字符串值内不允许出现真实换行或制表符（会直接导致导入失败），所有换行一律写成 \\n，长代码字段尤其要逐行检查；请用分行缩进的格式输出整个 JSON（不要压成一行，压成一行极易漏括号）；代码或正则里的一个反斜杠在 JSON 里写成两个，不要再多转一层）：{"kind":"checklist","name":"材料名","hook":"…","tags":["…"],"content":"正文"}，纯 JSON、字符串内换行写成 \\n。）
+(Jika di bagian ide saya mencantumkan «perlu JSON», mohon ubah menjadi hanya mengeluarkan (mulai dari { dan diakhiri }, jangan dibungkus blok kode \`\`\` dan tidak menambah teks apa pun di depan maupun di belakang; di dalam nilai string tidak boleh ada baris baru asli atau karakter tab (akan langsung menyebabkan impor gagal), semua baris baru wajib ditulis sebagai \\n, terutama kolom kode panjang harus diperiksa baris demi baris; silakan keluarkan seluruh JSON dengan format baris terpisah dan berindentasi (jangan dipadatkan menjadi satu baris, memadatkannya sangat mudah membuat tanda kurung terlewat); satu garis miring terbalik di dalam kode atau regex di JSON ditulis menjadi dua (seperti \\d pada JS ditulis menjadi \\\\d), jangan di-escape lagi lebih dari itu): {"kind":"checklist","name":"Nama Bahan","hook":"…","tags":["…"],"content":"Isi"}, JSON murni, baris baru di dalam string ditulis sebagai \\n.)
 
-【我的想法】：（这杯里装了哪些状态栏、小剧场、机括，各要求每轮输出什么）`,
+【Ide Saya】:(Status bar, teater mini, dan mekanisme apa saja yang dipasang di racikan ini, masing-masing meminta keluaran apa di tiap giliran)`,
 
-    filter: `请帮我编写一组"正文清洗规则"，用于自动清理 AI 回复里的文字怪癖。每条规则包含三样：
-- 查找：JS 正则（自动加 g 标志，不要写斜杠定界符），可用捕获组；
-- 替换：替换文本（$1 引用捕获组；留空即删除）；
-- 模式：「仅显示」= 只在渲染时替换，对全部历史即时生效、可随时反悔；「进上下文」= 入库前清洗，发回模型的历史也是洗过的，只影响新回复（对局里「修改方案」有「对历史重跑滤网」，可把旧轮次也按当前规则洗一遍）。
+    filter: `Tolong bantu susun satu kelompok «Aturan Pembersihan Narasi Utama», untuk membersihkan keanehan teks pada balasan AI secara otomatis. Tiap aturan mencakup tiga hal:
+- Cari: regex JS (otomatis ditambah flag g, jangan menulis pembatas garis miring), boleh memakai capturing group;
+- Ganti: teks pengganti ($1 merujuk ke capturing group; biarkan kosong berarti menghapus);
+- Mode: «Hanya Tampilan» = hanya mengganti saat dirender, langsung berlaku untuk seluruh riwayat dan bisa dibatalkan kapan saja; «Masuk Konteks» = dibersihkan sebelum masuk penyimpanan, riwayat yang dikirim kembali ke model juga sudah dibersihkan, hanya memengaruhi balasan baru (pada «Ubah Rencana» di sesi terdapat «Jalankan Ulang Filter pada Riwayat», bisa membersihkan giliran lama juga sesuai aturan saat ini).
 
-请分段输出：
-【材料名】给这张滤网起个名
-【一句话介绍】一行说清它洗什么
-【标签】2~4 个短词，用顿号隔开
-【清洗规则】每条一行，按「查找 → 替换 → 模式 → 一句话说明」排列；查找与替换直接给字符本体，不要用反引号、引号或斜杠包裹；某条的替换是删除时写「（删除）」两个字，不要写（空）之类容易被照抄的占位；注意正则别误伤正常标点
+Silakan keluarkan per bagian:
+【Nama Bahan】Beri nama untuk filter ini
+【Deskripsi Singkat】Satu baris menjelaskan apa yang dibersihkan
+【Tag】2~4 kata pendek, dipisahkan tanda koma/jeda
+【Aturan Pembersihan】Tiap item satu baris, disusun dengan format «Cari → Ganti → Mode → Penjelasan satu kalimat»; tulis langsung karakter cari dan gantinya, jangan dibungkus backtick, tanda kutip, atau garis miring; jika penggantian pada suatu aturan adalah menghapus maka tulis dua kata «(Hapus)», jangan menulis placeholder seperti (Kosong) yang mudah disalin mentah-mentah; perhatikan agar regex tidak salah mengenai tanda baca normal
 
-（若我在想法里注明「要 JSON」，请改为只输出（从 { 开始、到 } 结束，不要用 \`\`\` 代码块包裹、前后不加任何文字；字符串值内不允许出现真实换行或制表符（会直接导致导入失败），所有换行一律写成 \\n，长代码字段尤其要逐行检查；请用分行缩进的格式输出整个 JSON（不要压成一行，压成一行极易漏括号）；代码或正则里的一个反斜杠在 JSON 里写成两个，不要再多转一层）：{"kind":"filter","name":"材料名","hook":"…","tags":["…"],"rules":[{"find":"\\\\*\\\\*","replace":"","mode":"display"}]}，mode 取 display 或 context，纯 JSON。）
+(Jika di bagian ide saya mencantumkan «perlu JSON», mohon ubah menjadi hanya mengeluarkan (mulai dari { dan diakhiri }, jangan dibungkus blok kode \`\`\` dan tidak menambah teks apa pun di depan maupun di belakang; di dalam nilai string tidak boleh ada baris baru asli atau karakter tab (akan langsung menyebabkan impor gagal), semua baris baru wajib ditulis sebagai \\n, terutama kolom kode panjang harus diperiksa baris demi baris; silakan keluarkan seluruh JSON dengan format baris terpisah dan berindentasi (jangan dipadatkan menjadi satu baris, memadatkannya sangat mudah membuat tanda kurung terlewat); satu garis miring terbalik di dalam kode atau regex di JSON ditulis menjadi dua (seperti \\d pada JS ditulis menjadi \\\\d), jangan di-escape lagi lebih dari itu): {"kind":"filter","name":"Nama Bahan","hook":"…","tags":["…"],"rules":[{"find":"\\\\*\\\\*","replace":"","mode":"display"}]}, mode bernilai display atau context, JSON murni.
 
-【我的想法】：（想清洗什么，例如满屏的省略号、破折号、加粗星号）`,
+【Ide Saya】:(Ingin membersihkan apa, misalnya elipsis penuh layar, tanda hubung/pisah, tanda bintang tebal)`,
 
-    mechanism: `请帮我编写 AI 角色扮演对局用的"机括"——给对局装上一件可执行的玩法或工具。
+    mechanism: `Tolong bantu buatkan satu «Mekanisme» untuk sesi roleplay AI — memasangkan satu gameplay atau alat yang bisa dijalankan ke dalam sesi.
 
-它是什么：机括分两半，可以只做一半；两半共用同一份存储（store），天然联动。
-- 钩子逻辑：一段 JS，应用在每轮的固定时机自动调用它，能读写状态、改写文本、给模型塞只生效一轮的临时提示；
-- 常驻界面：一块挂在对局画面上的 HTML 面板，跨轮存在，玩家可以点按。
-典型玩法（供参考，可组合可自创）：
-· 骰子/抽卡/随机事件面板：界面按钮掷骰或抽签，用 mix.say 以玩家身份把结果说进对局；
-· 数值仪表：读 MIX_STATE 画好感度进度条、金钱背包面板，数值由状态栏的「记住」项供给；
-· 节奏器：钩子数轮数，到第 N 轮用 note 给模型塞一条临时提示（推进剧情、触发随机事件）；
-· 文本加工：onBeforeSend 改写玩家的话（如替换称呼、附加动作格式），onAfterReply 加工模型正文；
-· 记事本：钩子每轮把剧情要点摘进 store，界面做成可翻页的日记/档案面板；
-· 世界钟：维护游戏内时间与日程，把当前时辰写进 note 让模型遵守。
-若我的想法说得笼统：先在【玩法方案】里用一两句话复述你理解的玩法，把它拆成「钩子做什么 / 界面做什么 / 数据存哪」；拿不准就先做最小可用版本，最后列两三个可选扩展。
+Apa itu: mekanisme terbagi dua bagian, boleh dibuat hanya satu bagian saja; kedua bagian berbagi satu penyimpanan yang sama (store), saling terhubung secara alami.
+- Logika hook: potongan JS, dipanggil secara otomatis oleh aplikasi pada momen tetap di tiap giliran, bisa membaca/menulis status, mengubah teks, menyelipkan catatan sementara yang hanya berlaku satu giliran untuk model;
+- Antarmuka persisten: satu panel HTML yang menempel di layar sesi, bertahan lintas giliran, bisa diklik oleh pemain.
+Contoh gameplay khas (hanya referensi, boleh dikombinasikan maupun dikreasikan sendiri):
+· Panel dadu/gacha/peristiwa acak: tombol antarmuka melempar dadu atau mengundi, memakai mix.say untuk menyampaikan hasilnya ke dalam sesi atas nama pemain;
+· Meter angka: membaca MIX_STATE untuk menggambar bilah progres keakraban, panel uang dan inventaris, nilai dipasok oleh item «Ingat» pada status bar;
+· Pengatur ritme: hook menghitung jumlah giliran, di giliran ke-N memakai note untuk menyisipkan satu petunjuk sementara ke model (mendorong alur cerita, memicu peristiwa acak);
+· Pengolahan teks: onBeforeSend mengubah perkataan pemain (seperti mengganti panggilan, menambah format aksi), onAfterReply memproses narasi utama model;
+· Buku catatan: hook tiap giliran meringkas poin cerita ke dalam store, antarmuka dibuat menjadi panel catatan harian/arsip yang bisa dibolak-balik;
+· Jam dunia: merawat waktu dan jadwal di dalam game, menuliskan waktu saat ini ke note agar dipatuhi model.
+Jika ide saya disampaikan secara umum: ulangi dulu pemahamanmu tentang gameplay tersebut dalam satu-dua kalimat di 【Rencana Gameplay】, pecah menjadi «apa yang dilakukan hook / apa yang dilakukan antarmuka / di mana data disimpan»; jika belum pasti buat saja versi minimum yang berfungsi (MVP), lalu cantumkan dua-tiga pengembangan opsional di bagian akhir.
 
-① 钩子逻辑（纯 JS，可选）：定义这些可选的全局函数，应用会在对应时机调用：
+① Logika Hook (JS murni, opsional): definisikan fungsi global opsional berikut, aplikasi akan memanggilnya pada momen yang sesuai:
 function onSessionStart(ctx) / onBeforeSend(ctx) / onRawReply(ctx) / onAfterReply(ctx) / onSessionEnd(ctx)
-ctx 字段：turnCount 已发生轮数；state 记住的值；store 本机括自己的存储；charName / userName；text（发送前 = 玩家这句话，回复后 = 模型正文）；ticketRaw / encoreRaw（回复后的状态栏与小剧场原文）；edited（回复后专用：true 表示这是玩家编辑原文后手动要求的重跑，不是新生成。玩家选「替换」时应用已先把存储回滚到这一轮记账前，钩子照常当新一轮记就行；选「追加」则是在现有存储上再跑一遍。一般无需特殊处理，此标记仅供知情）。
-返回一个普通对象（各项都可省略）：{ text: 改写后的 text, raw: 改写后的模型原文（仅 onRawReply）, note: 只在这一轮生效的临时提示（不限长度，写多少注入多少，用量自己把握）, sections: 挂进系统提示词的段, lastReply: 改写后的最近一条 assistant 消息（仅 onBeforeSend）, state: 要写入的记住值, store: 覆盖自己的存储 }。
-onRawReply 在回复到手、剥状态栏/小剧场块之前跑：ctx.raw 是模型原文一个字不少，返回 { raw } 宿主就拿返回的这份去剥块、存库、画卡。用途：机括要模型伪装成状态栏写的块（如 [状态栏:拍立得]…[/状态栏]）在这里剪走存进 store，宿主就不会把它当状态栏画出来；下一轮再用 lastReply 放回历史。onAfterReply 照旧在剥完之后跑。
-lastReply 只在 onBeforeSend 里有效：ctx.lastReply 是最近一条 assistant 消息将要发给模型的完整文本（状态栏块 + 正文 + 小剧场块），返回同名字段就整条换掉——只改这次请求，不落库，界面与存档不动。典型用法：出杯后从正文里摘走的标记行/块存进 store，下一轮在 lastReply 里放回它当初的位置，模型每轮都能在历史里看到自己上一轮写过它（比只在提示词里要求稳得多）。多件机括按顺序接力，后一件看到的是前一件改过的版本。
-要模型每轮多写一段给机括用的东西（记忆行、拍摄单、选项之类）时的标准做法：契约用 sections 挂在 ticket 段（写成「## [状态栏:名字] 的输出契约」，说明它与其他状态栏一样放在回复最开头、[状态栏:名字] 起 [/状态栏] 止），模型就按它已经很熟的状态栏协议输出；onRawReply 里把这一块从原文剪走存进 store；onBeforeSend 里用 lastReply 把上一轮那块放回最近一条 assistant 消息、接在最后一个 [/状态栏] 之后；再用 sections 往 checklist 段挂一条核对项。四步缺一不可——只在提示词里要求、历史里没有示范，模型在长局里会越来越常漏写。
-sections 只在 onBeforeSend 里有效，形如 [{ at: "world", text: "## 记忆区\n…" }]：at 是分段键（base / character / persona / world / flavor / glass / ticket / encore / examples / checklist），text 原样接在那一段之后，标题自己带——写 # 就是独立一段，写 ## 就读作那一段的小节。note 挂在最末尾那条 user 消息，离模型开口最近，适合短提醒；sections 进系统提示词，适合档案、格式要求这类要和其他分段并列的内容。两者都只活这一轮，不落库，回溯不受影响。
-限制：单次执行 2 秒超时；无网络、碰不到页面。存储不设上限，但它随对局整份读写，写太大轮轮都要序列化，自己节制。
+Field ctx: turnCount jumlah giliran yang sudah terjadi; state nilai yang diingat; store penyimpanan milik mekanisme ini sendiri; charName / userName; text (sebelum kirim = kalimat pemain ini, setelah balasan = narasi utama model); ticketRaw / encoreRaw (teks asli status bar dan teater mini setelah balasan); edited (khusus setelah balasan: true berarti ini adalah pemrosesan ulang yang diminta manual oleh pemain setelah mengedit teks asli, bukan generasi baru. Saat pemain memilih «Ganti», aplikasi sudah mengembalikan penyimpanan ke kondisi sebelum pencatatan giliran ini, hook cukup mencatat seperti giliran baru seperti biasa; saat memilih «Tambahkan» maka berjalan lagi di atas penyimpanan yang ada. Umumnya tidak perlu penanganan khusus, penanda ini hanya untuk informasi).
+Kembalikan satu objek biasa (tiap properti boleh diabaikan): { text: text yang diubah, raw: teks asli model yang diubah (hanya onRawReply), note: catatan sementara yang hanya berlaku di giliran ini (tidak dibatasi panjangnya, seberapa banyak ditulis seberapa banyak disuntikkan, atur sendiri pemakaiannya), sections: bagian yang disisipkan ke system prompt, lastReply: pesan assistant paling akhir yang diubah (hanya onBeforeSend), state: nilai ingat yang akan ditulis, store: menimpa penyimpanannya sendiri }.
+onRawReply berjalan saat balasan tiba, sebelum memotong blok status bar/teater mini: ctx.raw adalah teks asli model satu karakter pun tidak kurang, mengembalikan { raw } maka host akan memakai salinan yang dikembalikan ini untuk memotong blok, menyimpan ke database, dan menggambar kartu. Kegunaan: saat mekanisme ingin model menulis blok yang menyamar sebagai status bar (seperti [状态栏:拍立得]…[/状态栏]) lalu dipotong di sini dan disimpan ke store, host tidak akan menggambarnya sebagai status bar; giliran berikutnya dimasukkan kembali ke riwayat memakai lastReply. onAfterReply tetap berjalan seperti biasa setelah pemotongan selesai.
+lastReply hanya berlaku di dalam onBeforeSend: ctx.lastReply adalah teks lengkap pesan assistant paling akhir yang akan dikirim ke model (blok status bar + narasi utama + blok teater mini), mengembalikan field dengan nama sama akan mengganti keseluruhan pesan — hanya mengubah permintaan kali ini, tidak masuk database, antarmuka dan penyimpanan tidak berubah. Contoh penggunaan khas: baris/blok penanda yang dipetik dari narasi utama setelah keluar sesi disimpan ke store, giliran berikutnya diletakkan kembali ke posisi awalnya di lastReply, model di tiap giliran bisa melihat sendiri bahwa ia menulisnya di giliran lalu (jauh lebih stabil daripada hanya meminta di dalam prompt). Beberapa mekanisme bekerja estafet berurutan, yang belakangan melihat versi yang sudah diubah oleh yang sebelumnya.
+Cara standar saat ingin model tiap giliran menulis tambahan satu bagian untuk dipakai mekanisme (baris memori, lembar pemotretan, opsi, dan sejenisnya): kontrak disisipkan ke bagian ticket memakai sections (ditulis sebagai «## Kontrak Output dari [状态栏:nama]», menjelaskan bahwa seperti status bar lain ia diletakkan paling awal balasan, diawali [状态栏:nama] dan diakhiri [/状态栏]), maka model akan mengeluarkan output sesuai protokol status bar yang sudah sangat dikenalnya; di onRawReply potong blok ini dari teks asli lalu simpan ke store; di onBeforeSend gunakan lastReply untuk meletakkan kembali blok giliran lalu ke pesan assistant paling akhir, disambung setelah [/状态栏] terakhir; lalu gunakan sections untuk menyisipkan satu item pemeriksaan ke bagian checklist. Empat langkah ini tidak boleh ada yang kurang — hanya meminta di prompt tanpa ada contoh di riwayat, model pada sesi panjang akan makin sering lupa menuliskannya.
+sections hanya berlaku di dalam onBeforeSend, berbentuk [{ at: "world", text: "## Area Memori\n…" }]: at adalah kunci bagian (base / character / persona / world / flavor / glass / ticket / encore / examples / checklist), text disambungkan apa adanya setelah bagian tersebut, judul dibawa sendiri — menulis # berarti bagian tersendiri, menulis ## berarti dibaca sebagai subbagian dari bagian tersebut. note menempel pada pesan user paling akhir, paling dekat dengan saat model mulai berbicara, cocok untuk pengingat singkat; sections masuk ke system prompt, cocok untuk konten yang harus sejajar dengan bagian lain seperti arsip atau ketentuan format. Keduanya hanya hidup di giliran ini, tidak masuk database, rewind tidak terpengaruh.
+Batasan: batas waktu eksekusi tunggal 2 detik; tidak ada jaringan, tidak menyentuh halaman. Penyimpanan tidak menetapkan batas atas, tetapi ikut dibaca-tulis bersama seluruh sesi, jika ditulis terlalu besar maka tiap giliran harus melakukan serialisasi, harap batasi sendiri.
 
-② 常驻界面（完整 HTML，可选）：跑在沙盒 iframe 里。用 window.MIX_STATE / window.MIX_STORE 读数据，定义 window.onMixSync(state, store) 接收更新；通过 window.mix 请求动作：setStore(obj)、setState(obj)、say(text) 以玩家身份发言、move(x,y) 与 size(w,h)（占对局画面的百分比）、fit(px) 报内容高度、design(px) 设排版基准宽度、drag(bool)/resize(bool)/chrome(bool)/plate(bool)、z(n)、grab() 在自绘标题条上起拖。界面初始无外壳无底板，位置与尺寸请在代码里用 mix.move / mix.size 自己定好。除自由悬浮外还有五个挂点（材料的 layout.slot 字段声明，代码里不可改）："header"/"inputbar-left"/"inputbar-right" 三个按钮位——宿主在标题栏或输入栏画一颗图标按钮（图标由 layout.icon 给一两个 emoji），点击开合面板，面板宽度铺满、高度随内容，适合骰子/道具/快捷指令这类召之即来的工具；"flow-top"/"flow-bottom" 两个流内位——面板作为内嵌卡进滚动流（画布之下/最新一轮之下），随内容滚动，适合任务看板、选择器这类跟着剧情走的界面；"hidden"——不画面板，界面代码只在后台跑（配合对白按钮用）。非悬浮挂点下 move/size/drag/resize/chrome 无效，fit/design/plate 照常；按钮位面板关闭时会被卸载，要留住的状态写进 store。界面里可用的数据只有 MIX_STATE 与 MIX_STORE 两个对象——没有角色名、玩家名这类现成变量，需要就让钩子写进 store 再读；写完自查一遍：用到的每个变量都必须已声明。
-沙盒里没有网络。要调外部接口（语音合成、生图等）只能走连接器：连接器是玩家自己在酒柜里配的接口（地址、密钥、请求体模板都在玩家本机，材料碰不到），材料只在 connectors 字段里声明要用的名字（如 ["tts"]），界面里 mix.call("tts", { text: "…" }) 请宿主代调，返回 Promise，成功 resolve { status, data }（data 按玩家连接器的响应类型：JSON 对象 / 字符串 / 二进制转成的 data: URL），失败 reject（没声明、玩家没配、每分钟超过 30 次、网络错）。参数只能是扁平的字符串/数字/布尔。只在玩家点击后才调用，不要在同步回调或定时器里自动刷接口——那是在烧玩家的额度。以 MiniMax 语音为例：玩家用「MiniMax 语音」预设建一个叫 tts 的连接器后，mix.call("tts", { text }) 的 data.data.audio 是十六进制的 mp3，界面里按两位一字节解成 Uint8Array → Blob → URL.createObjectURL 交给 <audio> 播。
-对白按钮：界面代码启动时调 window.mix.dialogueButton({ icon: "speaker", title: "朗读这句" })（信任模式在 script 里调 mix.dialogueButton(...)）登记后，宿主在对局每句「对白」后面画这颗图标（样式统一、沙盒不用管排版）。icon 写内置名字 speaker / play / translate / note / bookmark / star / heart / quote / spark 会画成与特调同色系的线性图标（优先用这些，别用 emoji，emoji 在各机型上长得不一样）。玩家点击时界面收到 window.onMixDialogue({ id, text, turnId })——text 是这句对白（不含「」），旧轮次也能点；界面用 mix.mark(id, "busy" | "playing" | "") 回报状态，宿主把图标画成转圈/播放中/恢复。同一句再点一次仍会收到事件，界面自己判断是停止还是重播。"点一句念一句""点一句翻译""点一句记进笔记"这类玩法都用它，不要再用钩子把正文抄进 store 再让玩家从面板里选。
-音频一律交给宿主放：mix.play(id, audio, type)（audio 收 data: URL、ArrayBuffer、Uint8Array 或 Blob；type 默认 audio/mpeg；传了 id 那颗按钮自动标播放中、放完自动恢复），mix.stop() 停。不要在界面里自己 new Audio().play()——对白按钮的点击落在宿主上，沙盒没有手势，iOS 会拦掉。
-无界面机括：只靠对白按钮/钩子驱动、不需要画面板的机括（如朗读），layout.slot 写 "hidden"——界面代码照常在看不见的沙盒里跑，收事件、调连接器、mix.play 都照常，只是什么都不画；要跟玩家说话用 mix.toast(text) 弹一句短提示。
+② Antarmuka Persisten (HTML lengkap, opsional): berjalan di dalam iframe sandbox. Membaca data dengan window.MIX_STATE / window.MIX_STORE, mendefinisikan window.onMixSync(state, store) untuk menerima pembaruan; meminta aksi melalui window.mix: setStore(obj), setState(obj), say(text) berbicara ke dalam sesi atas nama pemain, move(x,y) dan size(w,h) (persentase dari layar sesi), fit(px) melaporkan tinggi konten, design(px) mengatur lebar acuan tata letak, drag(bool)/resize(bool)/chrome(bool)/plate(bool), z(n), grab() memulai seret pada bilah judul buatan sendiri. Awalnya antarmuka tanpa cangkang dan tanpa alas, posisi dan ukuran silakan tentukan sendiri di dalam kode memakai mix.move / mix.size. Selain mengambang bebas masih ada lima titik tempel (dideklarasikan oleh field layout.slot pada bahan, tidak bisa diubah di dalam kode): tiga posisi tombol "header"/"inputbar-left"/"inputbar-right" — host menggambar satu tombol ikon di bilah judul atau bilah input (ikon diberikan satu-dua emoji oleh layout.icon), klik untuk membuka/menutup panel, lebar panel memenuhi lebar dan tinggi mengikuti konten, cocok untuk alat yang siap dipanggil seperti dadu/item/perintah cepat; dua posisi aliran "flow-top"/"flow-bottom" — panel disisipkan sebagai kartu tersemat ke dalam aliran gulir (di bawah kanvas / di bawah giliran terbaru), menggulir mengikuti konten, cocok untuk antarmuka yang mengikuti cerita seperti papan misi atau pemilih; "hidden" — tidak menggambar panel, kode antarmuka hanya berjalan di latar belakang (dipakai bersama tombol dialog). Pada titik tempel non-mengambang move/size/drag/resize/chrome tidak berpengaruh, fit/design/plate tetap berjalan seperti biasa; panel posisi tombol akan di-unmount saat ditutup, status yang ingin dipertahankan ditulis ke store. Data yang tersedia di dalam antarmuka hanya dua objek MIX_STATE dan MIX_STORE — tidak ada variabel siap pakai seperti nama karakter atau nama pemain, jika butuh suruh hook menulis ke store lalu baca; setelah selesai menulis periksa ulang sendiri: setiap variabel yang dipakai wajib sudah dideklarasikan.
+Di dalam sandbox tidak ada jaringan. Untuk memanggil API eksternal (sintesis suara, pembuatan gambar, dll.) hanya bisa lewat konektor: konektor adalah API yang dikonfigurasi sendiri oleh pemain di lemari minuman (alamat, kunci API, dan template body permintaan ada di perangkat lokal pemain, tidak tersentuh oleh bahan), bahan hanya mendeklarasikan nama yang ingin dipakai pada field connectors (seperti ["tts"]), di dalam antarmuka mix.call("tts", { text: "…" }) meminta host memanggilkan, mengembalikan Promise, jika berhasil resolve { status, data } (data sesuai tipe respons konektor pemain: objek JSON / string / biner yang diubah menjadi data: URL), jika gagal reject (tidak dideklarasikan, belum dikonfigurasi pemain, melebihi 30 kali per menit, error jaringan). Parameter hanya boleh berupa string/angka/boolean datar. Panggil hanya setelah pemain mengklik, jangan memanggil API secara otomatis di dalam callback sinkron atau timer — itu sama saja membakar kuota pemain. Sebagai contoh Suara MiniMax: setelah pemain membuat konektor bernama tts menggunakan preset «Suara MiniMax», pada mix.call("tts", { text }) bagian data.data.audio adalah mp3 heksadesimal, di dalam antarmuka diurai dua karakter menjadi satu byte menjadi Uint8Array → Blob → URL.createObjectURL lalu diserahkan ke <audio> untuk diputar.
+Tombol dialog: saat kode antarmuka mulai berjalan panggil window.mix.dialogueButton({ icon: "speaker", title: "Bacakan kalimat ini" }) (pada mode tepercaya panggil mix.dialogueButton(...) di dalam script) untuk mendaftarkan, setelah terdaftar host akan menggambar ikon ini di belakang setiap «dialog» pada sesi (gaya seragam, sandbox tidak perlu mengatur tata letak). Untuk icon tulis nama bawaan speaker / play / translate / note / bookmark / star / heart / quote / spark agar digambar menjadi ikon garis dengan warna senada racikan (utamakan ini, jangan pakai emoji, emoji terlihat berbeda di tiap tipe perangkat). Saat pemain mengklik, antarmuka menerima window.onMixDialogue({ id, text, turnId }) — text adalah kalimat dialog ini (tanpa «»), giliran lama juga bisa diklik; antarmuka memakai mix.mark(id, "busy" | "playing" | "") untuk melaporkan status, host menggambar ikon menjadi berputar/sedang diputar/kembali normal. Jika kalimat yang sama diklik sekali lagi event tetap akan diterima, antarmuka menilai sendiri apakah menghentikan atau memutar ulang. Gameplay seperti «klik satu kalimat bacakan satu kalimat», «klik satu kalimat terjemahkan», «klik satu kalimat catat ke catatan» semuanya memakai ini, jangan lagi memakai hook untuk menyalin narasi utama ke store lalu membiarkan pemain memilih dari panel.
+Audio seluruhnya diserahkan kepada host untuk diputar: mix.play(id, audio, type) (audio menerima data: URL, ArrayBuffer, Uint8Array, atau Blob; type default audio/mpeg; jika id dikirimkan tombol tersebut otomatis ditandai sedang diputar dan otomatis kembali saat selesai), mix.stop() untuk menghentikan. Jangan memakai new Audio().play() sendiri di dalam antarmuka — klik pada tombol dialog jatuh pada host, sandbox tidak memiliki gestur, iOS akan memblokirnya.
+Mekanisme tanpa antarmuka: mekanisme yang hanya digerakkan oleh tombol dialog/hook dan tidak membutuhkan panel tampilan (seperti pembacaan suara), tulis "hidden" pada layout.slot — kode antarmuka tetap berjalan seperti biasa di sandbox yang tak terlihat, menerima event, memanggil konektor, dan mix.play tetap berjalan seperti biasa, hanya tidak menggambar apa pun; untuk berbicara kepada pemain gunakan mix.toast(text) memunculkan satu notifikasi singkat.
 
-③ 信任模式（trusted: true，可选，慎用）：不进沙盒，script 在对局页面里执行一次（与聊天插件同环境），像插件一样拿裸 DOM，能画进正文、能自己 fetch；玩家装入/入柜/导入时会看到风险提示。此模式下不用 panelHtml，界面全由代码画。script 里可用全局 mix：
-- mix.slot(名字, (el, ctx) => { …; return 清理函数 })：坑位。"turn" 每轮 AI 回复下方一块空容器；"prose" 每轮正文容器本身（.mix-prose，可以查它里面的 .mix-dialogue / .mix-narration 等语义类并就地改 DOM）；"float" 铺满对局画面的透明层（你画的元素自己 position:absolute 定位）；"bottom" 最新一轮之下。ctx: { turnId, text（这一轮正文）, index, state, store, charName, userName }（float/bottom 没有 turn 相关字段）。同一坑位每轮各挂一次；state/store 变了会卸载重挂，返回的清理函数在卸载时调。
-- mix.on(时机, fn)：sessionStart / beforeSend / rawReply / afterReply / sessionEnd 与沙盒钩子同一套 ctx 与返回值（{ text, raw, note, sections, lastReply, state, store }，含上面说的状态栏伪装块四步做法）；"dialogue" 收 { id, text, turnId }（材料声明了 dialogueButton 才有）。
-- mix.state / mix.store（读）、mix.setState(obj)、mix.setStore(obj)、mix.say(text)、mix.toast(text)、mix.mark(id, 状态)、mix.call(连接器名, 参数) → Promise、mix.play(id, 音频, type)、mix.stop()、mix.refresh()（全部坑位重挂）。
-- 不要在坑位回调里做昂贵计算或每轮联网；DOM 用应用已有的类名与配色（深色底、--mix-violet 主色），别把整页样式改掉。只在用户明确要"自由渲染进正文"或必须联网时用信任模式，其余一律沙盒。
-- 美学要求：形态跟着玩法走——一颗胶囊、一条窄边栏、一枚角标、一张卡片，或一块整面的仪表盘都可以。原则只有三条：默认别挡住对话（大面板要能收起或退场）；气质贴合对局，把它当世界里的道具来做（罗盘、签筒、终端、账本），不要做成工程感的调试面板；动效轻、不抢注意力。配色与深色界面协调。
+③ Mode Tepercaya (trusted: true, opsional, gunakan dengan hati-hati): tidak masuk sandbox, script dieksekusi satu kali di dalam halaman sesi (lingkungan yang sama dengan plugin obrolan), mengambil DOM mentah seperti plugin, bisa menggambar ke dalam narasi utama dan bisa melakukan fetch sendiri; saat pemain memasang/memasukkan ke lemari/mengimpor akan melihat peringatan risiko. Pada mode ini tidak memakai panelHtml, seluruh antarmuka digambar oleh kode. Di dalam script tersedia mix global:
+- mix.slot(nama, (el, ctx) => { …; return fungsi_pembersihan }): slot. "turn" satu kontainer kosong di bawah balasan AI tiap giliran; "prose" kontainer narasi utama tiap giliran itu sendiri (.mix-prose, bisa mencari kelas semantik seperti .mix-dialogue / .mix-narration di dalamnya lalu mengubah DOM di tempat); "float" lapisan transparan yang memenuhi layar sesi (elemen yang kamu gambar diposisikan sendiri dengan position:absolute); "bottom" di bawah giliran paling baru. ctx: { turnId, text (narasi utama giliran ini), index, state, store, charName, userName } (float/bottom tidak memiliki field terkait turn). Slot yang sama dipasang satu kali tiap giliran; jika state/store berubah akan di-unmount lalu dipasang ulang, fungsi pembersihan yang dikembalikan dipanggil saat di-unmount.
+- mix.on(momen, fn): sessionStart / beforeSend / rawReply / afterReply / sessionEnd memakai set ctx dan nilai kembalian yang sama dengan hook sandbox ({ text, raw, note, sections, lastReply, state, store }, termasuk cara empat langkah blok penyamaran status bar yang disebutkan di atas); "dialogue" menerima { id, text, turnId } (hanya ada jika bahan mendeklarasikan dialogueButton).
+- mix.state / mix.store (baca), mix.setState(obj), mix.setStore(obj), mix.say(text), mix.toast(text), mix.mark(id, status), mix.call(nama_konektor, parameter) → Promise, mix.play(id, audio, type), mix.stop(), mix.refresh() (memasang ulang seluruh slot).
+- Jangan melakukan komputasi berat atau koneksi jaringan tiap giliran di dalam callback slot; DOM gunakan nama kelas dan palet warna yang sudah ada di aplikasi (latar gelap, warna utama --mix-violet), jangan mengubah gaya seluruh halaman. Gunakan mode tepercaya hanya ketika pengguna secara eksplisit meminta «merender secara bebas ke dalam narasi utama» atau wajib mengakses jaringan, selebihnya gunakan sandbox.
+- Ketentuan estetika: bentuk mengikuti gameplay — satu kapsul, satu bilah samping sempit, satu lencana sudut, satu kartu, atau satu dasbor penuh pun boleh. Prinsipnya hanya tiga: secara default jangan menghalangi obrolan (panel besar harus bisa dilipat atau keluar); pembawaan selaras dengan sesi, buatlah seperti benda di dalam dunia cerita (kompas, tabung undian, terminal, buku kas), jangan dibuat seperti panel debugging teknis; animasi dibuat ringan, tidak merebut perhatian. Warna selaras dengan antarmuka gelap.
 
-请分段输出：
-【材料名】给这件机括起个名
-【一句话介绍】一行说清它是什么玩法
-【标签】2~6 个短词，用顿号隔开
-【玩法方案】一两句话：这件机括怎么玩，钩子和界面各负责什么
-【需要的连接器】用到外部接口才写，逗号隔开的名字（如 tts）并说明玩家该配什么接口、mix.call 传什么参数；不需要则写"无"
-【对白按钮】要在每句对白后面画按钮的，在界面代码里调 window.mix.dialogueButton({ icon, title }) 登记（信任模式 mix.dialogueButton），不是单独的字段；不需要就不调
-【运行方式】沙盒（默认）或信任模式；信任模式要说明为什么非它不可
-【钩子逻辑】（不需要则写"无"）
-【界面代码】完整 HTML（不需要则写"无"）
+Silakan keluarkan per bagian:
+【Nama Bahan】Beri nama untuk mekanisme ini
+【Deskripsi Singkat】Satu baris menjelaskan gameplay apa ini
+【Tag】2~6 kata pendek, dipisahkan tanda koma/jeda
+【Rencana Gameplay】Satu-dua kalimat: bagaimana mekanisme ini dimainkan, apa tanggung jawab masing-masing hook dan antarmuka
+【Konektor yang Dibutuhkan】Hanya ditulis jika memakai API eksternal, nama yang dipisahkan koma (seperti tts) dan jelaskan API apa yang perlu dikonfigurasi pemain serta parameter apa yang dikirim mix.call; jika tidak butuh tulis "Tidak ada"
+【Tombol Dialog】Yang ingin menggambar tombol di belakang tiap kalimat dialog, daftarkan dengan memanggil window.mix.dialogueButton({ icon, title }) di dalam kode antarmuka (pada mode tepercaya mix.dialogueButton), bukan field terpisah; jika tidak butuh jangan dipanggil
+【Mode Eksekusi】Sandbox (default) atau Mode Tepercaya; pada mode tepercaya wajib menjelaskan mengapa harus memakainya
+【Logika Hook】(jika tidak butuh tulis "Tidak ada")
+【Kode Antarmuka】HTML lengkap (jika tidak butuh tulis "Tidak ada")
 
-（若我在想法里注明「要 JSON」，请改为只输出（从 { 开始、到 } 结束，不要用 \`\`\` 代码块包裹、前后不加任何文字；字符串值内不允许出现真实换行或制表符（会直接导致导入失败），所有换行一律写成 \\n，长代码字段尤其要逐行检查；请用分行缩进的格式输出整个 JSON（不要压成一行，压成一行极易漏括号）；代码或正则里的一个反斜杠在 JSON 里写成两个，不要再多转一层）：{"kind":"mechanism","name":"材料名","hook":"…","tags":["…"],"connectors":["tts"],"dialogueButton":{"icon":"speaker","title":"朗读这句"},"trusted":false,"script":"…","panelHtml":"…"}（不用外部接口就不写 connectors，不要对白按钮就不写 dialogueButton，沙盒就不写 trusted），纯 JSON、字符串内换行写成 \\n。）
+(Jika di bagian ide saya mencantumkan «perlu JSON», mohon ubah menjadi hanya mengeluarkan (mulai dari { dan diakhiri }, jangan dibungkus blok kode \`\`\` dan tidak menambah teks apa pun di depan maupun di belakang; di dalam nilai string tidak boleh ada baris baru asli atau karakter tab (akan langsung menyebabkan impor gagal), semua baris baru wajib ditulis sebagai \\n, terutama kolom kode panjang harus diperiksa baris demi baris; silakan keluarkan seluruh JSON dengan format baris terpisah dan berindentasi (jangan dipadatkan menjadi satu baris, memadatkannya sangat mudah membuat tanda kurung terlewat); satu garis miring terbalik di dalam kode atau regex di JSON ditulis menjadi dua (seperti \\d pada JS ditulis menjadi \\\\d), jangan di-escape lagi lebih dari itu): {"kind":"mechanism","name":"Nama Bahan","hook":"…","tags":["…"],"connectors":["tts"],"dialogueButton":{"icon":"speaker","title":"Bacakan kalimat ini"},"trusted":false,"script":"…","panelHtml":"…"} (jika tidak memakai API eksternal jangan tulis connectors, jika tidak butuh tombol dialog jangan tulis dialogueButton, jika sandbox jangan tulis trusted), JSON murni, baris baru di dalam string ditulis sebagai \\n.)
 
-【我的想法】：（想实现什么玩法，例如骰子面板、好感度进度条、随机事件抽卡）`,
+【Ide Saya】:(Gameplay apa yang ingin diwujudkan, misalnya panel dadu, bilah progres keakraban, gacha peristiwa acak)`,
 };
 
-// ── 小卷工具版规格 ─────────────────────────────────────
-// 桌面助手小卷通过工具直写酒柜，不走"复制发给外部 AI"的流程——
-// 分段输出清单、JSON 口令、【我的想法】这些外发专用段对它没有意义，
-// 字段以工具参数直接传。这里从同一份委托词派生出工具版规格：
-// 机制与质量约束一字不差地共享，外发格式段剥掉，再补一份字段对照。
-// 改约束只改上面的委托词，两边同时生效。
+// ── Spesifikasi Versi Alat Asisten Kecil ─────────────────────────────────────
+// Asisten desktop kecil menulis langsung ke lemari minuman lewat alat, tidak melalui alur «salin lalu kirim ke AI eksternal» —
+// daftar output per bagian, perintah JSON, dan 【Ide Saya】 yang khusus untuk pengiriman keluar tidak berarti baginya,
+// field dikirimkan langsung sebagai parameter alat. Di sini diturunkan spesifikasi versi alat dari prompt delegasi yang sama:
+// mekanisme dan ketentuan kualitas dibagikan persis kata demi kata, bagian format pengiriman keluar dipangkas, lalu ditambah padanan field.
+// Jika ingin mengubah ketentuan cukup ubah prompt delegasi di atas, keduanya akan langsung berlaku.
 
-/** 每类材料的工具字段对照（工具版规格专用，委托词不含） */
+/** Padanan field alat tiap jenis bahan (khusus spesifikasi versi alat, tidak ada pada prompt delegasi) */
 const MIX_CRAFT_FIELD_NOTES: Record<MixMaterialKind, string> = {
-    character: `—— 工具字段对照 ——
-name＝角色名（同时是卡名）；hook＝一句话介绍；tags＝字符串数组（3~8 个短词）；
-baseInfo/personality/appearance/background/worldview/cognition/relations/plot/extra 对应基础信息/性格/外貌/背景/世界观/初始认知/关系与身份/当前剧情/附加设定；
-（另一种写法：profileMode＝"freeform" 时资料改为一框式——profileText＝「角色资料」整段正文、worldText＝「世界与剧情」整段正文，段内用 ## 小节自己分（如 ## 性格），角色名不用写进去；此时上面九个分框字段不再使用。用户的卡是哪种写法，查看材料 会说明，更新时沿用同一种。）
-openings＝字符串数组，每个元素是一条完整开场白，至少两条供玩家挑选（不需要 --- 分隔符）；
-examples＝数组 [{"role":"user"|"char","text":"…"}]，至少 2 轮（4 条），3~5 轮更好；canvas＝开场画布完整 HTML 字符串；cover＝封面图地址（https URL 或 dataURL，可用图床上传取得）。
-质量要求：开场白写满 2~3 条、每条四五百字起步且用正文标记书写（「」对白、*…*心声、【】场景行、~…~强调），示例对话写满 3~5 轮；画布按上方规格完整制作，不要缩水成一张简单信息卡交差。
-图片细则：画布里禁止编造图片外链；经图床上传得到的真实 URL 可以用，没有图床就留可替换占位框。`,
-    persona: `—— 工具字段对照 ——
-name＝材料名；hook＝一句话介绍；tags＝字符串数组；userName＝你的名字；content＝人设正文。`,
-    preface: `—— 工具字段对照 ——
-name＝材料名；hook＝一句话介绍；tags＝字符串数组；content＝序言正文（提示词第一段，两三句为宜，建议保留优先级声明）；
-sectionTitles＝选填对象，覆写各分段标题让全篇措辞贴合序言基调，键为 base/character/persona/world/flavor/glass/ticket/encore/examples/checklist（对应默认标题 扮演总纲/角色资料/用户资料/世界与剧情/文风/正文输出要求/状态栏/小剧场/示例对话/输出格式检查），只写要改的键，提示词里的交叉引用会跟着换。`,
-    base: `—— 工具字段对照 ——
-name＝材料名；hook＝一句话介绍；tags＝字符串数组；content＝扮演总纲正文。`,
-    flavor: `—— 工具字段对照 ——
-name＝材料名；hook＝一句话介绍；tags＝字符串数组；content＝文风正文。`,
-    glass: `—— 工具字段对照 ——
-name＝材料名；hook＝一句话介绍；tags＝字符串数组；content＝正文输出要求。`,
-    strength: `—— 工具字段对照 ——
-name＝材料名；hook＝一句话介绍；tags＝字符串数组；content＝最高优先级要求（一到两条）。`,
-    ticket: `—— 工具字段对照 ——
-name＝材料名；hook＝一句话介绍；tags＝字符串数组；contract＝输出契约；renderHtml＝渲染代码完整 HTML；
-previewRaw＝预览示例数据：壳内原文本身，只有契约定义的内容，不带 [状态栏] 标记、不带正文；
-vars＝要跨轮记住的变量，数组 [{"name":"好感度","initial":"50"}]，键名不带引号反引号；
-historyFeed＝历史回传（选填）："latest"（默认）只把最近一轮的状态栏原文回传给模型——状态接续与格式示范都够用，长局不费 token；"all" 全部轮次回传，仅当契约需要引用往期状态栏内容时才用；"none" 完全不回传，纯展示型状态栏最省 token。
-列表封面由渲染效果自动生成（渲染代码 + 预览示例数据），不收 cover。
-图片细则：渲染代码里禁止编造图片外链；经图床上传得到的真实 URL 可以用。`,
-    garnish: `—— 工具字段对照 ——
-name＝材料名；hook＝一句话介绍；tags＝字符串数组；css＝完整 CSS。`,
-    encore: `—— 工具字段对照 ——
-name＝材料名；hook＝一句话介绍；tags＝字符串数组；contract＝输出契约（纯静态小品不传）；
-renderHtml＝渲染代码完整 HTML；previewRaw＝壳内原文本身，不带 [小剧场] 标记、不带正文（纯静态不传）；
-historyFeed＝历史回传（选填）："latest"（默认）只把最近一轮的小剧场原文回传给模型——格式示范够用，长局不费 token；"all" 全部轮次回传，仅当契约需要衔接往期小剧场剧情时才用；"none" 完全不回传，每出独立、不需要接续时最省 token。
-列表封面由渲染效果自动生成，不收 cover。
-图片细则：渲染代码里禁止编造图片外链；经图床上传得到的真实 URL 可以用。`,
-    checklist: `—— 工具字段对照 ——
-name＝材料名；hook＝一句话介绍；tags＝字符串数组；content＝输出格式检查正文（系统提示词最后一节的收尾核对清单，槽里没装就没有这一段，官方出厂件可选；每轮必须出现的东西逐条列出，含机括要求的输出块）。`,
-    filter: `—— 工具字段对照 ——
-name＝材料名；hook＝一句话介绍；tags＝字符串数组；
-rules＝数组 [{"find":"正则本体（不带斜杠定界符）","replace":"替换文本（删除传空串）","mode":"display"|"context"}]。`,
-    mechanism: `—— 工具字段对照 ——
-name＝材料名；hook＝一句话介绍；tags＝字符串数组；script＝钩子逻辑纯 JS（可不传）；
-panelHtml＝常驻界面完整 HTML（可不传）；script 与 panelHtml 至少传一个；
-layout＝摆放对象（选填）：{"slot":"float|header|inputbar-left|inputbar-right|flow-top|flow-bottom|hidden","icon":"🎲","x":3,"y":62,"w":94,"h":20,"autoHeight":true,…}——slot 不写为自由悬浮；按钮位（header/inputbar-*）配 icon 一两个 emoji，宿主画按钮点击开合；流内位（flow-top/flow-bottom）嵌进滚动流随内容滚动。
-对白按钮不是字段：界面代码里 window.mix.dialogueButton({"icon":"speaker","title":"朗读这句"})（信任模式 mix.dialogueButton）登记，宿主在每句对白后画这颗图标（icon 用内置名字 speaker/play/translate/note/bookmark/star/heart/quote/spark），点击递进界面 window.onMixDialogue({id,text,turnId})，界面 mix.mark(id, "busy"|"playing"|"") 回报状态、mix.play(id, 音频) 让宿主放、mix.toast(text) 提示玩家；layout.slot 可写 "hidden" 表示不画面板只在后台跑；
-trusted＝布尔（选填）：true 为信任模式，script 在页面里执行、用 mix.slot/mix.on 登记（见上文③），此时 panelHtml 不用；
-connectors＝字符串数组（选填，如 ["tts"]）：界面要用的连接器名字，只有声明过的名字 mix.call 才放行；连接器本身由用户在酒柜「连接器」里配（地址与密钥留在用户本机），你只声明名字并在界面里 mix.call(名字, 参数) 调用。
-图片细则：机括沙盒完全断网（CSP default-src 'none'），任何外链（含图床 URL）都加载不了，界面素材只能内联；调外部接口唯一的口子是连接器。`,
+    character: `—— Padanan Field Alat ——
+name=nama karakter (sekaligus nama kartu); hook=deskripsi singkat; tags=array string (3~8 kata pendek);
+baseInfo/personality/appearance/background/worldview/cognition/relations/plot/extra sesuai dengan Informasi Dasar/Kepribadian/Penampilan/Latar Belakang/Dunia/Kognisi Awal/Relasi & Identitas/Alur Saat Ini/Pengaturan Tambahan;
+(Cara penulisan lain: saat profileMode="freeform", profil diubah menjadi satu kotak — profileText=teks utama utuh «Profil Karakter», worldText=teks utama utuh «Dunia & Alur», di dalam bagian dibagi sendiri dengan subbagian ## (seperti ## Kepribadian), nama karakter tidak perlu ditulis ke dalamnya; pada saat ini sembilan field kotak terpisah di atas tidak lagi digunakan. Cara penulisan mana yang dipakai kartu pengguna akan dijelaskan saat melihat bahan, saat memperbarui ikuti cara yang sama.)
+openings=array string, tiap elemen adalah satu kalimat pembuka lengkap, minimal dua opsi untuk dipilih pemain (tidak perlu pemisah ---);
+examples=array [{"role":"user"|"char","text":"…"}], minimal 2 giliran (4 item), 3~5 giliran lebih baik; canvas=string HTML lengkap kanvas pembuka; cover=alamat gambar sampul (URL https atau dataURL, bisa didapat lewat unggahan image host).
+Ketentuan kualitas: kalimat pembuka ditulis penuh 2~3 opsi, tiap opsi minimal empat-lima ratus karakter dan ditulis memakai penanda narasi utama («» dialog, *…* isi hati, 【】 baris latar, ~…~ penekanan), contoh dialog ditulis penuh 3~5 giliran; kanvas dibuat lengkap sesuai spesifikasi di atas, jangan disusutkan menjadi satu kartu informasi sederhana saja.
+Aturan rinci gambar: di dalam kanvas dilarang mengarang tautan gambar eksternal; URL asli yang didapat dari unggahan image host boleh dipakai, jika tidak ada image host sisakan kotak placeholder yang bisa diganti.`,
+    persona: `—— Padanan Field Alat ——
+name=nama bahan; hook=deskripsi singkat; tags=array string; userName=nama kamu; content=isi utama persona.`,
+    preface: `—— Padanan Field Alat ——
+name=nama bahan; hook=deskripsi singkat; tags=array string; content=isi utama kata pengantar (paragraf pertama prompt, idealnya dua-tiga kalimat, disarankan mempertahankan pernyataan prioritas);
+sectionTitles=objek opsional, menimpa judul tiap bagian agar redaksi seluruh teks selaras dengan nuansa kata pengantar, kunci berupa base/character/persona/world/flavor/glass/ticket/encore/examples/checklist (sesuai judul default Panduan Utama Peran/Profil Karakter/Profil Pengguna/Dunia & Alur/Gaya Bahasa/Ketentuan Output Narasi Utama/Status Bar/Teater Mini/Contoh Dialog/Pemeriksaan Format Output), hanya tulis kunci yang ingin diubah, referensi silang di dalam prompt akan ikut berganti.`,
+    base: `—— Padanan Field Alat ——
+name=nama bahan; hook=deskripsi singkat; tags=array string; content=isi utama panduan utama peran.`,
+    flavor: `—— Padanan Field Alat ——
+name=nama bahan; hook=deskripsi singkat; tags=array string; content=isi utama gaya bahasa.`,
+    glass: `—— Padanan Field Alat ——
+name=nama bahan; hook=deskripsi singkat; tags=array string; content=ketentuan output narasi utama.`,
+    strength: `—— Padanan Field Alat ——
+name=nama bahan; hook=deskripsi singkat; tags=array string; content=ketentuan prioritas tertinggi (satu hingga dua kalimat).`,
+    ticket: `—— Padanan Field Alat ——
+name=nama bahan; hook=deskripsi singkat; tags=array string; contract=kontrak output; renderHtml=HTML lengkap kode render;
+previewRaw=data contoh pratinjau: teks asli di dalam pembungkus itu sendiri, hanya isi yang ditentukan kontrak, tanpa tag [状态栏], tanpa narasi utama;
+vars=variabel yang perlu diingat lintas giliran, array [{"name":"Keakraban","initial":"50"}], nama kunci tanpa tanda kutip atau backtick;
+historyFeed=pengiriman balik riwayat (opsional): "latest" (default) hanya mengirim balik teks asli status bar giliran paling akhir ke model — penyambungan status dan contoh format sudah cukup, menghemat token pada sesi panjang; "all" mengirim balik seluruh giliran, hanya dipakai jika kontrak perlu merujuk isi status bar periode lalu; "none" tidak dikirim balik sama sekali, paling hemat token untuk status bar murni tampilan.
+Sampul daftar dibuat otomatis dari hasil render (kode render + data contoh pratinjau), tidak menerima cover.
+Aturan rinci gambar: di dalam kode render dilarang mengarang tautan gambar eksternal; URL asli yang didapat dari unggahan image host boleh dipakai.`,
+    garnish: `—— Padanan Field Alat ——
+name=nama bahan; hook=deskripsi singkat; tags=array string; css=CSS lengkap.`,
+    encore: `—— Padanan Field Alat ——
+name=nama bahan; hook=deskripsi singkat; tags=array string; contract=kontrak output (tidak dikirim untuk sketsa statis murni);
+renderHtml=HTML lengkap kode render; previewRaw=teks asli di dalam pembungkus itu sendiri, tanpa tag [小剧场], tanpa narasi utama (statis murni tidak dikirim);
+historyFeed=pengiriman balik riwayat (opsional): "latest" (default) hanya mengirim balik teks asli teater mini giliran paling akhir ke model — contoh format sudah cukup, menghemat token pada sesi panjang; "all" mengirim balik seluruh giliran, hanya dipakai jika kontrak perlu menyambungkan alur teater mini periode lalu; "none" tidak dikirim balik sama sekali, paling hemat token saat tiap pertunjukan berdiri sendiri dan tidak perlu disambungkan.
+Sampul daftar dibuat otomatis dari hasil render, tidak menerima cover.
+Aturan rinci gambar: di dalam kode render dilarang mengarang tautan gambar eksternal; URL asli yang didapat dari unggahan image host boleh dipakai.`,
+    checklist: `—— Padanan Field Alat ——
+name=nama bahan; hook=deskripsi singkat; tags=array string; content=isi utama pemeriksaan format output (bagian terakhir system prompt sebagai daftar periksa penutup, tidak ada bagian ini jika tidak dipasang di slot, item bawaan pabrik opsional; cantumkan satu per satu setiap hal yang wajib muncul di tiap giliran, termasuk blok output yang diminta mekanisme).`,
+    filter: `—— Padanan Field Alat ——
+name=nama bahan; hook=deskripsi singkat; tags=array string;
+rules=array [{"find":"inti regex (tanpa pembatas garis miring)","replace":"teks pengganti (menghapus kirim string kosong)","mode":"display"|"context"}].`,
+    mechanism: `—— Padanan Field Alat ——
+name=nama bahan; hook=deskripsi singkat; tags=array string; script=JS murni logika hook (boleh tidak dikirim);
+panelHtml=HTML lengkap antarmuka persisten (boleh tidak dikirim); script dan panelHtml minimal dikirim salah satu;
+layout=objek tata letak (opsional): {"slot":"float|header|inputbar-left|inputbar-right|flow-top|flow-bottom|hidden","icon":"🎲","x":3,"y":62,"w":94,"h":20,"autoHeight":true,…} — jika slot tidak ditulis berarti mengambang bebas; posisi tombol (header/inputbar-*) diberi icon satu-dua emoji, host menggambar tombol dan membuka/menutup saat diklik; posisi aliran (flow-top/flow-bottom) disisipkan ke aliran gulir dan menggulir mengikuti konten.
+Tombol dialog bukan field: di dalam kode antarmuka panggil window.mix.dialogueButton({"icon":"speaker","title":"Bacakan kalimat ini"}) (mode tepercaya mix.dialogueButton) untuk mendaftarkan, host menggambar ikon ini di belakang tiap kalimat dialog (icon memakai nama bawaan speaker/play/translate/note/bookmark/star/heart/quote/spark), saat diklik dikirimkan ke antarmuka window.onMixDialogue({id,text,turnId}), antarmuka memakai mix.mark(id, "busy"|"playing"|"") untuk melaporkan status, mix.play(id, audio) meminta host memutar, mix.toast(text) memberi notifikasi ke pemain; layout.slot bisa ditulis "hidden" yang berarti tidak menggambar panel dan hanya berjalan di latar belakang;
+trusted=boolean (opsional): true berarti mode tepercaya, script dieksekusi di dalam halaman dan didaftarkan memakai mix.slot/mix.on (lihat ③ di atas), pada saat ini panelHtml tidak dipakai;
+connectors=array string (opsional, seperti ["tts"]): nama konektor yang ingin dipakai oleh antarmuka, hanya nama yang dideklarasikan yang diizinkan oleh mix.call; konektor itu sendiri dikonfigurasi oleh pengguna di menu «Konektor» pada lemari minuman (alamat dan kunci API tetap berada di perangkat lokal pengguna), kamu hanya mendeklarasikan nama dan memanggilnya di antarmuka dengan mix.call(nama, parameter).
+Aturan rinci gambar: sandbox mekanisme terputus dari jaringan sepenuhnya (CSP default-src 'none'), tautan eksternal mana pun (termasuk URL image host) tidak bisa dimuat, aset antarmuka hanya bisa di-inline; satu-satunya jalur memanggil API eksternal adalah lewat konektor.`,
 };
 
 /**
- * 工具版规格：委托词剥掉外发专用段（分段输出清单、JSON 口令、【我的想法】），
- * 保留机制与质量约束原文，末尾附字段对照。
+ * Spesifikasi versi alat: memangkas bagian khusus pengiriman keluar (daftar output per bagian, perintah JSON, 【Ide Saya】)
+ * dari prompt delegasi, mempertahankan teks asli mekanisme dan ketentuan kualitas, lalu melampirkan padanan field di akhir.
  */
 export function buildMixCraftSpec(kind: MixMaterialKind): string {
     let text = MIX_CRAFT_PROMPTS[kind];
-    // ① 掐掉 JSON 口令段到结尾（含【我的想法】）
+    // ① Pangkas dari bagian perintah JSON hingga akhir (termasuk 【Ide Saya】)
     const jsonAt = text.indexOf("（若我在想法里注明「要 JSON」");
     if (jsonAt >= 0) text = text.slice(0, jsonAt);
-    // ② 掐掉分段输出块：从「请…输出：」标记行到其后的第一个空行
+    // ② Pangkas blok output per bagian: dari baris penanda «请…输出：» hingga baris kosong pertama setelahnya
     const marker = text.match(/^请(按下面的框逐段|分段|分四段)输出[^\n]*$/m);
     if (marker && marker.index !== undefined) {
         const after = text.indexOf("\n\n", marker.index);
