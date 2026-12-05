@@ -1069,7 +1069,13 @@ function ContactCardBubble({ msg, characterId }: { msg: ChatMessage; characterId
                 <div className="chat-contact-card-footer">Contact card</div>
             </div>
             {showGenerateFlow && characterId && typeof document !== "undefined" && createPortal(
-                <ContactCardGenerateFlow contactName="{contactName}" messageId="{msg.id}" onClose="{()" recommenderCharacterId="{characterId}" recommenderName="{recommenderName}" sessionId="{msg.sessionId}"> setShowGenerateFlow(false)}
+                <ContactCardGenerateFlow
+                    recommenderCharacterId={characterId}
+                    recommenderName={recommenderName}
+                    contactName={contactName}
+                    sessionId={msg.sessionId}
+                    messageId={msg.id}
+                    onClose={() => setShowGenerateFlow(false)}
                     onCreated={() => setResolveTick(t => t + 1)}
                 />,
                 document.body,
