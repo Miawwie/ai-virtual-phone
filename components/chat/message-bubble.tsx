@@ -557,10 +557,10 @@ function MarkdownTextContent({
                 const { styles, body } = extractStyles(seg.content);
                 const mdContent = wrapQuotedDialogue(linkifyBareUrls(stripPaySchemeUrls(body.trim())));
                 return (
-                    <div key={`md-${i}`}>
+                   <div key={`md-${i}`}>
                         {styles && <style dangerouslySetInnerHTML={{ __html: styles }} />}
                         {mdContent && (
-                            <ReactMarkdown components="{MARKDOWN_COMPONENTS}" rehypePlugins="{[rehypeRaw]}" remarkBreaks, remarkCjkFriendly]} remarkPlugins="{[remarkGfm,">
+                            <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks, remarkCjkFriendly]} rehypePlugins={[rehypeRaw]} components={MARKDOWN_COMPONENTS}>
                                 {mdContent}
                             </ReactMarkdown>
                         )}
